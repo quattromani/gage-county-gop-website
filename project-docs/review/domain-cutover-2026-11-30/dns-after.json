@@ -1,0 +1,145 @@
+{
+  "checkedAt": "2026-11-30T19:20:31.127801+00:00",
+  "resolver": "Google Public DNS",
+  "records": [
+    {
+      "name": "gagecountygop.org",
+      "type": "A",
+      "status": 0,
+      "answers": [
+        {
+          "name": "gagecountygop.org.",
+          "type": 1,
+          "TTL": 1800,
+          "data": "185.199.110.153"
+        },
+        {
+          "name": "gagecountygop.org.",
+          "type": 1,
+          "TTL": 1800,
+          "data": "185.199.111.153"
+        },
+        {
+          "name": "gagecountygop.org.",
+          "type": 1,
+          "TTL": 1800,
+          "data": "185.199.109.153"
+        },
+        {
+          "name": "gagecountygop.org.",
+          "type": 1,
+          "TTL": 1800,
+          "data": "185.199.108.153"
+        }
+      ]
+    },
+    {
+      "name": "www.gagecountygop.org",
+      "type": "CNAME",
+      "status": 0,
+      "answers": [
+        {
+          "name": "www.gagecountygop.org.",
+          "type": 5,
+          "TTL": 1800,
+          "data": "quattromani.github.io."
+        }
+      ]
+    },
+    {
+      "name": "gagecountygop.org",
+      "type": "HTTPS",
+      "status": 0,
+      "answers": []
+    },
+    {
+      "name": "gagecountygop.org",
+      "type": "AAAA",
+      "status": 0,
+      "answers": []
+    },
+    {
+      "name": "gagecountygop.org",
+      "type": "NS",
+      "status": 0,
+      "answers": [
+        {
+          "name": "gagecountygop.org.",
+          "type": 2,
+          "TTL": 21600,
+          "data": "ns-cloud-e1.googledomains.com."
+        },
+        {
+          "name": "gagecountygop.org.",
+          "type": 2,
+          "TTL": 21600,
+          "data": "ns-cloud-e4.googledomains.com."
+        },
+        {
+          "name": "gagecountygop.org.",
+          "type": 2,
+          "TTL": 21600,
+          "data": "ns-cloud-e2.googledomains.com."
+        },
+        {
+          "name": "gagecountygop.org.",
+          "type": 2,
+          "TTL": 21600,
+          "data": "ns-cloud-e3.googledomains.com."
+        }
+      ]
+    },
+    {
+      "name": "gagecountygop.org",
+      "type": "TXT",
+      "status": 0,
+      "answers": [
+        {
+          "name": "gagecountygop.org.",
+          "type": 16,
+          "TTL": 14400,
+          "data": "v=spf1 -all"
+        }
+      ]
+    },
+    {
+      "name": "_dmarc.gagecountygop.org",
+      "type": "TXT",
+      "status": 0,
+      "answers": [
+        {
+          "name": "_dmarc.gagecountygop.org.",
+          "type": 16,
+          "TTL": 14400,
+          "data": "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"
+        }
+      ]
+    },
+    {
+      "name": "_domainkey.gagecountygop.org",
+      "type": "TXT",
+      "status": 0,
+      "answers": [
+        {
+          "name": "_domainkey.gagecountygop.org.",
+          "type": 16,
+          "TTL": 14400,
+          "data": "v=DKIM1; p="
+        }
+      ]
+    },
+    {
+      "name": "_domainconnect.gagecountygop.org",
+      "type": "CNAME",
+      "status": 0,
+      "answers": [
+        {
+          "name": "_domainconnect.gagecountygop.org.",
+          "type": 5,
+          "TTL": 14400,
+          "data": "_domainconnect.domains.squarespace.com."
+        }
+      ]
+    }
+  ]
+}

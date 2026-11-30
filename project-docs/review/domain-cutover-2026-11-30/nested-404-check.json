@@ -1,0 +1,30 @@
+{
+  "status": 404,
+  "homeRecovery": true,
+  "assets": [
+    {
+      "url": "http://www.gagecountygop.org/style.css?v=5595c24fe94d",
+      "status": 200
+    },
+    {
+      "url": "http://www.gagecountygop.org/site.js?v=b365ac87f5d5",
+      "status": 200
+    },
+    {
+      "url": "http://www.gagecountygop.org/contact-form.js?v=5c3484ea85a1",
+      "status": 200
+    },
+    {
+      "url": "http://www.gagecountygop.org/assets/web/brand/gage-county-gop-mark.svg?v=34c885b7fb37",
+      "status": 200
+    },
+    {
+      "url": "http://www.gagecountygop.org/assets/web/brand/united-states-flag.png",
+      "status": 200
+    },
+    {
+      "url": "http://www.gagecountygop.org/assets/web/brand/gage-county-gop-mark.svg?v=34c885b7fb37",
+      "status": 200
+    }
+  ]
+}

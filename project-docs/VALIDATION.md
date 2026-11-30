@@ -1,8 +1,12 @@
 # Website verification
 
-## Domain cutover preparation, November 30, 2026
+## Domain cutover, November 30, 2026
 
-The production configuration passes 28 checks. Prepared official base URL, canonical/share URLs, indexing rules, sitemap/robots output, root 404 recovery, and legacy-address routing. See DOMAIN-CUTOVER-2026-11-30.md for the zone snapshot, deployment sequence and live verification status. The November 24 evidence below remains historical; no cross-browser or service-delivery claims are expanded by changing the domain.
+Production commit `1b1db6f95ff1129eef10cad4061b1534100963b8` passed all 28 checks and deployed through GitHub Actions run `46487517871`. The official base URL, canonical/share URLs, indexing rules, sitemap/robots output, root 404 recovery, and legacy-address routing are published. All five website DNS records were saved and independently observed through public DNS. Registration, nameservers and email-security records were preserved.
+
+HTTP smoke checks passed through the official domain for representative content and legacy routes, robots/sitemap, and a nested unknown path returning 404 with working assets and a root homepage recovery link. All 38 checked Home/Events/voter-card assets and downloads matched the build, including calendar and PDF MIME types. Evidence is in `review/domain-cutover-2026-11-30/`.
+
+**Pending: HTTPS certificate issuance and enforcement.** GitHub's health check still sees a stale www destination, and secure requests fail hostname validation. A browser review was blocked by that certificate error; no warning was bypassed. Secure production-origin form delivery, desktop/phone rendering and canonical-host redirect checks must follow certificate readiness. See DOMAIN-CUTOVER-2026-11-30.md for the execution record and remaining steps. The November 24 evidence below remains historical; no cross-browser or service-delivery claims are expanded by changing the domain.
 
 ## Preview status, November 24, 2026
 

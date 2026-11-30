@@ -1,0 +1,142 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/",
+    "bytes": 26469,
+    "canonical": "https://www.gagecountygop.org/",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/events.html",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/events.html",
+    "bytes": 22780,
+    "canonical": "https://www.gagecountygop.org/events.html",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/committees.html",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/committees.html",
+    "bytes": 21872,
+    "canonical": "https://www.gagecountygop.org/committees.html",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/government.html",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/government.html",
+    "bytes": 50718,
+    "canonical": "https://www.gagecountygop.org/government.html",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/updates.html",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/updates.html",
+    "bytes": 18288,
+    "canonical": "https://www.gagecountygop.org/updates.html",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/privacy.html",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/privacy.html",
+    "bytes": 18827,
+    "canonical": "https://www.gagecountygop.org/privacy.html",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/accessibility.html",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/accessibility.html",
+    "bytes": 17737,
+    "canonical": "https://www.gagecountygop.org/accessibility.html",
+    "speaker": true,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/vote-2026/",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/vote-2026/",
+    "bytes": 48117,
+    "canonical": "https://www.gagecountygop.org/vote-2026/",
+    "speaker": true,
+    "noindex": true,
+    "review_notice": false
+  },
+  {
+    "path": "/contact/",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/contact/",
+    "bytes": 709,
+    "canonical": "https://www.gagecountygop.org/contact.html",
+    "speaker": false,
+    "noindex": true,
+    "review_notice": false
+  },
+  {
+    "path": "/articles/",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/articles/",
+    "bytes": 724,
+    "canonical": "https://www.gagecountygop.org/constitution.html",
+    "speaker": false,
+    "noindex": true,
+    "review_notice": false
+  },
+  {
+    "path": "/school-boards/",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/school-boards/",
+    "bytes": 823,
+    "canonical": "https://www.gagecountygop.org/government.html",
+    "speaker": false,
+    "noindex": true,
+    "review_notice": true
+  },
+  {
+    "path": "/not-a-real-page/deep/path",
+    "status": 404,
+    "url": "http://www.gagecountygop.org/not-a-real-page/deep/path",
+    "bytes": 14626,
+    "canonical": null,
+    "speaker": true,
+    "noindex": true,
+    "review_notice": false
+  },
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/robots.txt",
+    "bytes": 74,
+    "canonical": null,
+    "speaker": false,
+    "noindex": false,
+    "review_notice": false
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "url": "http://www.gagecountygop.org/sitemap.xml",
+    "bytes": 950,
+    "canonical": null,
+    "speaker": false,
+    "noindex": false,
+    "review_notice": false
+  }
+]

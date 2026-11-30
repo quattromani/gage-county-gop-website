@@ -1,0 +1,268 @@
+[
+  {
+    "path": "assets/web/brand/gage-county-gop-givebutter-supplied-qr.png",
+    "status": 200,
+    "type": "image/png",
+    "bytes": 256440,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/brand/gage-county-gop-mark.svg?v=34c885b7fb37",
+    "status": 200,
+    "type": "image/svg+xml",
+    "bytes": 884,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/brand/united-states-flag.png",
+    "status": 200,
+    "type": "image/png",
+    "bytes": 2076,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/2025-10-county-gop-meeting.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 46984,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/2026-county-convention-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 66130,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/2026-county-convention-02.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 71672,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/2026-county-fair-booth.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 372546,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/2026-fundraiser-flyer.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 179834,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/2026-wilber-czech-festival-parade.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 831650,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/barbecue-fundraiser-artwork.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 89082,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/community-celebration-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 11118,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/community-display-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 9450,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/community-event-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 4662,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/community-gathering-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 5236,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/county-fair-dunk-tank-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 6046,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/county-fair-dunk-tank-02.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 7954,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/homestead-parade-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 28518,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/parade-float-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 473388,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/events/parade-gathering-01.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 31744,
+    "matchesBuild": true
+  },
+  {
+    "path": "assets/web/places/gage-county-courthouse-memorial-day-2012.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 386582,
+    "matchesBuild": true
+  },
+  {
+    "path": "calendar/gage-county-gop-meeting-2026-12-08.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 785,
+    "matchesBuild": true
+  },
+  {
+    "path": "calendar/gage-county-gop-meetings.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 1617,
+    "matchesBuild": true
+  },
+  {
+    "path": "contact-form.js?v=5c3484ea85a1",
+    "status": 200,
+    "type": "application/javascript",
+    "bytes": 10905,
+    "matchesBuild": true
+  },
+  {
+    "path": "favicon.svg?v=34c885b7fb37",
+    "status": 200,
+    "type": "image/svg+xml",
+    "bytes": 884,
+    "matchesBuild": true
+  },
+  {
+    "path": "site.js?v=b365ac87f5d5",
+    "status": 200,
+    "type": "application/javascript",
+    "bytes": 11613,
+    "matchesBuild": true
+  },
+  {
+    "path": "style.css?v=5595c24fe94d",
+    "status": 200,
+    "type": "text/css",
+    "bytes": 57661,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/app.8c0919beaf90.js",
+    "status": 200,
+    "type": "application/javascript",
+    "bytes": 2760,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/assets/candidate-card.pdf",
+    "status": 200,
+    "type": "application/pdf",
+    "bytes": 175967,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/assets/gop-logo.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 8248,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/assets/print-flyer.pdf",
+    "status": 200,
+    "type": "application/pdf",
+    "bytes": 229322,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/assets/sticker.png",
+    "status": 200,
+    "type": "image/png",
+    "bytes": 1290385,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/calendar/2026-09-28.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 633,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/calendar/2026-10-05.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 652,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/calendar/2026-10-16.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 704,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/calendar/2026-10-23.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 737,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/calendar/2026-11-03.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 671,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/calendar/all-dates.ics",
+    "status": 200,
+    "type": "text/calendar",
+    "bytes": 2841,
+    "matchesBuild": true
+  },
+  {
+    "path": "vote-2026/style.020179fbb51d.css",
+    "status": 200,
+    "type": "text/css",
+    "bytes": 8616,
+    "matchesBuild": true
+  }
+]
