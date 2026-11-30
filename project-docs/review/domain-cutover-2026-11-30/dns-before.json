@@ -1,0 +1,99 @@
+[
+  [
+    [
+      "TYPE",
+      "NAME",
+      "PRIORITY",
+      "TTL",
+      "DATA"
+    ],
+    [
+      "A",
+      "@",
+      "N/A",
+      "4 hrs",
+      "198.185.159.144"
+    ],
+    [
+      "A",
+      "@",
+      "N/A",
+      "4 hrs",
+      "198.185.159.145"
+    ],
+    [
+      "A",
+      "@",
+      "N/A",
+      "4 hrs",
+      "198.49.23.144"
+    ],
+    [
+      "A",
+      "@",
+      "N/A",
+      "4 hrs",
+      "198.49.23.145"
+    ],
+    [
+      "CNAME",
+      "www",
+      "N/A",
+      "4 hrs",
+      "ext-sq.squarespace.com"
+    ],
+    [
+      "HTTPS",
+      "@",
+      "N/A",
+      "4 hrs",
+      "1 . alpn=\"h2,http/1.1\" ipv4hint=\"198.185.159.144,198.185.159.145,198.49.23.144,198.49.23.145\""
+    ]
+  ],
+  [
+    [
+      "TYPE",
+      "NAME",
+      "PRIORITY",
+      "TTL",
+      "DATA"
+    ],
+    [
+      "CNAME",
+      "_domainconnect",
+      "N/A",
+      "1 hr",
+      "_domainconnect.domains.squarespace.com"
+    ]
+  ],
+  [
+    [
+      "TYPE",
+      "NAME",
+      "PRIORITY",
+      "TTL",
+      "DATA"
+    ],
+    [
+      "TXT",
+      "@",
+      "N/A",
+      "4 hrs",
+      "v=spf1 -all"
+    ],
+    [
+      "TXT",
+      "_dmarc",
+      "N/A",
+      "4 hrs",
+      "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"
+    ],
+    [
+      "TXT",
+      "_domainkey",
+      "N/A",
+      "4 hrs",
+      "v=DKIM1; p="
+    ]
+  ]
+]

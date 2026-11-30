@@ -1,0 +1,71 @@
+{
+  "home": {
+    "target": "index.html"
+  },
+  "vision": {
+    "target": "about.html"
+  },
+  "contact": {
+    "target": "contact.html"
+  },
+  "county-offices": {
+    "target": "government.html"
+  },
+  "endorsements": {
+    "target": "endorsements.html"
+  },
+  "leadership": {
+    "target": "about.html"
+  },
+  "2025": {
+    "target": "events.html"
+  },
+  "2024": {
+    "target": "events.html"
+  },
+  "organization": {
+    "target": "resources.html#organization"
+  },
+  "articles": {
+    "target": "constitution.html"
+  },
+  "giving-page-1-1": {
+    "target": "index.html#donate"
+  },
+  "new-page-1": {
+    "target": "resources.html#organization"
+  },
+  "nebraska-platform": {
+    "target": "platform.html"
+  },
+  "history": {
+    "target": "about.html"
+  },
+  "county-covention": {
+    "target": "resources.html#organization"
+  },
+  "organization-2": {
+    "target": "resources.html"
+  },
+  "new-dropdown": {
+    "target": "about.html"
+  },
+  "organization-1": {
+    "target": "resources.html#organization"
+  },
+  "events": {
+    "target": "events.html"
+  },
+  "state-offices": {
+    "target": "government.html",
+    "notice": "Additional government references are being reviewed. Our current guide covers District 30 representation and Gage County offices. Municipal, school-board, and broader state and federal listings will be added after review."
+  },
+  "county-offices-1": {
+    "target": "government.html",
+    "notice": "Additional government references are being reviewed. Our current guide covers District 30 representation and Gage County offices. Municipal, school-board, and broader state and federal listings will be added after review."
+  },
+  "school-boards": {
+    "target": "government.html",
+    "notice": "Additional government references are being reviewed. Our current guide covers District 30 representation and Gage County offices. Municipal, school-board, and broader state and federal listings will be added after review."
+  }
+}

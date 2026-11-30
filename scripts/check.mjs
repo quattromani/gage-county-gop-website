@@ -21,7 +21,9 @@ function files(dir) {
         : [path.join(dir, e.name)],
     );
 }
-const htmlFiles = files(dist).filter((f) => f.endsWith(".html"));
+const legacyRoutes = JSON.parse(fs.readFileSync(path.join(root, "src/legacy-routes.json")));
+const legacyFiles = Object.keys(legacyRoutes).map(slug => path.join(dist, slug, "index.html"));
+const htmlFiles = files(dist).filter((f) => f.endsWith(".html") && !legacyFiles.includes(f));
 const h = (v) =>
   String(v)
     .replaceAll("&", "&amp;")
@@ -29,7 +31,7 @@ const h = (v) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 test("all local page links, assets, and fragment destinations resolve under a repository base path", () => {
-  for (const file of htmlFiles) {
+  for (const file of [...htmlFiles, ...legacyFiles]) {
     const html = fs.readFileSync(file, "utf8");
     for (const m of html.matchAll(/(?:href|src)="([^"<>]+)"/g)) {
       const url = m[1];
@@ -223,7 +225,7 @@ test("voter card renders exactly the imported inclusion set and keeps judicial r
   assert.match(html, /not an official ballot/);
   assert.ok(!html.includes('type="checkbox"'));
   assert.match(html, /href="\.\.\/index.html"/);
-  assert.match(html, /gage-county-gop-website\/vote-2026\/calendar/);
+  assert.ok(html.includes(new URL("vote-2026/calendar/", content.publicBaseUrl).href.replace("https:", "webcal:")));
 });
 test("card downloads and calendars retain upstream bytes and all five milestones", () => {
   for (const [src, dest] of [
@@ -320,7 +322,7 @@ test("public build excludes source archive and migration language, with recurrin
     if (!file.endsWith("platform.html"))
       assert.doesNotMatch(
         html,
-        /href="https?:\/\/(?:www\.)?gagecountygop\.org(?:\/|")/i,
+        /<a\b[^>]*href="https?:\/\/(?:www\.)?gagecountygop\.org(?:\/|")/i,
         file,
       );
   }
@@ -613,5 +615,31 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
   const speaker = config.guestSpeakers[0];
   for (const guestSpeakers of [[speaker, speaker], [{ ...speaker, date: "2026-12-09" }], [{ ...speaker, name: "" }]]) {
     assert.throws(() => validateMeetingConfig({ ...config, guestSpeakers }));
+  }
+});
+
+
+test("production discovery uses the official host and excludes historical/utility routes", () => {
+  for (const file of htmlFiles.filter(file => !file.includes("vote-2026") && !file.endsWith("404.html"))) {
+    const html = fs.readFileSync(file, "utf8");
+    const expected = new URL(path.basename(file) === "index.html" ? "" : path.basename(file), content.publicBaseUrl).href;
+    assert.ok(html.includes(`<link rel="canonical" href="${expected}">`));
+    assert.ok(html.includes(`<meta property="og:url" content="${expected}">`));
+    if (content.searchIndexing) assert.doesNotMatch(html, /name="robots" content="noindex/);
+  }
+  assert.match(read("404.html"), /name="robots" content="noindex, follow"/);
+  assert.match(read("vote-2026/index.html"), /name="robots" content="noindex, follow"/);
+  const sitemap = read("sitemap.xml");
+  assert.ok(sitemap.includes(new URL("events.html", content.publicBaseUrl).href));
+  assert.doesNotMatch(sitemap, /404.html|vote-2026|archive/);
+  assert.ok(read("robots.txt").includes(new URL("sitemap.xml", content.publicBaseUrl).href));
+});
+test("old public addresses retain explicit destinations or an honest reference landing", () => {
+  for (const [slug, route] of Object.entries(legacyRoutes)) {
+    const html = read(`${slug}/index.html`);
+    assert.ok(html.includes(`href="../${route.target}"`));
+    assert.match(html, /name="robots" content="noindex, follow"/);
+    assert.equal(/http-equiv="refresh"/.test(html), !route.notice);
+    if (route.notice) assert.ok(html.includes(route.notice));
   }
 });

@@ -272,7 +272,7 @@ fs.cpSync(
   path.join(out, "vote-2026"),
   { recursive: true },
 );
-// Preview-specific integration: retain upstream card behavior and add local navigation.
+// Website integration: retain upstream card behavior and add local navigation.
 const cardFile = path.join(out, "vote-2026/index.html");
 let card = fs.readFileSync(cardFile, "utf8");
 card = card
@@ -280,7 +280,7 @@ card = card
     '<a class="site-link" href="https://www.gagecountygop.org/">gagecountygop.org</a>',
     '<a class="site-link" href="../index.html">Gage County GOP</a>',
   )
-  .replace("<head>", '<head><meta name="robots" content="noindex, nofollow">')
+  .replace("<head>", '<head><meta name="robots" content="noindex, follow">')
   .replace(
     "<body>",
     `<body><nav aria-label="Website navigation" style="padding:14px 5%;background:#142d36;color:white;display:flex;flex-wrap:wrap;gap:24px"><a style="color:inherit" href="../index.html">${arrowIcon("left")} Gage County GOP</a><a style="color:inherit" href="https://partyreveal.com/">Party Reveal ${arrowIcon()}</a></nav>`,
@@ -301,3 +301,19 @@ fs.writeFileSync(swFile, sw);
 console.log(
   "Built 13 website pages and voter card in dist/; source archive retained in repository.",
 );
+
+// Preserve previously published Squarespace addresses without republishing old facts.
+const legacyRoutes = JSON.parse(fs.readFileSync(path.join(root, "src/legacy-routes.json")));
+for (const [slug, route] of Object.entries(legacyRoutes)) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw Error(`Invalid legacy route: ${slug}`);
+  const target = new URL(route.target === "index.html" ? "" : route.target, content.publicBaseUrl).href;
+  const relative = `../${route.target}`;
+  const directory = path.join(out, slug);
+  fs.mkdirSync(directory, { recursive: true });
+  const title = route.notice ? "Government references" : "Page moved";
+  fs.writeFileSync(path.join(directory, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${title} | Gage County GOP</title><link rel="canonical" href="${h(target)}">${route.notice ? "" : `<meta http-equiv="refresh" content="0;url=${h(relative)}">`}<link rel="stylesheet" href="../style.css?v=${assetVersion("style.css")}"></head><body><main id="main" class="wrap section prose"><h1>${title}</h1><p>${h(route.notice || "Continue to the current page on the Gage County Republican Party website.")}</p><a class="button" href="${h(relative)}">${route.notice ? "Open the government guide" : "Continue to the current page"}</a><p><a href="../index.html">Gage County GOP home</a></p></main></body></html>`);
+}
+const primaryPages = fs.readdirSync(out).filter(file => file.endsWith(".html") && file !== "404.html");
+const sitemap = primaryPages.map(file => `<url><loc>${h(new URL(file === "index.html" ? "" : file, content.publicBaseUrl).href)}</loc></url>`).join("");
+fs.writeFileSync(path.join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap}</urlset>\n`);
+fs.writeFileSync(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${new URL("sitemap.xml", content.publicBaseUrl).href}\n`);

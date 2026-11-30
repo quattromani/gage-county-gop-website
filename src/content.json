@@ -1,6 +1,6 @@
 {
   "name": "Gage County Republican Party",
-  "publicBaseUrl": "https://quattromani.github.io/gage-county-gop-website/",
+  "publicBaseUrl": "https://www.gagecountygop.org/",
   "email": "GageCountyGOP.media@gmail.com",
   "partyReveal": "https://partyreveal.com/",
   "facebook": "https://www.facebook.com/groups/625858163898556",
@@ -102,5 +102,6 @@
   "brand": {
     "markAsset": "gage-county-gop-mark",
     "palette": "logo-blue"
-  }
+  },
+  "searchIndexing": true
 }

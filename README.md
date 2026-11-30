@@ -1,9 +1,9 @@
 # Gage County GOP website revision
 
-A standalone review revision of the county party's Squarespace website, with its public content preserved and the existing 2026 voter-card publication imported.
+The county party website, published from this repository through GitHub Actions and GitHub Pages. Captured source content and the imported 2026 voter-card publication remain preserved.
 
-- Preview: https://quattromani.github.io/gage-county-gop-website/
-- Source website: https://www.gagecountygop.org/
+- Production: https://www.gagecountygop.org/
+- GitHub Pages address: https://quattromani.github.io/gage-county-gop-website/ (redirects when the custom domain is active)
 - Party Reveal: https://partyreveal.com/
 
 ## Work locally
@@ -17,13 +17,13 @@ python3 -m http.server 4187 --directory dist
 
 Open http://localhost:4187/. The build produces static HTML in dist/. The command-local `SITE_BASE_PATH=/` assignment gives the missing-page template a root URL base for this local server; it does not change saved production configuration. Inspect that template directly at http://localhost:4187/404.html. Python's basic server does not reproduce Pages' custom missing-page routing.
 
-For the Pages build, use plain `npm run check`. It derives the missing-page URL base from `publicBaseUrl` in src/content.json. GitHub Actions uses that command and publishes dist/ through Pages. Configure Settings → Pages → Source → GitHub Actions. No custom domain is assigned. Ordinary pages retain relative URLs in both modes.
+For the Pages build, use plain `npm run check`. It derives the missing-page URL base from `publicBaseUrl` in src/content.json. GitHub Actions uses that command and publishes dist/ through Pages. Configure Settings → Pages → Source → GitHub Actions. The custom domain is assigned in repository Pages settings. Actions-based publishing does not require a CNAME file. Ordinary pages retain relative URLs in both modes.
 
 ## Source ownership
 
 | Location | Responsibility |
 | --- | --- |
-| src/content.json | Preview publicBaseUrl, selected branding/palette and donation route, shared public contact, leadership, homepage links, and meeting schedule/overrides |
+| src/content.json | Production publicBaseUrl, indexing choice, selected branding/palette and donation route, shared public contact, leadership, homepage links, and meeting schedule/overrides |
 | src/participation.json | Owner-supplied committee teams and general descriptions |
 | src/policies.json | Privacy/accessibility wording, links, and review date |
 | src/contact-intake.json | Public submission endpoint and notice wording version; no private contact records |
@@ -51,9 +51,9 @@ The platform at `platform.html` renders the captured public wording from `source
 
 The imported source was captured from the local gage-county-gop working tree on October 26, 2026, including uncommitted changes. VOTER-CARD-IMPORT.json records the parent commit and exact imported hashes. This completed-2026 reference includes 83 candidate listings, judicial retention questions, five calendar events, PDF/image downloads, and a sticker.
 
-The only publication-source adaptation is its preview base URL. The website build adds a return link and Party Reveal navigation, noindex metadata, and a new cache fingerprint to the generated card. The original publication project and deployment are untouched. Only /vote-2026/ has an offline worker. PDFs can be saved directly for offline use. The worker can serve previously cached public copies, but the current card offers no new-save controls and does not provide a first-visit offline copy. Contact requests are never part of that cache.
+The only publication-source adaptation is its public base URL. The website build adds a return link and Party Reveal navigation, intentional noindex metadata for the completed-election reference, and a new cache fingerprint to the generated card. The original publication project and deployment are untouched. Only /vote-2026/ has an offline worker. PDFs can be saved directly for offline use. The worker can serve previously cached public copies, but the current card offers no new-save controls and does not provide a first-visit offline copy. Contact requests are never part of that cache.
 
-To refresh, first complete and validate candidate/artifact changes in the original project. Copy the required src/ tree, build-gop-web-card.mjs, relevant output/pdf downloads, and provenance into vendor/voter-card. Record upstream status and file hashes, then retain the preview publicBaseUrl in publication.json. Run npm run check and inspect the published card. Avoid maintaining candidate corrections in this copy.
+To refresh, first complete and validate candidate/artifact changes in the original project. Copy the required src/ tree, build-gop-web-card.mjs, relevant output/pdf downloads, and provenance into vendor/voter-card. Record upstream status and file hashes, then retain the official website publicBaseUrl in publication.json. Run npm run check and inspect the published card. Avoid maintaining candidate corrections in this copy.
 
 ## Refresh the public archive
 
@@ -65,7 +65,7 @@ Public availability does not establish a new license. Original media and text re
 
 ## Hosting and recovery
 
-Changes on main trigger a checked Pages release. Failed checks prevent deployment. Recover by reverting the responsible source commit and pushing; do not edit dist/. A custom domain or replacement of Squarespace is a separate decision. Preview pages are public with noindex metadata; they are not access-controlled.
+Changes on main trigger a checked Pages release. Failed checks prevent deployment. Recover by reverting the responsible source commit and pushing; do not edit dist/. The owner authorized the official-domain cutover on November 30, 2026. See project-docs/DOMAIN-CUTOVER-2026-11-30.md for DNS snapshots and recovery. Main pages are indexable with canonical/share URLs; the 404 template, compatibility routes, and completed-election voter card retain intentional noindex directives.
 
 ## Public review version
 
@@ -84,3 +84,7 @@ Privacy and Accessibility are linked from the secondary footer alongside Local g
 The compact homepage 2026 reference block follows Donate and uses `homeElectionReferences` in `src/content.json`. The voter card opens on the internal route; PartyReveal opens a new tab. After a regular build, `npm run preview:brand` creates a local-only masthead proof of revised B, a rounded R badge using the original logo’s colors. Ordinary builds remove that review overlay; the selected left-aligned partial R is applied to the website header, footer, and favicon. See [November 23 team feedback](project-docs/TEAM-FEEDBACK-2026-11-23.md).
 
 The shared theme currently uses logo blue with the prior muted red (`brand.palette: "logo-blue"`); `original` restores the previous blue. `python3 scripts/build-donation-qr.py` prepares the checked 640px QR display derivative from its preserved full-size artwork (requires Pillow). The selected artwork and campaign payload verification live in `src/donation-qr-givebutter-supplied.json` and the asset registry.
+
+## Production routing
+
+The build generates robots.txt and a sitemap of primary pages from publicBaseUrl. src/legacy-routes.json preserves 22 former Squarespace addresses. Equivalent pages use a static refresh plus a visible fallback link and canonical URL; GitHub Pages cannot provide per-route HTTP 301 rules. The three government-reference sections pending review use an explicit landing explanation. The retired cart and unknown URLs return the branded 404. Source originals and those historical route decisions remain separate from current government facts.

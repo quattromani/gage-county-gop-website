@@ -1,6 +1,10 @@
-# Preview verification
+# Website verification
 
-## Current status, November 24, 2026
+## Domain cutover preparation, November 30, 2026
+
+The production configuration passes 28 checks. Prepared official base URL, canonical/share URLs, indexing rules, sitemap/robots output, root 404 recovery, and legacy-address routing. See DOMAIN-CUTOVER-2026-11-30.md for the zone snapshot, deployment sequence and live verification status. The November 24 evidence below remains historical; no cross-browser or service-delivery claims are expanded by changing the domain.
+
+## Preview status, November 24, 2026
 
 **The approved 404 repair passed local verification. The evidence below records the working tree before commit and deployment; production verification belongs to the release follow-up. This is not an official-launch clearance.**
 
