@@ -3,6 +3,7 @@ import { renderElectionReferences } from "./components/election-references.mjs";
 import { renderContactForm, contactTrigger } from "./components/contact-form.mjs";
 import { renderPolicyPage } from "./components/policy-page.mjs";
 import { renderSiteShell } from "./components/site-shell.mjs";
+import { openExternalLinksInNewTabs } from "./components/external-links.mjs";
 import { renderMeetingCard, renderMeetingStrip } from "./components/meeting-card.mjs";
 import { renderStayInformed, renderUpdatesPage } from "./components/updates-page.mjs";
 import { renderGovernmentPage } from "./components/government-page.mjs";
@@ -78,9 +79,10 @@ function layout(file, title, body, description) {
   if (file !== "404.html") {
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><script src="./analytics.js?v=${assetVersion("analytics.js")}" data-container-id="${h(analytics.containerId)}" data-measurement-id="${h(analytics.measurementId)}" data-production-host="${h(analytics.productionHost)}" defer></script>`);
   }
-  return file === "404.html"
+  const resolvedHtml = file === "404.html"
     ? html.replace(/\b(href|src)="\.\/([^"<>]*)"/g, (_, attribute, relative) => `${attribute}="${notFoundBasePath}${relative}"`)
     : html;
+  return openExternalLinksInNewTabs(resolvedHtml, content.publicBaseUrl);
 }
 const pageHero = (kicker, title, desc) =>
   `<section class="page-hero wrap"><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${desc}</p></section>`;
@@ -294,6 +296,7 @@ card = card
     "<body>",
     `<body><nav aria-label="Website navigation" style="padding:14px 5%;background:#142d36;color:white;display:flex;flex-wrap:wrap;gap:24px"><a style="color:inherit" href="../index.html">${arrowIcon("left")} Gage County GOP</a><a style="color:inherit" href="https://partyreveal.com/">Party Reveal ${arrowIcon()}</a></nav>`,
   );
+card = openExternalLinksInNewTabs(card, content.publicBaseUrl);
 fs.writeFileSync(cardFile, card);
 // Regenerate the card cache fingerprint after integration changes.
 const swFile = path.join(out, "vote-2026/sw.js");
@@ -320,7 +323,7 @@ for (const [slug, route] of Object.entries(legacyRoutes)) {
   const directory = path.join(out, slug);
   fs.mkdirSync(directory, { recursive: true });
   const title = route.notice ? "Government references" : "Page moved";
-  fs.writeFileSync(path.join(directory, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${title} | Gage County GOP</title><link rel="canonical" href="${h(target)}">${route.notice ? "" : `<meta http-equiv="refresh" content="0;url=${h(relative)}">`}<link rel="stylesheet" href="../style.css?v=${assetVersion("style.css")}"></head><body><main id="main" class="wrap section prose"><h1>${title}</h1><p>${h(route.notice || "Continue to the current page on the Gage County Republican Party website.")}</p><a class="button" href="${h(relative)}">${route.notice ? "Open the government guide" : "Continue to the current page"}</a><p><a href="../index.html">Gage County GOP home</a></p></main></body></html>`);
+  fs.writeFileSync(path.join(directory, "index.html"), openExternalLinksInNewTabs(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${title} | Gage County GOP</title><link rel="canonical" href="${h(target)}">${route.notice ? "" : `<meta http-equiv="refresh" content="0;url=${h(relative)}">`}<link rel="stylesheet" href="../style.css?v=${assetVersion("style.css")}"></head><body><main id="main" class="wrap section prose"><h1>${title}</h1><p>${h(route.notice || "Continue to the current page on the Gage County Republican Party website.")}</p><a class="button" href="${h(relative)}">${route.notice ? "Open the government guide" : "Continue to the current page"}</a><p><a href="../index.html">Gage County GOP home</a></p></main></body></html>`, content.publicBaseUrl));
 }
 const primaryPages = fs.readdirSync(out).filter(file => file.endsWith(".html") && file !== "404.html");
 const sitemap = primaryPages.map(file => `<url><loc>${h(new URL(file === "index.html" ? "" : file, content.publicBaseUrl).href)}</loc></url>`).join("");

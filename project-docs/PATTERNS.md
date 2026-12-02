@@ -1,5 +1,9 @@
 # Presentation patterns
 
+## Outbound web links
+
+All HTTP/HTTPS links leaving the canonical site's www/apex hostnames open a new tab with `target="_blank"` and `rel="noopener noreferrer"`. The build-time helper `scripts/components/external-links.mjs` applies this consistently to the main templates, legacy routes, and integrated voter card before its service-worker fingerprint is computed. It preserves other relationship tokens (such as nofollow), removes opener, and adds an accessible new-tab description. The full generated-page scan prevents new omissions. Internal navigation, fragments, local downloads, and mailto/tel/webcal handoffs keep their existing behavior. This is generated presentation behavior; archived wording, URL data, and upstream publication source remain unchanged. Meeting directions retain these attributes when their URL is refreshed in the browser.
+
 The authoritative patterns are the generators in scripts/build.mjs and styles in src/style.css; the real pages serve as maintained examples.
 
 - **Page header:** one h1, a short introductory paragraph, and a subject label. About, resources, and contact show the pattern.

@@ -5,6 +5,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import vm from "node:vm";
 import { renderMeetingCard, renderMeetingStrip } from "./components/meeting-card.mjs";
+import { openExternalLinksInNewTabs } from "./components/external-links.mjs";
 import { nextMeeting, meetingNotice, retainedMeetingText, meetingCalendar, meetingSeriesCalendar, validateMeetingConfig } from "../src/meeting.mjs";
 const root = path.resolve(import.meta.dirname, ".."),
   dist = path.join(root, "dist");
@@ -133,6 +134,40 @@ test("Terms and the Analytics privacy choice are discoverable and share the poli
   assert.match(privacy, /data-analytics-status role="status"/);
   assert.match(privacy, /data-analytics-toggle hidden/);
   assert.match(privacy, /https:\/\/policies.google.com\/technologies\/partner-sites/);
+});
+test("all generated outbound web links open safely in a new tab", () => {
+  let outboundCount = 0;
+  const hosts = new Set(["www.gagecountygop.org", "gagecountygop.org"]);
+  for (const file of [...htmlFiles, ...legacyFiles]) {
+    for (const match of fs.readFileSync(file, "utf8").matchAll(/<a\b[^>]*>/gi)) {
+      const tag = match[0];
+      const href = tag.match(/\bhref="([^"]*)"/)?.[1];
+      if (!href) continue;
+      const url = new URL(href.replaceAll("&amp;", "&"), content.publicBaseUrl);
+      if (!["https:", "http:"].includes(url.protocol) || hosts.has(url.hostname)) continue;
+      outboundCount++;
+      assert.match(tag, /\btarget="_blank"/, `${file}: ${href}`);
+      const rel = new Set((tag.match(/\brel="([^"]*)"/)?.[1] || "").split(/\s+/));
+      assert.ok(rel.has("noopener") && rel.has("noreferrer") && !rel.has("opener"), `${file}: ${href}`);
+      assert.match(tag, /aria-description="Opens in a new tab"/);
+    }
+  }
+  assert.ok(outboundCount > 0, "the full-page scan must include external links");
+});
+test("outbound link handling preserves local links, schemes, attributes, and executable source", () => {
+  const local = '<a href="./privacy.html">Privacy</a><a href="https://gagecountygop.org/">Home</a><a href="#main">Skip</a><a href="mailto:party@example.test">Email</a><a href="tel:123">Call</a><a href="webcal://example.test/event.ics">Subscribe</a><a href="./file.pdf" download>PDF</a>';
+  const source = '<script>const example = \'<a href="https://example.test">example</a>\';</script><!-- <a href="https://example.test">comment</a> -->';
+  assert.equal(openExternalLinksInNewTabs(local + source, content.publicBaseUrl), local + source);
+  for (const link of ["<a href='//example.test/?x=1&amp;y=2' rel='nofollow opener' target='_self' data-label='a > b'>Link</a>", '<a href=https://example.test download>File</a>']) {
+    const result = openExternalLinksInNewTabs(link, content.publicBaseUrl);
+    assert.match(result, /target="_blank"/);
+    assert.match(result, /noopener noreferrer/);
+    assert.equal(openExternalLinksInNewTabs(result, content.publicBaseUrl), result);
+    if (link.includes("nofollow")) {
+      assert.match(result, /rel="nofollow noopener noreferrer"/);
+      assert.ok(result.includes("data-label='a > b'"));
+    }
+  }
 });
 test("all local page links, assets, and fragment destinations resolve under a repository base path", () => {
   for (const file of [...htmlFiles, ...legacyFiles]) {
