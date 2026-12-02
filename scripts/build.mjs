@@ -253,6 +253,7 @@ for (const [file, title, body] of [
   ["updates.html", "Meeting updates", renderUpdatesPage(intake, { h, pageHero, email: content.email })],
   ["endorsements.html", "Endorsements", endorsements],
   ["privacy.html", policies.privacy.title, renderPolicyPage(policies.privacy, { policies, pageHero, email: content.email, h })],
+  ["terms.html", policies.terms.title, renderPolicyPage(policies.terms, { policies, pageHero, email: content.email, h })],
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
 ])
   fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "A guide to District 30 representation, Gage County supervisors, elected offices, and county services, with official contact links." : policies[file.replace(/\.html$/, "")]?.intro));
@@ -307,7 +308,7 @@ sw = sw.replace(
 );
 fs.writeFileSync(swFile, sw);
 console.log(
-  "Built 13 website pages and voter card in dist/; source archive retained in repository.",
+  "Built 14 website pages and voter card in dist/; source archive retained in repository.",
 );
 
 // Preserve previously published Squarespace addresses without republishing old facts.

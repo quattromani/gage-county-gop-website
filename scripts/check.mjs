@@ -45,8 +45,8 @@ test("Analytics loads only on the secure production host and strips sensitive UR
   for (const address of ["https://www.gagecountygop.org/updates.html?email=private%40example.test#secret", "http://localhost:4173/", "https://quattromani.github.io/gage-county-gop-website/", "http://www.gagecountygop.org/"]) {
     const tags = [];
     const sandbox = {
-      window: {}, URL, location: new URL(address),
-      document: { currentScript: { dataset: settings }, referrer: "https://example.test/start?email=private%40example.test#secret", createElement: () => ({}), head: { appendChild: tag => tags.push(tag) } },
+      window: { localStorage: { getItem: () => null } }, URL, location: new URL(address),
+      document: { querySelectorAll: () => [], currentScript: { dataset: settings }, referrer: "https://example.test/start?email=private%40example.test#secret", createElement: () => ({}), head: { appendChild: tag => tags.push(tag) } },
     };
     vm.runInNewContext(source, sandbox);
     if (address.startsWith("https://www.gagecountygop.org/")) {
@@ -64,6 +64,75 @@ test("Analytics loads only on the secure production host and strips sensitive UR
       assert.equal(sandbox.window.dataLayer, undefined);
     }
   }
+});
+test("Analytics choice persists, GPC takes priority, and storage failures do not load tracking", () => {
+  const settings = JSON.parse(fs.readFileSync(path.join(root, "src/analytics.json")));
+  const labels = JSON.parse(fs.readFileSync(path.join(root, "src/policies.json"))).privacy.sections.find(section => section.id === "analytics").analyticsChoice;
+  const source = fs.readFileSync(path.join(root, "src/analytics.js"), "utf8");
+  const runChoice = ({ value = null, gpc = false, failRead = false, failWrite = false } = {}) => {
+    const state = { value, reloads: 0, tags: [], handlers: {} };
+    const status = {};
+    const button = { addEventListener: (name, handler) => { state.click = handler; } };
+    const control = { dataset: { analyticsChoice: JSON.stringify(labels) }, querySelector: selector => selector === "[data-analytics-status]" ? status : button };
+    const sandbox = {
+      window: {
+        navigator: { globalPrivacyControl: gpc },
+        localStorage: {
+          getItem: () => { if (failRead) throw new Error("storage blocked"); return state.value; },
+          setItem: (key, next) => { if (failWrite) throw new Error("storage blocked"); assert.equal(key, "gage-gop-optional-analytics"); state.value = next; },
+        },
+        addEventListener: (event, handler) => { state.handlers[event] = handler; },
+      },
+      URL, location: { protocol: "https:", hostname: settings.productionHost, href: `https://${settings.productionHost}/privacy.html`, reload: () => { state.reloads++; } },
+      document: { currentScript: { dataset: settings }, querySelectorAll: () => [control], referrer: "", createElement: () => ({}), head: { appendChild: tag => state.tags.push(tag) } },
+    };
+    vm.runInNewContext(source, sandbox);
+    return { state, status, button, window: sandbox.window };
+  };
+  const enabled = runChoice();
+  assert.equal(enabled.state.tags.length, 1);
+  assert.equal(enabled.button.textContent, labels.turnOff);
+  enabled.state.click();
+  assert.equal(enabled.state.value, "off");
+  assert.equal(enabled.state.reloads, 1);
+  assert.equal(enabled.window[`ga-disable-${settings.measurementId}`], true);
+  const disabled = runChoice({ value: enabled.state.value });
+  assert.equal(disabled.state.tags.length, 0);
+  assert.equal(disabled.status.textContent, labels.off);
+  disabled.state.click();
+  assert.equal(disabled.state.value, "on");
+  assert.equal(disabled.state.reloads, 1);
+  assert.equal(runChoice({ value: disabled.state.value }).state.tags.length, 1);
+  for (const options of [{ value: "on", gpc: true }, { failRead: true }]) {
+    const result = runChoice(options);
+    assert.equal(result.state.tags.length, 0);
+    assert.equal(result.button.disabled, true);
+    assert.equal(result.window[`ga-disable-${settings.measurementId}`], true);
+  }
+  const unsaved = runChoice({ failWrite: true });
+  unsaved.state.click();
+  assert.equal(unsaved.status.textContent, labels.saveError);
+  assert.equal(unsaved.state.value, null);
+  assert.equal(unsaved.state.reloads, 0);
+  enabled.state.handlers.storage({ key: "gage-gop-optional-analytics", newValue: "off" });
+  assert.equal(enabled.state.reloads, 2);
+});
+test("Terms and the Analytics privacy choice are discoverable and share the policy layout", () => {
+  for (const file of htmlFiles.filter(file => !file.includes("vote-2026"))) {
+    assert.match(fs.readFileSync(file, "utf8"), /href="(?:\.\/|\/)terms\.html"/, file);
+  }
+  const terms = read("terms.html");
+  assert.match(terms, /Terms of use/);
+  assert.match(terms, /not a government website/);
+  assert.match(terms, /Rights and uses permitted by law still apply/);
+  assert.match(terms, /href="\.\/privacy\.html"/);
+  assert.match(read("sitemap.xml"), /\/terms\.html/);
+  const privacy = read("privacy.html");
+  assert.equal([...privacy.matchAll(/id="analytics"/g)].length, 1);
+  assert.match(privacy, /data-analytics-choice=/);
+  assert.match(privacy, /data-analytics-status role="status"/);
+  assert.match(privacy, /data-analytics-toggle hidden/);
+  assert.match(privacy, /https:\/\/policies.google.com\/technologies\/partner-sites/);
 });
 test("all local page links, assets, and fragment destinations resolve under a repository base path", () => {
   for (const file of [...htmlFiles, ...legacyFiles]) {

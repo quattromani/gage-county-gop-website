@@ -35,10 +35,32 @@
         "title": "Services that help this website work",
         "paragraphs": [
           "Google Apps Script receives contact-form submissions and Google Sheets stores them. Google processes information through those services under its own privacy policy. Your form details are sent when you submit; they are not added to the page address or saved by this site in browser storage. A Google account is not required to submit a request.",
-          "This website is hosted on GitHub Pages. GitHub states that it logs visitors’ IP addresses for security purposes. We use Google Analytics through Google Tag Manager to understand visits and interaction with public pages. Google may use analytics cookies and process information such as pages viewed, referring websites, and browser and device details under its privacy policy. Our website’s tracking code disables Google advertising signals and ad personalization and removes query strings and fragments from the page and referrer addresses it supplies. It does not read or send your contact-form entries. The site does not include advertising campaigns, externally hosted fonts, or embedded social feeds. The historical 2026 voter card is not tagged with Analytics.",
+          "This website is hosted on GitHub Pages. GitHub states that it logs visitors’ IP addresses for security purposes. Optional audience analytics is described separately below. The site does not embed social feeds or load externally hosted fonts.",
           "The 2026 voter card can save public reference files on your device for offline use. This feature is separate from the contact form and does not save private contact requests. You can remove saved website data through your browser’s settings."
         ],
         "links": [{"label": "Google privacy policy", "href": "https://policies.google.com/privacy"}, {"label": "GitHub privacy statement", "href": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"}]
+      },
+      {
+        "id": "analytics",
+        "title": "Optional analytics and your choices",
+        "paragraphs": [
+          "We use Google Analytics through Google Tag Manager to understand visits to public pages and how visitors use the site. Google may use analytics cookies and process information such as pages viewed, engagement, referring websites, general location, and browser and device details. Google receives network information, including your IP address, when your browser connects to its services.",
+          "Our tracking code supplies page and referrer addresses without query strings or fragments. It does not read or send contact-form entries. Google advertising signals and ad personalization are disabled in our tracking code, and automatic form-interaction measurement is turned off. The historical 2026 voter card, missing-page template, and old-address forwarding pages do not load our Analytics tag.",
+          "Optional analytics is on unless you turn it off below or your browser sends Global Privacy Control. Your choice applies to this browser on this website and is saved in browser storage when available. Changing the choice reloads the page and applies to future collection. It does not delete data already collected or change your email and text notice preferences. Clearing website storage resets the saved choice.",
+          "If your browser sends a Global Privacy Control signal, this website keeps optional analytics off. If the site cannot read browser storage, it also leaves analytics off. These choices do not control GitHub’s hosting logs or information you submit to Google Apps Script, Google Sheets, donation providers, or other linked services.",
+          "You can also use browser privacy tools or Google’s Analytics opt-out browser add-on. The add-on applies only to supported browsers and does not prevent other services from collecting information. Contact us with questions or requests about your information, including rights that apply where you live."
+        ],
+        "analyticsChoice": {
+          "on": "Optional analytics is on in this browser.",
+          "off": "Optional analytics is off in this browser.",
+          "signal": "Optional analytics is off because your browser sends Global Privacy Control. Change that browser setting before turning analytics on here.",
+          "unavailable": "Optional analytics is off. This browser does not allow the site to save or read your preference. You can also use browser privacy tools.",
+          "noScript": "The on-site preference control requires JavaScript. Analytics does not load when JavaScript is disabled. Browser privacy tools and the links below provide other choices.",
+          "turnOff": "Turn off optional analytics",
+          "turnOn": "Turn on optional analytics",
+          "saveError": "Your browser could not save this choice. Use browser privacy tools or Google’s opt-out add-on to block Analytics."
+        },
+        "links": [{"label": "How Google uses information from sites that use its services", "href": "https://policies.google.com/technologies/partner-sites"}, {"label": "Google Analytics opt-out browser add-on", "href": "https://tools.google.com/dlpage/gaoptout"}, {"label": "Ask about your information", "href": "party-email"}]
       },
       {
         "id": "other-websites",
@@ -96,6 +118,66 @@
           "Our review includes automated checks, keyboard interaction, and layouts at phone, tablet, and desktop widths in Chromium-based browsers. Full testing with screen readers, other browser engines, and physical mobile devices is still needed. We welcome feedback to help identify and correct barriers."
         ],
         "links": [{"label": "About WCAG 2.2", "href": "https://www.w3.org/TR/WCAG22/"}]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of use",
+    "intro": "Information about using the Gage County Republican Party website and its public resources.",
+    "sections": [
+      {
+        "id": "about-this-website",
+        "title": "About this website",
+        "paragraphs": [
+          "The Gage County Republican Party maintains this website to share county party information, meeting details, ways to participate, and public reference resources. It is a political-party website, not a government website or an official election-administration service."
+        ]
+      },
+      {
+        "id": "current-information",
+        "title": "Check current information",
+        "paragraphs": [
+          "Meeting arrangements, officeholders, election information, and external resources can change. Check dates and source links, and confirm voting requirements, deadlines, and official records with the responsible government office. Party procedures are governed by the applicable party documents.",
+          "If you find an error or a broken link, contact us with the page address and the correction you suggest."
+        ],
+        "links": [{"label": "Report a correction", "href": "party-email"}]
+      },
+      {
+        "id": "responsible-use",
+        "title": "Use the site responsibly",
+        "paragraphs": [
+          "Do not disrupt the website, attempt to access private records or systems without authorization, or use the contact form to send spam, impersonate someone, or submit fraudulent information. Share only information you are authorized to provide."
+        ]
+      },
+      {
+        "id": "materials-and-permissions",
+        "title": "Text, photographs, and other materials",
+        "paragraphs": [
+          "Photographs, logos, documents, and other materials may belong to the county party or to other rights holders. Follow any license or permission stated with the material. A credit or a publicly available copy does not, by itself, grant permission to reuse it. Rights and uses permitted by law still apply.",
+          "Contact us if you need help identifying the source of material or requesting permission."
+        ]
+      },
+      {
+        "id": "links-and-donations",
+        "title": "Links and donations",
+        "paragraphs": [
+          "Links may take you to government websites, social networks, Givebutter, and other independently operated services. Their terms, privacy practices, and payment procedures apply when you use them.",
+          "Donations are processed through the linked donation service. Review the campaign’s instructions before contributing, and contact the county party with questions about a contribution."
+        ]
+      },
+      {
+        "id": "participation-and-registration",
+        "title": "Participation and registration",
+        "paragraphs": [
+          "Visiting the website, sending a message, requesting notices, or expressing interest in a committee does not register you to vote, change your voter registration, establish party membership, or appoint you to a committee. Requests submitted through the contact form are reviewed by a team member."
+        ]
+      },
+      {
+        "id": "privacy-and-questions",
+        "title": "Privacy, changes, and questions",
+        "paragraphs": [
+          "Our Privacy page explains the information collected through the website, how it is used, and the choices available to you. We may update these terms as the website or its services change; the date above identifies the latest revision. Contact the county party with questions about this page. These terms do not limit rights protected by applicable law."
+        ],
+        "links": [{"label": "Privacy and analytics choices", "href": "./privacy.html"}, {"label": "Email the county party", "href": "party-email"}]
       }
     ]
   }

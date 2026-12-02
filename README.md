@@ -25,7 +25,7 @@ For the Pages build, use plain `npm run check`. It derives the missing-page URL 
 | --- | --- |
 | src/content.json | Production publicBaseUrl, indexing choice, selected branding/palette and donation route, shared public contact, leadership, homepage links, and meeting schedule/overrides |
 | src/participation.json | Owner-supplied committee teams and general descriptions |
-| src/policies.json | Privacy/accessibility wording, links, and review date |
+| src/policies.json | Privacy, Terms, and Accessibility wording, links, and review date |
 | src/contact-intake.json | Public submission endpoint and notice wording version; no private contact records |
 | services/contact-intake/ | Append-only Google Apps Script service and deployment runbook |
 | src/meeting.mjs | Shared occurrence, dated notice, and calendar model |
@@ -79,7 +79,7 @@ Navigation and homepage ordering prioritize attending, helping, and keeping cont
 
 ## Executive preview readiness
 
-Privacy and Accessibility are linked from the secondary footer alongside Local government and Contact. Their wording reflects actual service use and known limits. See [current validation status](project-docs/VALIDATION.md#current-status-november-24-2026) for the audited artifact, verification evidence, and unresolved launch work. The review records public preview e4225ca and the subsequent scoped 404 repair; check the [Pages workflow](https://github.com/quattromani/gage-county-gop-website/actions/workflows/pages.yml) for release status. The [November 21 preview readiness report](project-docs/EXECUTIVE-PREVIEW-READINESS-2026-11-21.md) remains a historical record of that earlier review. Neither review replaces Squarespace or provides blanket official-launch clearance.
+Privacy, Terms of use, and Accessibility are linked from the secondary footer alongside Local government and Contact. Their wording reflects actual service use and known limits. See [current validation status](project-docs/VALIDATION.md#current-status-november-24-2026) for the audited artifact, verification evidence, and unresolved launch work. The review records public preview e4225ca and the subsequent scoped 404 repair; check the [Pages workflow](https://github.com/quattromani/gage-county-gop-website/actions/workflows/pages.yml) for release status. The [November 21 preview readiness report](project-docs/EXECUTIVE-PREVIEW-READINESS-2026-11-21.md) remains a historical record of that earlier review. Neither review replaces Squarespace or provides blanket official-launch clearance.
 
 ## Logo comparison and 2026 homepage references
 

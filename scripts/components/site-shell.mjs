@@ -6,7 +6,7 @@ export function renderSiteShell({ file, title, body, description, content, asset
   const referencePages = new Set(["constitution.html", "platform.html", "government.html", "endorsements.html"]);
   const link = ([url, label]) => `<a${file === url ? ' aria-current="page"' : referencePages.has(file) && url === "resources.html" ? ' class="nav-parent"' : ""} href="./${url}">${h(label)}</a>`;
   const breadcrumb = referencePages.has(file) ? `<nav class="wrap breadcrumbs" aria-label="Breadcrumb"><a href="./resources.html">Resources</a><span aria-hidden="true">/</span><span aria-current="page">${h(title)}</span></nav>` : "";
-  const footerLinks = [["government.html", "Local government"], ["contact.html", "Contact"], ["privacy.html", "Privacy"], ["accessibility.html", "Accessibility"]];
+  const footerLinks = [["government.html", "Local government"], ["contact.html", "Contact"], ["privacy.html", "Privacy"], ["terms.html", "Terms of use"], ["accessibility.html", "Accessibility"]];
   const canonicalUrl = new URL(file === "index.html" ? "" : file, content.publicBaseUrl).href;
   const discovery = file === "404.html" ? '<meta name="robots" content="noindex, follow">' : `${content.searchIndexing ? "" : '<meta name="robots" content="noindex, nofollow">'}<link rel="canonical" href="${h(canonicalUrl)}"><meta property="og:url" content="${h(canonicalUrl)}">`;
   const desc = description || "Attend a meeting, find ways to help, and stay informed with the Gage County Republican Party.";
