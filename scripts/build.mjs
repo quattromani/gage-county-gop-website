@@ -60,6 +60,11 @@ const arrow = arrowIcon();
 const participation = JSON.parse(fs.readFileSync(path.join(root, "src/participation.json")));
 const intake = JSON.parse(fs.readFileSync(path.join(root, "src/contact-intake.json")));
 const policies = JSON.parse(fs.readFileSync(path.join(root, "src/policies.json")));
+const analytics = JSON.parse(fs.readFileSync(path.join(root, "src/analytics.json")));
+if (!/^GTM-[A-Z0-9]+$/.test(analytics.containerId) || !/^G-[A-Z0-9]+$/.test(analytics.measurementId)
+    || analytics.productionHost !== new URL(content.publicBaseUrl).hostname) {
+  throw new Error("Analytics IDs and production host must match the configured website.");
+}
 const meetingInfo = nextMeeting(content.meeting);
 const stripMeeting = meetingNotice(content.meeting);
 const meetingCalendarPath = `calendar/gage-county-gop-meeting-${meetingInfo.date}.ics`;
@@ -69,7 +74,10 @@ const allMeetingsLink = (className) => `<a class="${className}" href="./${allMee
 const paragraphs = (slug) =>
   (pages.get(slug)?.text || []).map((t) => `<p>${h(t)}</p>`).join("");
 function layout(file, title, body, description) {
-  const html = renderSiteShell({ file, title, body, description, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
+  let html = renderSiteShell({ file, title, body, description, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
+  if (file !== "404.html") {
+    html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><script src="./analytics.js?v=${assetVersion("analytics.js")}" data-container-id="${h(analytics.containerId)}" data-measurement-id="${h(analytics.measurementId)}" data-production-host="${h(analytics.productionHost)}" defer></script>`);
+  }
   return file === "404.html"
     ? html.replace(/\b(href|src)="\.\/([^"<>]*)"/g, (_, attribute, relative) => `${attribute}="${notFoundBasePath}${relative}"`)
     : html;
@@ -228,7 +236,7 @@ for (const entry of assets) {
     path.join(out, entry.legacyWebPath),
   );
 }
-for (const name of ["style.css", "site.js", "meeting.mjs", "contact-form.js"])
+for (const name of ["style.css", "site.js", "meeting.mjs", "contact-form.js", "analytics.js"])
   fs.copyFileSync(path.join(root, "src", name), path.join(out, name));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));

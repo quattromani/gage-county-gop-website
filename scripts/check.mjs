@@ -30,6 +30,41 @@ const h = (v) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+test("Analytics is included once on main pages and omitted from reference and recovery pages", () => {
+  for (const file of htmlFiles) {
+    const relative = path.relative(dist, file);
+    const html = fs.readFileSync(file, "utf8");
+    const count = [...html.matchAll(/<script[^>]+src="\.\/analytics\.js\?/g)].length;
+    assert.equal(count, relative === "404.html" || relative.startsWith("vote-2026/") ? 0 : 1, relative);
+  }
+  for (const file of legacyFiles) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /analytics\.js/);
+});
+test("Analytics loads only on the secure production host and strips sensitive URL components", () => {
+  const settings = JSON.parse(fs.readFileSync(path.join(root, "src/analytics.json")));
+  const source = fs.readFileSync(path.join(root, "src/analytics.js"), "utf8");
+  for (const address of ["https://www.gagecountygop.org/updates.html?email=private%40example.test#secret", "http://localhost:4173/", "https://quattromani.github.io/gage-county-gop-website/", "http://www.gagecountygop.org/"]) {
+    const tags = [];
+    const sandbox = {
+      window: {}, URL, location: new URL(address),
+      document: { currentScript: { dataset: settings }, referrer: "https://example.test/start?email=private%40example.test#secret", createElement: () => ({}), head: { appendChild: tag => tags.push(tag) } },
+    };
+    vm.runInNewContext(source, sandbox);
+    if (address.startsWith("https://www.gagecountygop.org/")) {
+      assert.equal(tags.length, 1);
+      assert.equal(tags[0].src, `https://www.googletagmanager.com/gtm.js?id=${settings.containerId}`);
+      assert.equal(tags[0].async, true);
+      const options = sandbox.window.dataLayer[0][1];
+      assert.equal(options.page_location, "https://www.gagecountygop.org/updates.html");
+      assert.equal(options.page_referrer, "https://example.test/start");
+      assert.equal(options.allow_google_signals, false);
+      assert.equal(options.allow_ad_personalization_signals, false);
+      assert.doesNotMatch(JSON.stringify(sandbox.window.dataLayer), /private|secret|user_id/);
+    } else {
+      assert.equal(tags.length, 0);
+      assert.equal(sandbox.window.dataLayer, undefined);
+    }
+  }
+});
 test("all local page links, assets, and fragment destinations resolve under a repository base path", () => {
   for (const file of [...htmlFiles, ...legacyFiles]) {
     const html = fs.readFileSync(file, "utf8");

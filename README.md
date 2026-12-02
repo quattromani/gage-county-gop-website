@@ -65,6 +65,8 @@ Public availability does not establish a new license. Original media and text re
 
 ## Hosting and recovery
 
+Public-page analytics is configured in `src/analytics.json` and initialized by `src/analytics.js`. See [Analytics operations](project-docs/ANALYTICS.md) for scope, privacy settings, and post-deployment verification. Historical voter-card and recovery routes remain untagged.
+
 Changes on main trigger a checked Pages release. Failed checks prevent deployment. Recover by reverting the responsible source commit and pushing; do not edit dist/. The owner authorized the official-domain cutover on November 30, 2026. See project-docs/DOMAIN-CUTOVER-2026-11-30.md for DNS snapshots and recovery. Main pages are indexable with canonical/share URLs; the 404 template, compatibility routes, and completed-election voter card retain intentional noindex directives.
 
 ## Public review version

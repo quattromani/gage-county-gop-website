@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-23",
-  "updatedLabel": "November 23, 2026",
+  "updated": "2026-12-01",
+  "updatedLabel": "December 1, 2026",
   "privacy": {
     "title": "Privacy",
     "intro": "What you share with the Gage County Republican Party, how we use it, and the choices you have.",
@@ -35,7 +35,7 @@
         "title": "Services that help this website work",
         "paragraphs": [
           "Google Apps Script receives contact-form submissions and Google Sheets stores them. Google processes information through those services under its own privacy policy. Your form details are sent when you submit; they are not added to the page address or saved by this site in browser storage. A Google account is not required to submit a request.",
-          "This version of the website is hosted on GitHub Pages. GitHub states that it logs visitors’ IP addresses for security purposes. The site does not include advertising trackers, audience analytics, externally hosted fonts, or embedded social feeds. We do not set our own tracking cookies.",
+          "This website is hosted on GitHub Pages. GitHub states that it logs visitors’ IP addresses for security purposes. We use Google Analytics through Google Tag Manager to understand visits and interaction with public pages. Google may use analytics cookies and process information such as pages viewed, referring websites, and browser and device details under its privacy policy. Our website’s tracking code disables Google advertising signals and ad personalization and removes query strings and fragments from the page and referrer addresses it supplies. It does not read or send your contact-form entries. The site does not include advertising campaigns, externally hosted fonts, or embedded social feeds. The historical 2026 voter card is not tagged with Analytics.",
           "The 2026 voter card can save public reference files on your device for offline use. This feature is separate from the contact form and does not save private contact requests. You can remove saved website data through your browser’s settings."
         ],
         "links": [{"label": "Google privacy policy", "href": "https://policies.google.com/privacy"}, {"label": "GitHub privacy statement", "href": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"}]
