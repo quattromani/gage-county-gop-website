@@ -72,7 +72,7 @@ function occurrence(config, nominalDate, override) {
     originalDateLabel: fullDate.format(new Date(`${nominalDate}T12:00:00Z`)),
   };
 }
-export const guestSpeakerLabel = (meeting) => meeting.guestSpeaker ? `${meeting.guestSpeaker.title} ${meeting.guestSpeaker.name}` : "";
+export const guestSpeakerLabel = (meeting) => meeting.guestSpeaker ? `${meeting.guestSpeaker.name}, ${meeting.guestSpeaker.title}` : "";
 export const meetingStatusLabel = (meeting) => ({ scheduled: "Next meeting", canceled: "Meeting canceled", changed: "Meeting update", rescheduled: "Meeting rescheduled" })[meeting.status];
 export function retainedMeetingText(meeting, notice) {
   return notice.nominalDate !== meeting.nominalDate ? `The ${notice.originalDateLabel} meeting has been rescheduled to ${notice.dateLabel}. ${notice.message}` : "";

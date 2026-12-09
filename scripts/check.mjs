@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import vm from "node:vm";
 import { renderMeetingCard, renderMeetingStrip } from "./components/meeting-card.mjs";
 import { openExternalLinksInNewTabs } from "./components/external-links.mjs";
-import { nextMeeting, meetingNotice, retainedMeetingText, meetingCalendar, meetingSeriesCalendar, validateMeetingConfig } from "../src/meeting.mjs";
+import { guestSpeakerLabel, nextMeeting, meetingNotice, retainedMeetingText, meetingCalendar, meetingSeriesCalendar, validateMeetingConfig } from "../src/meeting.mjs";
 const root = path.resolve(import.meta.dirname, ".."),
   dist = path.join(root, "dist");
 const read = (file) => fs.readFileSync(path.join(dist, file), "utf8");
@@ -647,7 +647,7 @@ test("supervisor geography joins current directory records and keeps scanned nam
 });
 
 test("dated meeting changes persist through the affected day and calendars keep occurrence identity", () => {
-  const base = JSON.parse(fs.readFileSync(path.join(root, "src/content.json"))).meeting;
+  const base = { ...JSON.parse(fs.readFileSync(path.join(root, "src/content.json"))).meeting, guestSpeakers: [] };
   const override = { date: "2026-12-08", status: "canceled", message: "December meeting canceled due to weather.", confirmedBy: "Test fixture", updatedAt: "2026-12-07T18:00:00Z" };
   const canceled = { ...base, overrides: [override] };
   const meeting = nextMeeting(canceled, new Date("2026-12-09T05:59:00Z"));
@@ -730,27 +730,34 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
   const now = new Date("2026-12-01T12:00:00Z");
   const december = nextMeeting(config, now);
   assert.equal(december.guestSpeaker.name, "Mike Hilgers");
-  assert.equal(nextMeeting(config, new Date("2026-12-09T06:00:00Z")).guestSpeaker, null);
+  const january = nextMeeting(config, new Date("2026-12-09T06:00:00Z"));
+  assert.equal(january.guestSpeaker.name, "Haile McAnally");
+  assert.equal(guestSpeakerLabel(january), "Haile McAnally, Communications Director of the Nebraska Republican Party");
+  assert.equal(nextMeeting(config, new Date("2027-01-13T06:00:00Z")).guestSpeaker, null);
   const noSpeaker = nextMeeting({ ...config, guestSpeakers: [] }, now);
   const options = { h, meetingLink: () => "", allMeetingsLink: () => "", schedule: "" };
   assert.match(renderMeetingCard(noSpeaker, options), /data-meeting-speaker hidden/);
   assert.match(renderMeetingStrip(noSpeaker, h), /data-meeting-strip-speaker hidden/);
   assert.doesNotMatch(renderMeetingCard(noSpeaker, options), /Mike Hilgers/);
   for (const file of ["index.html", "events.html", "contact.html"]) {
-    if (file !== "contact.html") assert.match(read(file), /data-speaker-name>Mike Hilgers/);
-    assert.match(read(file), /data-meeting-strip-speaker-name>Nebraska Attorney General Mike Hilgers/);
+    const html = read(file);
+    const speaker = currentMeeting.guestSpeaker;
+    if (file !== "contact.html") assert.ok(html.includes(`data-speaker-name>${h(speaker?.name || "")}</strong>`));
+    assert.ok(html.includes(`data-meeting-strip-speaker-name>${h(guestSpeakerLabel(currentMeeting))}</b>`));
+    assert.equal(html.includes("data-meeting-strip-speaker hidden"), !speaker);
   }
   const change = { date: "2026-12-08", status: "rescheduled", newDate: "2026-12-10", message: "Test reschedule", confirmedBy: "Test", updatedAt: "2026-12-01T12:00:00Z" };
   assert.equal(nextMeeting({ ...config, overrides: [change] }, now).guestSpeaker.name, "Mike Hilgers");
   const canceled = { ...config, overrides: [{ ...change, status: "canceled", newDate: undefined }] };
   assert.equal(nextMeeting(canceled, now).guestSpeaker, null);
   assert.doesNotMatch(meetingSeriesCalendar(canceled), /Mike Hilgers/);
-  assert.match(meetingCalendar(december).replaceAll("\r\n ", ""), /Guest speaker: Nebraska Attorney General Mike Hilgers/);
+  assert.match(meetingCalendar(december).replaceAll("\r\n ", ""), /Guest speaker: Mike Hilgers\\, Nebraska Attorney General/);
+  assert.match(meetingCalendar(january).replaceAll("\r\n ", ""), /Guest speaker: Haile McAnally\\, Communications Director of the Nebraska Republican Party/);
   const events = read("calendar/gage-county-gop-meetings.ics").replaceAll("\r\n ", "").split("BEGIN:VEVENT").slice(1);
-  assert.equal(events.length, 2);
-  assert.doesNotMatch(events[0], /Guest speaker|Mike Hilgers/);
-  assert.match(events[1], /RECURRENCE-ID:20261209T010000Z/);
-  assert.match(events[1], /Guest speaker: Nebraska Attorney General Mike Hilgers/);
+  assert.equal(events.length, config.guestSpeakers.length + 1);
+  assert.doesNotMatch(events[0], /Guest speaker/);
+  assert.match(events.find((event) => event.includes("RECURRENCE-ID:20261209T010000Z")), /Guest speaker: Mike Hilgers\\, Nebraska Attorney General/);
+  assert.match(events.find((event) => event.includes("RECURRENCE-ID:20270113T010000Z")), /Guest speaker: Haile McAnally\\, Communications Director of the Nebraska Republican Party/);
   const speaker = config.guestSpeakers[0];
   for (const guestSpeakers of [[speaker, speaker], [{ ...speaker, date: "2026-12-09" }], [{ ...speaker, name: "" }]]) {
     assert.throws(() => validateMeetingConfig({ ...config, guestSpeakers }));
