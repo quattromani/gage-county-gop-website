@@ -1,0 +1,187 @@
+{
+  "reviewed": "2026-12-22",
+  "timeZone": "America/Chicago",
+  "venues": {
+    "county": "Gage County Courthouse, 612 Grant St.",
+    "city": "BPS Administration Building, 320 N. 5th St.",
+    "school": "BPS Administration Building, 320 N. 5th St."
+  },
+  "series": [
+    {
+      "id": "gage-board-committees",
+      "body": "gage-board-committees",
+      "group": "county",
+      "title": "Gage County board committees",
+      "time": "07:00",
+      "fortnightFrom": "2026-12-21",
+      "link": "https://gagecountyne.gov/public-notices/"
+    },
+    {
+      "id": "gage-boe",
+      "body": "gage-boe",
+      "group": "county",
+      "title": "Gage County Board of Equalization",
+      "time": "08:30",
+      "fortnightFrom": "2026-12-23",
+      "link": "https://gagecountyne.gov/county-board/board-meetings/"
+    },
+    {
+      "id": "gage-bos",
+      "body": "gage-bos",
+      "group": "county",
+      "title": "Gage County Board of Supervisors",
+      "time": "08:45",
+      "fortnightFrom": "2026-12-23",
+      "link": "https://gagecountyne.gov/county-board/board-meetings/"
+    },
+    {
+      "id": "gage-planning",
+      "body": "gage-planning",
+      "group": "county",
+      "title": "Gage County Planning Commission",
+      "time": "19:00",
+      "link": "https://gagecountyne.gov/planning-and-zoning/planning-and-zoning-meetings/"
+    },
+    {
+      "id": "beatrice-planning",
+      "body": "beatrice-planning",
+      "group": "city",
+      "title": "Beatrice Planning and Zoning Commission",
+      "time": "17:00",
+      "mondays": [
+        1,
+        3
+      ],
+      "link": "https://meeting.assemblemeetings.com/Public/Organization/Beatrice"
+    },
+    {
+      "id": "beatrice-council",
+      "body": "beatrice-council",
+      "group": "city",
+      "title": "Beatrice City Council",
+      "time": "18:00",
+      "mondays": [
+        1,
+        3
+      ],
+      "link": "https://meeting.assemblemeetings.com/Public/Organization/Beatrice"
+    },
+    {
+      "id": "beatrice-schools-board",
+      "body": "beatrice-schools-board",
+      "group": "school",
+      "title": "Beatrice Board of Education",
+      "time": "18:00",
+      "mondays": [
+        2
+      ],
+      "link": "https://meeting.sparqdata.com/Public/Organization/82"
+    },
+    {
+      "id": "beatrice-schools-committee",
+      "body": "beatrice-schools-board",
+      "group": "school",
+      "title": "Beatrice school board · Committee of the Whole",
+      "time": "17:30",
+      "mondays": [
+        4
+      ],
+      "link": "https://meeting.sparqdata.com/Public/Organization/82"
+    }
+  ],
+  "sources": {
+    "committees": "https://gagecountyne.gov/event/committee-meeting/2026-12-21/",
+    "december": "https://gagecountyne.gov/wp-content/uploads/sites/35/2026/12/12-23-26-Agenda.pdf",
+    "quarter": "https://gagecountyne.gov/2026/12/16/quarterly-board-meeting-notice/",
+    "council": "https://meeting.assemblemeetings.com/Public/Agenda/Beatrice?meeting=783576",
+    "planning": "https://meeting.assemblemeetings.com/Public/Agenda/Beatrice?meeting=783522",
+    "citySchedule": "https://www.beatrice.ne.gov/governance-administration/mayor-and-city-council/",
+    "cityPlanningSchedule": "https://www.beatrice.ne.gov/governance-administration/boards-commissions-and-committees/planning-and-zoning-commission/",
+    "schoolNotices": "https://www.beatricepublicschools.org/news",
+    "countyPlanning": "https://gagecountyne.gov/planning-and-zoning/planning-commission-and-variance-board-members/"
+  },
+  "notices": [
+    {
+      "series": [
+        "gage-board-committees"
+      ],
+      "dates": [
+        "2026-12-21"
+      ],
+      "source": "committees"
+    },
+    {
+      "series": [
+        "gage-boe",
+        "gage-bos"
+      ],
+      "dates": [
+        "2026-12-23"
+      ],
+      "source": "december"
+    },
+    {
+      "series": [
+        "gage-board-committees"
+      ],
+      "dates": [
+        "2027-01-04",
+        "2027-01-15",
+        "2027-02-01",
+        "2027-02-12",
+        "2027-03-01",
+        "2027-03-15",
+        "2027-03-29"
+      ],
+      "source": "quarter"
+    },
+    {
+      "series": [
+        "gage-boe",
+        "gage-bos"
+      ],
+      "dates": [
+        "2027-01-06",
+        "2027-01-20",
+        "2027-02-03",
+        "2027-02-17",
+        "2027-03-03",
+        "2027-03-17",
+        "2027-03-31"
+      ],
+      "source": "quarter"
+    },
+    {
+      "series": [
+        "beatrice-planning"
+      ],
+      "dates": [
+        "2027-01-04"
+      ],
+      "source": "planning"
+    },
+    {
+      "series": [
+        "beatrice-council"
+      ],
+      "dates": [
+        "2027-01-04"
+      ],
+      "source": "council"
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "gage-board-committees",
+      "date": "2027-01-18",
+      "movedTo": "2027-01-15",
+      "source": "quarter"
+    },
+    {
+      "id": "gage-board-committees",
+      "date": "2027-02-15",
+      "movedTo": "2027-02-12",
+      "source": "quarter"
+    }
+  ]
+}

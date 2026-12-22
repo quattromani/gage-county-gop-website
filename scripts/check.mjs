@@ -1,3 +1,4 @@
+import { centralDay, upcoming, renderAgenda } from "../src/local-meetings.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -830,4 +831,65 @@ test("old public addresses retain explicit destinations or an honest reference l
     assert.equal(/http-equiv="refresh"/.test(html), !route.notice);
     if (route.notice) assert.ok(html.includes(route.notice));
   }
+});
+
+const schedule = {...JSON.parse(fs.readFileSync(path.join(root, "vendor/gage-calendar.json"))), party: {...content.meeting, firstDate:"2026-12-08", overrides:[], guestSpeakers:[{date:"2027-01-12", name:"Test speaker", title:"Test title", confirmedBy:"Fixture", updatedAt:"2026-12-01T12:00:00Z"}]}};
+
+test("local meetings appear only between the party meeting and the events gallery", () => {
+  const page = read("events.html");
+  assert.doesNotMatch(page, /A place at the table/);
+  const list = page.indexOf('id="local-meetings"');
+  assert.ok(page.indexOf('id="meeting"') < list && list < page.indexOf('id="gallery"'));
+  assert.match(page, /Check the official schedule before attending/);
+  assert.match(page, /data-series="party"/);
+  assert.doesNotMatch(page.split('id="local-agenda"')[1].split('class="civic-footer"')[0], /<a |view agenda|check agenda/i);
+  for (const file of sitePages) {
+    if (path.basename(file)!=="events.html") assert.doesNotMatch(fs.readFileSync(file,"utf8"), /local-meetings|local-agenda/);
+  }
+});
+
+test("the seven-day window rolls over at Central midnight and skips empty days", () => {
+  assert.equal(centralDay(new Date("2026-12-23T05:59:59Z")), "2026-12-22");
+  assert.equal(centralDay(new Date("2026-12-23T06:00:00Z")), "2026-12-23");
+  assert.equal(centralDay(new Date("2027-07-12T05:00:00Z")), "2027-07-12");
+  const days = upcoming(schedule, "2026-12-22");
+  assert.deepEqual(days.slice(0,3).map(day=>day.date), ["2026-12-23","2026-12-28","2027-01-04"]);
+  assert.ok(days.every((d,i)=>d.meetings.length && (!i || d.date>days[i-1].date)));
+  const first = renderAgenda(schedule, "2026-12-22").split("Later meetings")[0];
+  assert.match(first, /2026-12-28/);
+  assert.doesNotMatch(first, /2027-01-04/);
+  assert.match(renderAgenda(schedule,"2026-12-29","school"), /No meetings listed for these seven days/);
+});
+
+test("county board meetings follow their own anchors and quarterly exceptions", () => {
+  const days = upcoming(schedule, "2026-12-21", "county");
+  const at = key => days.find(d=>d.date===key)?.meetings.map(m=>[m.id,m.time]);
+  assert.deepEqual(at("2026-12-21"), [["gage-board-committees","07:00"]]);
+  for (const date of ["2026-12-23","2027-01-06","2027-01-20","2027-03-17"])
+    assert.deepEqual(at(date), [["gage-boe","08:30"],["gage-bos","08:45"]]);
+  for (const date of ["2027-01-15","2027-02-12","2027-03-01","2027-03-15"])
+    assert.deepEqual(at(date), [["gage-board-committees","07:00"]]);
+  assert.equal(at("2027-01-18"), undefined);
+  assert.equal(at("2027-02-15"), undefined);
+  assert.equal(upcoming(schedule,"2027-01-15","county")[0].meetings[0].note,"Moved from Jan 18");
+  const custom = structuredClone(schedule);
+  custom.notices.push({series:["gage-planning"],dates:["2027-01-14"],source:"countyPlanning"});
+  custom.exceptions.push({id:"gage-bos",date:"2027-01-20",canceled:true,source:"quarter"});
+  const revised = upcoming(custom,"2027-01-14","county");
+  assert.equal(revised[0].meetings[0].id,"gage-planning");
+  assert.equal(revised.find(d=>d.date==="2027-01-20").meetings.length,1);
+});
+
+test("city and school schedules use Monday positions, party entries follow the existing card", () => {
+  const city = upcoming(schedule, "2027-01-01", "city");
+  assert.deepEqual(city.slice(0,3).map(day=>day.date), ["2027-01-04","2027-01-18","2027-02-01"]);
+  assert.deepEqual(city[0].meetings.map(m=>m.time), ["17:00","18:00"]);
+  const schools = upcoming(schedule, "2027-01-01","school");
+  assert.deepEqual(schools.slice(0,2).map(d=>[d.date,d.meetings[0].time]), [["2027-01-11","18:00"],["2027-01-25","17:30"]]);
+  const party = upcoming(schedule,"2026-12-22","party");
+  assert.equal(party[0].date, "2027-01-12");
+  assert.equal(party[0].meetings[0].speaker,"Test speaker");
+  assert.equal(party[1].meetings[0].speaker,undefined);
+  assert.equal(party[0].meetings[0].time,"19:00");
+  assert.ok(party.every(d=>d.meetings.length===1 && d.meetings[0].id==="party"));
 });

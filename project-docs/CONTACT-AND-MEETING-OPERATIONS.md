@@ -70,3 +70,15 @@ New submissions enter Incoming requests. Contacts remains the reviewed authority
 Incoming notice codes are email, text, both, or reply (direct reply only). Record consent version, request ID and received timestamp as source evidence during review. Stop requests suppress the selected channel after staff review. No record is overwritten automatically. Native Instructions has the current workflow.
 
 The owner explicitly approved the new script's broad Google Sheets scope and anonymous append-only endpoint on November 21, 2026. See services/contact-intake/README.md for deployment identity, validation, quotas, schema, UUID retries and recovery. Actual browser saving was verified before enabling the public endpoint configuration. No opaque/no-cors reply is accepted as success.
+
+## Local meetings on Meetings & Events
+
+The list covers 90 days starting today in Central time. The next seven days appear first. The featured GOP meeting and the party entries in the list share the party schedule, guest speakers and overrides. Keep those details in the existing party configuration.
+
+Maintain public meeting rules in `../local-civic-reference/src/data/civic-meetings/gage-calendar.json`. Check official schedules for changes, especially before holidays and when the county posts a new quarterly notice. The site calculates recurring dates automatically. It does not import notices from outside sites.
+
+- Record dated notices with the source and series IDs. County planning and zoning has variable dates, so enter each confirmed meeting separately.
+- For a move or cancellation, record the original date and `movedTo` or `canceled` in `exceptions`. Leave the December 2026 county anchors in place so later meetings remain on schedule.
+- Update the review date, then run `npm run sync:meetings` and `npm run check` in the GOP repository. Review the first week, the affected dates and the official schedule links. Include `vendor/gage-calendar.json` with site changes so builds work without the sibling repository.
+
+“Usual schedule” marks a recurring public meeting without a dated notice on file. Keep the schedule warning and official links below the list.

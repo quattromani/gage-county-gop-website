@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "sync:meetings": "node scripts/sync-local-meetings.mjs",
     "sync:map": "node scripts/sync-county-map.mjs",
     "check": "npm run build && node --test scripts/check.mjs scripts/contact-intake.test.mjs",
     "preview": "python3 -m http.server 4173 --directory dist",

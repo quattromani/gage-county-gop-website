@@ -4,6 +4,8 @@ import { renderContactForm, contactTrigger } from "./components/contact-form.mjs
 import { renderPolicyPage } from "./components/policy-page.mjs";
 import { renderSiteShell } from "./components/site-shell.mjs";
 import { openExternalLinksInNewTabs } from "./components/external-links.mjs";
+import { renderLocalMeetings } from "./components/local-meetings.mjs";
+import { calendarConfig } from "./sync-local-meetings.mjs";
 import { renderMeetingCard, renderMeetingStrip } from "./components/meeting-card.mjs";
 import { renderStayInformed, renderUpdatesPage } from "./components/updates-page.mjs";
 import { publishCountyMap } from "./components/supervisor-maps.mjs";
@@ -151,8 +153,10 @@ const galleryNames = [
   "Fundraiser artwork",
   "2026 fundraiser flyer",
 ];
-const events = pageHero("Meetings & events", "A place at the table.", "Come to a regular meeting, get to know the county party, and bring your questions and ideas.") +
-  `<section class="wrap section event-meeting" id="meeting"><div><p class="eyebrow">New here?</p><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section><section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id, galleryNames[i])}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
+const events =
+  `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
+  renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs")) +
+  `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id, galleryNames[i])}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
   if (!source || !assetsBySource.has(sourcePath))
@@ -239,7 +243,7 @@ for (const entry of assets) {
     path.join(out, entry.legacyWebPath),
   );
 }
-for (const name of ["style.css", "site.js", "meeting.mjs", "contact-form.js", "analytics.js"])
+for (const name of ["style.css", "site.js", "meeting.mjs", "local-meetings.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
   fs.copyFileSync(path.join(root, "src", name), path.join(out, name));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));
