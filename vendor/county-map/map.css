@@ -40,11 +40,13 @@ header span { color:#a56b2b; margin: 0 2px }
 .select svg { position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; pointer-events: none }
 select { background: white; border: 1px solid #b6bfb3; border-radius: 6px; width: 100%; padding: 7px; height: 40px }
 .select select { padding: 0 30px 0 39px; appearance: none; font-size: 15px; height: 43px }
-.select:after { content: ""; position: absolute; top: 16px; right: 15px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none }
+.select:after, #lookup label:after { content: ""; position: absolute; top: 16px; right: 15px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none }
 summary, footer button, #parcelZoom { font-size: 14px; font-weight: 500; color: var(--green) }
 summary { padding: 13px 0 4px }
 #lookup { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 8px 0; font-size: 13px }
-#lookup select { margin-top: 4px; font-size: 15px }
+#lookup label { position: relative; min-width: 0 }
+#lookup label:after { top: auto; bottom: 17px; right: 12px }
+#lookup select { display: block; margin-top: 4px; appearance: none; padding: 0 27px 0 10px; font-size: 15px }
 #lookup button { grid-column: 1/-1; background: var(--green); color: white; border-radius: 5px }
 fieldset { padding: 17px 21px 15px; border: solid var(--rule); border-width: 1px 0 }
 legend { float: left; width: 100%; padding: 0 0 9px; font-size: 11px }

@@ -29,7 +29,7 @@ for (const layer of ["townships", "sections"])
 html = replaceOnce(html, 'Nebraska <span>/</span> Plat map', 'Map layers');
 html = replaceOnce(html, '<div id="scale">', '<p id="mapNotice" role="status" hidden></p>\n  <div id="scale">');
 html = replaceOnce(html, '<main>', '<main id="main">');
-html = replaceOnce(html, 'Drag to pan.', 'Drag to pan. In the guide, use two fingers to move the map on a phone. Open the full map for one-finger panning.');
+html = replaceOnce(html, 'Drag to pan.', 'Drag to pan. In the guide, use two fingers to move the map on a phone.');
 html = openExternalLinksInNewTabs(html, "https://www.gagecountygop.org/");
 outputs.set("index.html", html);
 

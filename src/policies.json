@@ -2,6 +2,8 @@
   "updated": "2026-12-01",
   "updatedLabel": "December 1, 2026",
   "privacy": {
+    "updated": "2026-12-22",
+    "updatedLabel": "December 22, 2026",
     "title": "Privacy",
     "intro": "What you share with the Gage County Republican Party, how we use it, and the choices you have.",
     "sections": [
@@ -36,6 +38,7 @@
         "paragraphs": [
           "Google Apps Script receives contact-form submissions and Google Sheets stores them. Google processes information through those services under its own privacy policy. Your form details are sent when you submit; they are not added to the page address or saved by this site in browser storage. A Google account is not required to submit a request.",
           "This website is hosted on GitHub Pages. GitHub states that it logs visitors’ IP addresses for security purposes. Optional audience analytics is described separately below. The site does not embed social feeds or load externally hosted fonts.",
+          "The local government map matches addresses in your browser. The site does not send your search text to a server or save your address history. The blue dot marks your selection. The map does not request your device location.",
           "The 2026 voter card can save public reference files on your device for offline use. This feature is separate from the contact form and does not save private contact requests. You can remove saved website data through your browser’s settings."
         ],
         "links": [{"label": "Google privacy policy", "href": "https://policies.google.com/privacy"}, {"label": "GitHub privacy statement", "href": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"}]

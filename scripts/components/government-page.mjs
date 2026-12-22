@@ -22,9 +22,9 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
         <h1 id="map-heading">Who represents you?</h1>
         <nav aria-label="Map shortcuts">
           <a href="#directory">Contact directory ${arrowIcon("down")}</a>
-          <a class="gov-open" href="./county-map/index.html" target="_blank" rel="noopener" aria-description="Opens in a new tab">Open full map ${arrowIcon()}</a>
         </nav>
       </div>
+      <div id="guide-address"></div>
       <p id="map-instructions">${h(roster.instruction)} For City Council, turn on <strong>Beatrice council wards</strong>.</p>
       <iframe title="Gage County supervisor districts, Beatrice council wards and school districts" src="./county-map/index.html" aria-describedby="map-instructions"></iframe>
       <noscript><p>The interactive map needs JavaScript. Use the district maps below and the <a href="#supervisors">supervisor directory</a>.</p></noscript>

@@ -20,10 +20,16 @@
   const ink = '#173d34', river = '#257da6', paper = '#fffdf1';
   // Local equirectangular coordinates in miles at the county's central latitude.
   const project = ([lon, lat]) => [(lon + 96.69) * 52.87, (40.262 - lat) * 69];
+  const finder = byId('addressSearch');
   const parcelScale = 88;
   const embedded = window.self !== window.top;
   const notice = byId('mapNotice');
-  if (embedded) document.documentElement.classList.add('embedded');
+  if (embedded) {
+    document.documentElement.classList.add('embedded');
+    // Same-origin guide uses the workspace control above the map. No address messaging.
+    const host = window.frameElement?.ownerDocument.getElementById('guide-address');
+    if (host) host.replaceChildren(finder);
+  }
   // A fixed card inside the map can be below the parent page's fold.
   function revealResult(panel) {
     const frame = window.frameElement;
@@ -255,13 +261,45 @@
     container.append(actions);
   }
 
-  function showAreas(districts, wards, point, school) {
+  const setAddress = typeof addressSearch==='function' ?
+    addressSearch(finder, locateAddress, ()=>{ if (identified?.address) reset(); }) : ()=>{};
+  function locateAddress(entry) {
+    const point=project([entry.lon,entry.lat]);
+    if (compact.matches) togglePanel(false);
+    canvas.focus({preventScroll:true});
+    showAreas(at('districts',point),at('wards',point),point,at('schools',point),entry);
+    scale=clamp(Math.min(width,height)*2,740,1700);
+    center=[...point];
+    // Leave the marker in the open part of the map above the contact card.
+    positionAddress();
+  }
+  function positionAddress() {
+    const card=byId('selection').getBoundingClientRect();
+    const [x,y]=identified.point;
+    if (height<530 && width>550) center=[x+(cx-(width+card.right)/2)/scale,y];
+    else {
+      const top=compact.matches ? 90 : 20;
+      center=[x,y+(cy-(top+card.top)/2)/scale];
+    }
+  }
+  function showAreas(districts, wards, point, school, address=null) {
     select(null);
-    identified = {districts,wards,point,schools:school};
+    identified = {districts,wards,point,schools:school,address};
     const panel = byId('selection');
     const content = byId('selected');
     panel.classList.add('representation');
     content.replaceChildren();
+    if (address) {
+      const label=address.name+', '+address.town;
+      setAddress(label);
+      const heading=document.createElement('div');
+      heading.className='address-heading';
+      heading.textContent=label;
+      if (address.approx) heading.append(Object.assign(document.createElement('small'),
+        {textContent:'Approximate location within the parcel'}));
+      content.append(heading);
+    }
+    panel.scrollTop=0;
     function row(title,url,names) {
       const group = document.createElement('div');
       const link = document.createElement('a');
@@ -287,7 +325,7 @@
       content.lastChild.append(Object.assign(document.createElement('small'),{textContent:'Spans supervisor districts 2 and 7.'}));
     panel.hidden=false;
     revealResult(panel);
-    announce([...content.querySelectorAll('a,strong,small')].map(el=>el.textContent).join('. '));
+    announce([...content.querySelectorAll('.address-heading,a,strong,div:not(.address-heading) > small')].map(el=>el.textContent).join('. '));
     drawSoon();
   }
   function fitAreas(items) {
@@ -306,7 +344,7 @@
     announce('Beatrice. Select an area to see its representatives.');
   }
   function updateLayers(key) {
-    select(null);
+    if (!identified?.address) select(null);
     byId('areas').hidden=!active();
     const schoolsOnly=on('schools') && !on('districts') && !on('wards');
     byId('showCity').hidden=schoolsOnly;
@@ -329,14 +367,14 @@
       for (const school of map.schools) options.append(new Option(school.name,'schools-'+school.number));
       areaSelect.append(options);
     }
-    if (key==='wards' && on('wards')) showCity();
+    if (key==='wards' && on('wards') && !identified?.address) showCity();
     else if (key && on(key) && compact.matches) {
       togglePanel(false);
       canvas.focus();
     }
     drawSoon();
   }
-  byId('showCity').onclick=()=>{ controls.wards.checked=true; updateLayers('wards'); };
+  byId('showCity').onclick=()=>{ select(null); controls.wards.checked=true; updateLayers('wards'); };
   areaSelect.onchange=()=>{
     const value=areaSelect.value;
     if (!value) return select(null);
@@ -367,6 +405,7 @@
       (height - (topBar ? 192 : height < 530 ? 68 : 118))/36.2));
     if (!scale || scale === fit) scale = next;
     fit = next;
+    if (identified?.address) positionAddress();
     drawSoon();
   }
   function coordinates([x,y]) {
@@ -481,7 +520,14 @@
         label(section.s,x,y,size+'px Arial',scale<25 ? '#7a7c68' : '#596457',size,0,scale<25 ? '#fcf8e985' : paper);
       }
     }
-    if (identified?.point) {
+    if (identified?.address) {
+      const [x,y]=screen(identified.point);
+      ctx.beginPath(); ctx.arc(x,y,19,0,2*Math.PI);
+      ctx.fillStyle='#0065ee30'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x,y,9,0,2*Math.PI);
+      ctx.fillStyle='#0967df'; ctx.fill();
+      ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
+    } else if (identified?.point) {
       ctx.beginPath(); ctx.arc(...screen(identified.point),5,0,Math.PI*2);
       ctx.fillStyle=ink; ctx.fill(); ctx.strokeStyle='white'; ctx.lineWidth=2; ctx.stroke();
     }
@@ -691,6 +737,7 @@
   }
   function select(item, focus=false, point=null) {
     identified=null;
+    setAddress('');
     areaSelect.value='';
     byId('selection').classList.remove('representation');
     selected=item;

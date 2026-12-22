@@ -13,7 +13,7 @@ export function publishCountyMap(root, out, government) {
   const source = path.join(root, "vendor/county-map");
   const target = path.join(out, "county-map");
   const {hashes} = JSON.parse(fs.readFileSync(path.join(source,"manifest.json")));
-  const files = ["index.html","map.js","map.css","data/atlas.js","data/schools.js","data/boundaries.js","data/representatives.js","data/detail.js"];
+  const files = ["index.html","map.js","map.css","address-search.js","address-search.css","data/addresses.js","data/atlas.js","data/schools.js","data/boundaries.js","data/representatives.js","data/detail.js"];
   fs.mkdirSync(path.join(target,"data"), {recursive:true});
   for (const file of files) {
     const bytes = fs.readFileSync(path.join(source,file));

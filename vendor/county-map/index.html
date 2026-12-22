@@ -11,6 +11,9 @@
   <script defer src="data/boundaries.js"></script>
   <script defer src="data/schools.js"></script>
   <script defer src="data/representatives.js"></script>
+  <link rel="stylesheet" href="address-search.css">
+  <script defer src="data/addresses.js"></script>
+  <script defer src="address-search.js"></script>
   <script defer src="map.js"></script>
 </head>
 <body>
@@ -28,6 +31,17 @@
         <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </header>
+    <div id="addressSearch" hidden>
+      <div class="address-field">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <input id="address" type="text" role="combobox" aria-label="Find a Gage County address" aria-controls="suggestions" aria-expanded="false" aria-autocomplete="list" aria-describedby="addressHelp" autocomplete="off" spellcheck="false" maxlength="100" enterkeyhint="search" placeholder="Find an address">
+        <button type="button" id="clearAddress" aria-label="Clear address" hidden>×</button>
+        <ul id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
+        <p id="searchMessage" hidden></p>
+        <span id="searchStatus" role="status" class="address-sr"></span>
+      </div>
+      <label for="address" id="addressHelp">Start typing your address. Choose a match to see your representatives and school district.</label>
+    </div>
     <div id="tools">
       <div class="finder">
         <label class="select"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
@@ -87,8 +101,11 @@
     <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
     <h2 id="guide">Map guide &amp; sources</h2>
     <p>Gage County borders Kansas. The Big Blue River winds southeast through Beatrice toward Blue Springs and Barneston. U.S. 77 runs north to south and meets U.S. 136 in Beatrice. Rockford Lake lies east of Beatrice.</p>
-    <p>Choose a community or a survey section, or double-click the map to zoom in. Drag to pan. In the guide, use two fingers to move the map on a phone. Open the full map for one-finger panning. Select a section to see its number, township and range. The arrow keys pan the focused map. Use + and − to zoom, Enter to select the center, and Home to see the whole county.</p>
+    <p>Choose a community or a survey section, or double-click the map to zoom in. Drag to pan. In the guide, use two fingers to move the map on a phone. Select a section to see its number, township and range. The arrow keys pan the focused map. Use + and − to zoom, Enter to select the center, and Home to see the whole county.</p>
     <p>The survey grid spans townships 1 to 6 north and ranges 5 to 8 east. Each has 36 numbered sections. Survey townships differ from local government boundaries.</p>
+    <h3>Find an address</h3>
+    <p>Enter a street address in Gage County. Choose a suggestion or use the arrow keys and Enter. The blue dot marks the selected address. The results include your supervisor, Beatrice council members where applicable and school district, even when those layers are off.</p>
+    <p>Searches stay in your browser. We use <a href="https://giscat.ne.gov/enterprise/rest/services/Address_Points/MapServer" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Nebraska Public Service Commission address points</a>, which may mark entrances. Approximate matches use a point inside a <a href="https://giscat.ne.gov/enterprise/rest/services/StatewideParcelsExternal/MapServer" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Nebraska property parcel</a>. Some addresses are missing. Check nearby boundaries before relying on a result.</p>
     <h3>Who represents this area?</h3>
     <p>Turn on supervisor districts, Beatrice council wards or both. Click or tap your area on the map to see who represents you. You can also choose a district or ward from the list. Solid lines show supervisor districts. Dashed lines show wards. Ward 3 spans two supervisor districts.</p>
     <p>Checked <span id="verified"></span> against the <a data-source="county">County Board</a> and <a data-source="city">city directory</a>.</p>

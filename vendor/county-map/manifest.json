@@ -5,9 +5,12 @@
     "data/boundaries.js": "357f9b6c01e8ea249e51924fc3967b8f48236419f10ff1ff136cfe2e4a487ffe",
     "data/detail.js": "708be36aa832b68f56a8ed30cffdd3658c0436f9c5eb24e6be8596f0f91b01c7",
     "data/schools.js": "cea1a7a9b61e8cf1f8eca42d9ffc1d2754602b11d6e6672e480e7cda2c75733b",
+    "data/addresses.js": "642a9d5a7c2428ceb441ac75d60c15ccdbbdf4d7d8d688cfdbe692fe9836ad20",
+    "address-search.js": "ff7873a6b37e6991eb28d7afff3173183053a5116d0f66cdb581f58bc80e2dee",
+    "address-search.css": "449d922d0daec1ad18e05e65387c3d16db7381e039e778f4abf58b0a35423bc6",
     "data/representatives.js": "17b3be076fd70c96020e8d899104ac091f41ca8e696a1169517c875dcacf53f4",
-    "index.html": "fa8004223b0908db5f4ef354bacada400a5c486e361e3e74e10469478e85abd4",
-    "map.js": "8fa4fe180b72d7159fcf8a573a6261cb36ef29e6f8adf63fe4ee937f97f96a56",
-    "map.css": "879fa886a75e0a4d520bed2b9916d0dfd25696b59110d1bb0e3de786c35d02e9"
+    "index.html": "75687e6681dd425472a1fcbc0625f25a9e8be5115983f9882bd2fbb3964ff2eb",
+    "map.js": "6e565ed31dcb92a0f38d5799d2648e092adf943a0b0adcc11147b96118ad3f51",
+    "map.css": "02a7e60879025c7e00183140b8842980af7cfac469c1faf7ee8c4557dce6f267"
   }
 }

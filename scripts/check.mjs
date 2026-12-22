@@ -618,7 +618,7 @@ test("public county map, representative lookup and no-script directory share the
   const page = read("government.html");
   const folder = path.join(dist,"county-map");
   const published = files(folder).map(f => path.relative(folder,f)).sort();
-  assert.deepEqual(published, ["data/atlas.js","data/boundaries.js","data/detail.js","data/representatives.js","data/schools.js","index.html","map.css","map.js"]);
+  assert.deepEqual(published, ["address-search.css","address-search.js","data/addresses.js","data/atlas.js","data/boundaries.js","data/detail.js","data/representatives.js","data/schools.js","index.html","map.css","map.js"]);
   for (const file of published) {
     const source = read("county-map/" + file);
     assert.ok(!/assessor|residential|MIPS|marketLine|Parcel_ID|ASSRLOC|data-layer="markets"/i.test(source), file);
@@ -635,6 +635,14 @@ test("public county map, representative lookup and no-script directory share the
   assert.ok(page.indexOf("<iframe") < page.indexOf('id="directory"'));
   assert.doesNotMatch(page, /Board agendas and minutes|Don Schuller|Dave Swavely|data-supervisor-explorer/);
   const data = file => JSON.parse(read("county-map/"+file+".js").split(" = ").slice(1).join(" = ").trim().slice(0,-1));
+  assert.ok(page.indexOf('id="guide-address"') > page.indexOf('id="map-heading"'));
+  assert.ok(page.indexOf('id="guide-address"') < page.indexOf('id="map-instructions"'));
+  assert.doesNotMatch(page, /Open full map|href="[^"]*county-map\/index.html"/);
+  assert.match(map, /id="address"[^>]+role="combobox"/);
+  const addresses = data("data/addresses");
+  assert.ok(addresses.length > 11000 && addresses.every(row=>row.length===5 && [0,1].includes(row[4])));
+  assert.ok(addresses.some(([a,t])=>a==="612 Grant St" && t==="Beatrice"));
+  assert.doesNotMatch(read("county-map/address-search.js"), /fetch\(|geolocation|localStorage|sessionStorage|XMLHttpRequest/);
   const roster = data("data/representatives");
   const contacts = roster.contacts;
   assert.match(map, /data-layer="schools" aria-controls="areas">/);
