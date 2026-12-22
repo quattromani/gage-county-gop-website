@@ -1,3 +1,4 @@
+import { renderDirectories } from "./government-directories.mjs";
 import { arrowIcon } from "./link-icons.mjs";
 
 export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
@@ -5,12 +6,13 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
   const name = (personId) => h(data.people[personId].name);
   const phone = (entry) => `<a href="tel:+1${entry.phone.replace(/\D/g, "")}">${h(entry.phone)}${entry.phoneNote ? `, ${h(entry.phoneNote)}` : ""}</a>`;
   const contacts = (entry) => `<div class="gov-contact">${phone(entry)}${entry.email ? `<a href="mailto:${h(entry.email)}">${h(entry.email)}</a>` : ""}</div>`;
-  const { state, board } = data;
+  const { board } = data;
+  const directories = renderDirectories(data, { h, contacts, phone, sourceLink });
   const date = new Date(roster.verified + "T12:00:00Z").toLocaleDateString("en-US", { dateStyle:"long", timeZone:"UTC" });
   const officeCard = (entry) => `<article class="gov-office" id="${h(entry.id)}"><h3>${h(entry.title)}</h3><p class="gov-name">${name(entry.personId)}</p><p>${h(entry.summary)}</p><ul class="gov-tasks">${entry.questions.map((question) => `<li>${h(question)}</li>`).join("")}</ul>${contacts(entry)}<p class="gov-source">${sourceLink(entry.sourceIds[0], "Official office page")}${(entry.relatedSourceIds || []).map((id) => ` · ${sourceLink(id)}`).join("")}</p>${entry.contactNote ? `<p class="gov-small">${h(entry.contactNote)}</p>` : ""}</article>`;
   const supervisor = ({district, ...entry}) => `
     <article class="gov-supervisor" id="supervisor-district-${district}">
-      <p class="eyebrow">District ${district}</p><h3>${h(roster.supervisors[district])}</h3>${contacts(entry)}
+      <p class="eyebrow">District ${district}</p><h3>${h(roster.supervisors[district])}</h3><p class="district-coverage">${h(entry.coverage)}</p>${contacts(entry)}
     </article>`;
   const ward = ([number, members]) => `
     <article class="gov-supervisor" id="beatrice-ward-${number}">
@@ -42,7 +44,8 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
         <h2 id="directory-title">Contact directory</h2>
         <nav aria-label="Directory sections">
           <a href="#supervisors">County supervisors</a><a href="#city-council">Beatrice City Council</a>${boards?.directory || ""}
-          <a href="#state-representation">State senator</a><a href="#county-offices">County offices</a><a href="#county-services">Other services</a>
+          <a href="#communities">Cities and villages</a><a href="#county-offices">County offices</a><a href="#county-services">Other services</a>
+          <a href="#state-offices">Nebraska officials</a><a href="#federal-offices">U.S. Congress</a>
         </nav>
         <h3>What do you need help with?</h3>
         <ul class="gov-question-links">${data.quickRoutes.map((route) => `<li><a href="#${h(route.target)}">${h(route.question)} ${arrowIcon("down")}</a></li>`).join("")}</ul>
@@ -51,7 +54,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
     <div class="wrap gov-reps">
       ${boards ? "" : `<section id="supervisors" aria-labelledby="supervisors-title">
         <h2 id="supervisors-title">County supervisors</h2>
-        <p class="gov-intro">${h(board.summary)} ${sourceLink("board", "County board directory")}</p>
+        <p class="gov-intro">${h(board.summary)} The descriptions below are approximate. <a href="#government-map">Check your address</a> for a specific location. ${sourceLink("board", "County board directory")}</p>
         <div class="gov-supervisors">${board.districts.map(supervisor).join("")}</div>
       </section>
       <section id="city-council" aria-labelledby="city-title">
@@ -59,11 +62,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
         <p class="gov-intro">Each ward has two council members. Ward 3 spans county supervisor districts 2 and 7. <a href="${h(roster.sources.city)}">City contact directory</a></p>
         <div class="gov-supervisors">${Object.entries(roster.council).map(ward).join("")}</div>
       </section>`}
-      <section id="state-representation" aria-labelledby="state-title">
-        <div><p class="eyebrow">${h(state.institution)} · District ${h(state.district)}</p>
-          <h2 id="state-title">Sen. ${name(state.personId)}</h2>${contacts(state)}</div>
-        <div><p>${h(state.summary)}</p><p class="gov-source">${sourceLink("district-30", "Official senator page")} · ${sourceLink(state.mapSourceId, "District 30 map (PDF)")}</p></div>
-      </section>
+      ${directories.communities}
     </div>
     <section class="soft-section" id="county-offices" aria-labelledby="offices-title"><div class="wrap section">
       <h2 id="offices-title">County offices</h2>
@@ -75,11 +74,13 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
       <h2 id="services-title">Other services</h2>
       <div class="gov-services">${data.services.map((entry) => `<article class="gov-service" id="${h(entry.id)}"><h3>${h(entry.title)}</h3><p>${h(entry.summary)}</p>${contacts(entry)}<p class="gov-source">${sourceLink(entry.sourceIds[0], "Official service page")}</p></article>`).join("")}</div>
     </section>
+    ${directories.stateOffices}
+    ${directories.national}
     <section class="soft-section"><div class="wrap section gov-about">
       <h2>About this guide</h2><p>${h(data.listingPolicy)}</p>
-      <p>We checked supervisor and council names on ${h(date)}. The map combines county district maps with city ward boundaries. Open <strong>Map guide &amp; sources</strong> in the legend for details.</p>
+      <p>We checked county supervisors and Beatrice council members on ${h(date)}. We reviewed community, state and federal contacts on ${h(directories.checked)}. The map combines county district maps with city ward boundaries. Open <strong>Map guide &amp; sources</strong> in the legend for details.</p>
       <p>For an emergency, call 911.</p>
-      <details><summary>Sources and scope</summary><ul>${Object.keys(data.sources).map((id) => `<li>${sourceLink(id)}</li>`).join("")}
+      <details id="directory-sources"><summary>Sources and scope</summary><ul>${directories.sources}${Object.keys(data.sources).map((id) => `<li>${sourceLink(id)}</li>`).join("")}
         <li><a href="${h(roster.sources.city)}">City of Beatrice contact directory</a></li>
         <li><a href="${h(roster.sources.wards)}">Beatrice ward map (PDF)</a></li>
       </ul></details>

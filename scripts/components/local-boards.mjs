@@ -64,6 +64,13 @@ export function renderBoardPreview(root, h, government, partyEmail) {
     const sourceId = county ? "county" : "city";
     const description = county ? government.board.summary : "Each ward has two council members. Ward 3 spans county supervisor districts 2 and 7.";
     const label = county ? "District" : "Ward";
+    const coverage = county ? `<details class="board-sources">
+      <summary>Areas served by each supervisor district</summary>
+      <p class="board-note">These descriptions are approximate. <a href="#government-map">Check your address</a> for a specific location.</p>
+      <ul>${government.board.districts.map(({district, coverage}) =>
+        `<li><a href="#supervisor-district-${district}">District ${district}</a> · ${h(coverage)}</li>`
+      ).join("")}</ul>
+    </details>` : "";
     const mayor = upcoming.mayor;
     const mayorRow = mayor ? `<tr><th scope="row">Mayor</th><td><strong>${h(mayor.name)}</strong></td><td>Dec. ${mayor.ends}</td></tr>` : "";
     const rows = roster.map(({area,name,ends,contact,role},i) => {
@@ -78,6 +85,7 @@ export function renderBoardPreview(root, h, government, partyEmail) {
     return `<article class="board-profile" id="${id}" data-kind="${kind}" aria-labelledby="${id}-title">
       ${profileHeading(id,title,upcoming)}
       <p class="board-note">${h(description)} <a href="${h(sources[sourceId].url)}">${county ? "County board directory" : "City contact directory"}</a></p>
+      ${coverage}
       <table class="board-roster mapped-roster" aria-label="${h(title)}">
         <thead><tr><th scope="col">${county ? label : "Seat"}</th><th scope="col">${county ? "Supervisor" : "Name"}</th><th scope="col">Term ends</th></tr></thead>
         <tbody>${mayorRow}${rows}</tbody>

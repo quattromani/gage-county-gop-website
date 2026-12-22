@@ -8,19 +8,22 @@
       "Gage County Board of Supervisors",
       "Beatrice City Council wards",
       "Countywide elected offices",
-      "Selected county services"
+      "Selected county services",
+      "City and village contacts",
+      "Nebraska statewide elected executives",
+      "Nebraska delegation in Congress"
     ],
     "excluded": [
-      "Other municipal offices",
+      "Complete village board rosters",
       "Township boards",
       "School boards",
       "Natural resources districts",
       "Full state executive and judicial organization",
       "Party affiliations",
-      "Election outcomes"
+      "Election predictions"
     ]
   },
-  "listingPolicy": "The Gage County Republican Party provides this guide. We checked county office and state contact information against official directories on November 20, 2026. Directory listings may lag appointments or term changes. For current information, check the official office links.",
+  "listingPolicy": "The Gage County Republican Party provides this guide. We checked county office contacts against official directories on November 20, 2026. Directory listings may lag appointments or term changes. For current information, check the official office links.",
   "sources": {
     "legislature": {
       "title": "About the Nebraska Legislature",
@@ -248,7 +251,7 @@
     "personId": "myron-dorn",
     "phone": "402-471-2620",
     "email": "myron.dorn@leg.ne.gov",
-    "summary": "Your District 30 senator represents the district in the Legislature. Contact the senator about state legislation and proposed changes to Nebraska law.",
+    "summary": "District 30 covers Gage County and part of Lancaster County. Contact your state senator about a bill, a proposed change to Nebraska law or a concern with a state agency.",
     "sourceIds": [
       "district-30",
       "lawmaking"
@@ -271,7 +274,8 @@
         "email": "edorn@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Northeast Gage County, including Cortland, Adams and Filley. The district includes Highland, Nemaha, Hanover and Hooker townships and most of Filley Township."
       },
       {
         "district": 2,
@@ -280,7 +284,8 @@
         "email": "ehaxby@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Clatonia, Pickrell and rural areas northwest of Beatrice, plus part of Beatrice Ward 3. The rest of that ward is in District 7."
       },
       {
         "district": 3,
@@ -289,7 +294,8 @@
         "email": "etiemann@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Beatrice Ward 1 and the eastern part of Riverside Township south of Beatrice."
       },
       {
         "district": 4,
@@ -298,7 +304,8 @@
         "email": "rclabaugh@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Beatrice Ward 2, on the east side of the city."
       },
       {
         "district": 5,
@@ -307,7 +314,8 @@
         "email": "glytle@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Beatrice Ward 4, on the north side of the city."
       },
       {
         "district": 6,
@@ -316,7 +324,8 @@
         "email": "radams@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Much of eastern and southeastern Gage County, including Rockford, Holmesville, Virginia, Blue Springs, Wymore, Barneston and Liberty."
       },
       {
         "district": 7,
@@ -325,7 +334,8 @@
         "email": "tjurgens@gagecountyne.gov",
         "sourceIds": [
           "board"
-        ]
+        ],
+        "coverage": "Southwest Gage County, including Ellis and Odell, plus part of Beatrice Ward 3. The rest of that ward is in District 2."
       }
     ],
     "mapSourceIds": [
@@ -580,6 +590,18 @@
     {
       "question": "A proposed state law",
       "target": "state-representation"
+    },
+    {
+      "question": "My city or village office",
+      "target": "communities"
+    },
+    {
+      "question": "Unclaimed property",
+      "target": "state-treasurer"
+    },
+    {
+      "question": "Help with a federal agency",
+      "target": "federal-offices"
     }
   ],
   "issues": [
@@ -605,5 +627,284 @@
       ],
       "detail": "PDFs may retain older representative names. Names on this page follow the board directory."
     }
-  ]
+  ],
+  "directories": {
+    "checkedAt": "2026-12-22",
+    "state": {
+      "termEnds": 2027,
+      "nextElection": 2030,
+      "offices": [
+        {
+          "id": "governor",
+          "title": "Governor",
+          "name": "Jim Pillen",
+          "phone": "402-471-2244",
+          "link": "https://governor.nebraska.gov/contact-governor",
+          "summary": "Contact the governor about state priorities, the budget or a bill awaiting signature."
+        },
+        {
+          "id": "lieutenant-governor",
+          "title": "Lieutenant Governor",
+          "name": "Joe Kelly",
+          "phone": "402-471-2244",
+          "link": "https://ltgov.nebraska.gov/contact-lieutenant-governor-joe-kelly",
+          "summary": "Presides over the Legislature. Contact the office about state issues or to request a greeting."
+        },
+        {
+          "id": "secretary-of-state",
+          "title": "Secretary of State",
+          "name": "Robert B. Evnen",
+          "phone": "402-471-2554",
+          "link": "https://sos.nebraska.gov/contact",
+          "summary": "Statewide elections, business filings and notary commissions."
+        },
+        {
+          "id": "state-treasurer",
+          "title": "State Treasurer",
+          "name": "Joey Spellerberg",
+          "phone": "402-471-2455",
+          "link": "https://treasurer.nebraska.gov/contact.aspx",
+          "summary": "Unclaimed property, college savings plans and state payments."
+        },
+        {
+          "id": "attorney-general",
+          "title": "Attorney General",
+          "name": "Mike Hilgers",
+          "phone": "402-471-2683",
+          "link": "https://ago.nebraska.gov/contact-us",
+          "summary": "Report scams, deceptive business practices or consumer fraud."
+        },
+        {
+          "id": "state-auditor",
+          "title": "Auditor of Public Accounts",
+          "name": "Mike Foley",
+          "phone": "402-471-2111",
+          "link": "https://auditors.nebraska.gov/",
+          "summary": "Public audits, local government budgets and reports of misuse of public funds."
+        }
+      ]
+    },
+    "federal": [
+      {
+        "id": "senator-fischer",
+        "title": "U.S. Senator",
+        "name": "Deb Fischer",
+        "phone": "202-224-6551",
+        "link": "https://www.fischer.senate.gov/connect/",
+        "termEnds": 2031,
+        "nextElection": 2030
+      },
+      {
+        "id": "senator-ricketts",
+        "title": "U.S. Senator",
+        "name": "Pete Ricketts",
+        "phone": "202-224-4224",
+        "link": "https://www.ricketts.senate.gov/contact/",
+        "termEnds": 2027,
+        "nextElection": 2032
+      },
+      {
+        "id": "house-3",
+        "title": "U.S. House, District 3",
+        "name": "Adrian Smith",
+        "phone": "202-225-6435",
+        "link": "https://adriansmith.house.gov/contact",
+        "termEnds": 2027,
+        "nextElection": 2028
+      },
+      {
+        "id": "house-1",
+        "title": "U.S. House, District 1",
+        "name": "Mike Flood",
+        "phone": "202-225-4806",
+        "link": "https://flood.house.gov/contact",
+        "termEnds": 2027,
+        "nextElection": 2028
+      },
+      {
+        "id": "house-2",
+        "title": "U.S. House, District 2",
+        "name": "Don Bacon",
+        "phone": "202-225-4155",
+        "link": "https://bacon.house.gov/contact/",
+        "termEnds": 2027,
+        "nextElection": 2028
+      }
+    ],
+    "cities": [
+      {
+        "name": "Beatrice",
+        "phone": "402-228-5200",
+        "link": "https://www.beatrice.ne.gov/contacts-directory/",
+        "label": "City directory"
+      },
+      {
+        "name": "Blue Springs",
+        "phone": "402-645-3539",
+        "link": "https://www.bluespringsne.com/",
+        "label": "City Hall",
+        "mayor": "Gene “Radar” Reedy",
+        "council": [
+          "Verona Neumann",
+          "Deb Dorn",
+          "Ronnie Rainey"
+        ]
+      },
+      {
+        "name": "Wymore",
+        "phone": "402-645-3377",
+        "link": "https://cityofwymore.com/city-government/city-officials/",
+        "label": "City officials",
+        "council": [
+          "Sue Sapp",
+          "Max Allen",
+          "Curt Oblinger"
+        ],
+        "reviewOnly": [
+          {
+            "office": "Mayor",
+            "name": "Max Manuilov"
+          },
+          {
+            "office": "Ward 2",
+            "name": "Isaac Bachmann"
+          }
+        ]
+      }
+    ],
+    "villages": [
+      {
+        "name": "Adams",
+        "phone": "402-988-2269",
+        "link": "https://www.villageofadamsnebraska.com/village-information/village-staff/",
+        "label": "Village staff"
+      },
+      {
+        "name": "Barneston",
+        "address": "Route 2, Box 108, Wymore, NE 68466"
+      },
+      {
+        "name": "Clatonia",
+        "phone": "402-989-4023",
+        "link": "https://www.villageofclatonia.com/village-information",
+        "label": "Village office"
+      },
+      {
+        "name": "Cortland",
+        "phone": "402-798-7395",
+        "link": "https://villageofcortland.com/",
+        "label": "Village website"
+      },
+      {
+        "name": "Filley",
+        "address": "PO Box 86, Filley, NE 68357"
+      },
+      {
+        "name": "Liberty",
+        "address": "705 Warren St., Liberty, NE 68381"
+      },
+      {
+        "name": "Odell",
+        "phone": "402-766-4122",
+        "link": "https://www.odellnebraska.com/copy-of-village-voice",
+        "label": "Village staff"
+      },
+      {
+        "name": "Pickrell",
+        "phone": "402-673-3004",
+        "address": "401 Madison St., Pickrell, NE 68422"
+      },
+      {
+        "name": "Virginia",
+        "address": "104 3rd Ave., Virginia, NE 68458"
+      }
+    ],
+    "resources": {
+      "bills": {
+        "title": "Search bills",
+        "url": "https://nebraskalegislature.gov/bills/"
+      },
+      "hearings": {
+        "title": "Hearing schedule",
+        "url": "https://nebraskalegislature.gov/calendar/hearings_range.php"
+      },
+      "testify": {
+        "title": "How to testify",
+        "url": "https://nebraskalegislature.gov/about/testifying.php"
+      },
+      "districtBills": {
+        "title": "Sen. Dorn’s bills",
+        "url": "https://nebraskalegislature.gov/bills/search_by_introducer.php?Introducer=172",
+        "personId": "myron-dorn"
+      },
+      "stateTerm": {
+        "title": "State executive terms",
+        "url": "https://nebraskalegislature.gov/laws/articles.php?article=IV-1"
+      },
+      "stateStart": {
+        "title": "Start of state terms",
+        "url": "https://nebraskalegislature.gov/laws/articles.php?article=XVII-5"
+      },
+      "legislativeTerm": {
+        "title": "Legislative terms",
+        "url": "https://nebraskalegislature.gov/laws/articles.php?article=III-7"
+      },
+      "senate": {
+        "title": "U.S. Senate directory",
+        "url": "https://www.senate.gov/states/NE/intro.htm"
+      },
+      "house": {
+        "title": "U.S. House directory",
+        "url": "https://www.house.gov/representatives"
+      },
+      "classI": {
+        "title": "Senate terms ending in 2031",
+        "url": "https://www.senate.gov/senators/Class_I.htm"
+      },
+      "classII": {
+        "title": "Senate terms ending in 2027",
+        "url": "https://www.senate.gov/senators/Class_II.htm"
+      },
+      "houseTerm": {
+        "title": "House terms",
+        "url": "https://www.house.gov/the-house-explained"
+      },
+      "congress": {
+        "title": "District 3 map (PDF)",
+        "url": "https://www.nebraskalegislature.gov/media/images/maps/2021/congress/dist3.pdf"
+      },
+      "help": {
+        "title": "Get help with a federal agency",
+        "url": "https://adriansmith.house.gov/services/help-with-a-federal-agency"
+      },
+      "cities": {
+        "title": "Cities and villages (PDF, p. 142)",
+        "url": "https://nebraskalegislature.gov/pdf/reports/research/counties_at_a_glance_2023.pdf#page=142"
+      },
+      "contacts": {
+        "title": "County contact list (PDF, p. 109)",
+        "url": "https://ncc.nebraska.gov/sites/default/files/doc/Gage%20County%202025%20Juvenile%20Justice%20Plan%20updated.pdf#page=109"
+      },
+      "wymeeting": {
+        "title": "Wymore agenda, December 2, 2026 (PDF)",
+        "url": "https://cityofwymore.com/wp-content/uploads/AGENDA-DECE-2-2026-1.pdf"
+      },
+      "wyroll": {
+        "title": "Wymore minutes, November 18, 2026 (PDF)",
+        "url": "https://cityofwymore.com/wp-content/uploads/Council-Meeting-November-18-2026.pdf"
+      },
+      "wyarchive": {
+        "title": "Council records",
+        "url": "https://cityofwymore.com/our-community/agendas-minutes/"
+      },
+      "blueMinutes": {
+        "title": "December 1, 2026 minutes",
+        "url": "https://cityofbluespringsne.blogspot.com/2026/12/december-1-2026-regular-session-700-pm.html"
+      },
+      "election": {
+        "title": "Gage County 2026 election results (PDF, pp. 12–13)",
+        "url": "https://gagecountyne.gov/wp-content/uploads/sites/35/2026/11/Results-OFFICIAL-with-write-in-names-othr-cos-one-total.pdf#page=12"
+      }
+    }
+  }
 }

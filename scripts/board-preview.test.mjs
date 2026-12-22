@@ -22,6 +22,23 @@ test("local-only preview, ordinary build and raw evidence stay separate", () => 
   }
 });
 
+test("the board preview retains the public directories, district descriptions and participation guide", () => {
+  const government = JSON.parse(fs.readFileSync(path.join(root,"src/government.json"), "utf8"));
+  for (const id of ["supervisors", "city-council", "communities", "county-offices", "county-services", "state-representation", "state-offices", "federal-offices"]) {
+    assert.equal(page.split(`id="${id}"`).length - 1, 1, id);
+    assert.ok(page.includes(`href="#${id}"`), id);
+  }
+  for (const entry of [...government.directories.state.offices, ...government.directories.federal]) {
+    assert.ok(page.includes(`id="${entry.id}"`), entry.id);
+  }
+  for (const {district, coverage} of government.board.districts) {
+    assert.ok(profiles.get("supervisors").includes(`href="#supervisor-district-${district}">District ${district}</a> · ${coverage.replaceAll("&","&amp;")}`));
+  }
+  const involved = read("committees.html");
+  for (const id of ["volunteer-teams", "party-organization"]) assert.ok(involved.includes(`id="${id}"`));
+  assert.ok(involved.includes('href="./government.html#run-for-office"'));
+});
+
 test("all 44 profiles link only to official roster, term and election evidence", () => {
   assert.equal(profiles.size,44);
   assert.equal(new Set(boards.filter(b=>b.number).map(b=>b.number)).size,9);

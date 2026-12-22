@@ -322,6 +322,32 @@ test("constitution transcription renders every source unit and retains the five 
   assert.match(html, /\[redacted in source\]/);
   assert.match(read("resources.html"), /href="\.\/constitution\.html"/);
 });
+test("Get involved keeps volunteer signups separate from the four party guides", () => {
+  const html = read("committees.html");
+  const contentStart = html.indexOf('id="party-organization"');
+  const teams = JSON.parse(fs.readFileSync(path.join(root, "src/participation.json"), "utf8")).ways;
+  for (const team of teams) {
+    const start = html.indexOf(`<article id="${team.id}">`);
+    assert.ok(start > 0 && start < contentStart, team.title);
+    assert.ok(html.slice(start, html.indexOf("</article>", start)).includes(`data-contact-team="${h(team.title)}"`));
+  }
+  const guide = html.slice(contentStart, html.indexOf("</section>", contentStart));
+  assert.match(html, /href="#volunteer-teams"[^]*href="#party-organization"/);
+  assert.doesNotMatch(guide, /data-contact-open|notari[sz]|run-for-office/);
+  const topics = [...guide.matchAll(/<details>([\s\S]*?)<\/details>/g)].map(m => m[1]);
+  assert.equal(topics.length, 4);
+  const clerk = JSON.parse(fs.readFileSync(path.join(root, "src/government.json"), "utf8")).sources.clerk.url;
+  const actions = [clerk, `mailto:${content.email}?subject=County%20convention`, "./government.html#government-map", "./about.html#leadership"];
+  const articles = [["i", "iii"], ["iii", "iv"], ["iii", "iv"], ["iv"]];
+  topics.forEach((topic, i) => {
+    assert.ok(topic.includes(`href="${actions[i]}"`));
+    assert.deepEqual([...topic.matchAll(/href="\.\/constitution\.html#article-([iv]+)"/g)].map(m => m[1]), articles[i]);
+  });
+  assert.match(topics[0], /Gage County Clerk between January 1 and March 1/);
+  assert.match(topics[1], /March 1 and April 10 in even-numbered years/);
+  assert.match(topics[2], /in writing before the third meeting/);
+  assert.match(topics[3], /delegates elect the chair, vice chair, secretary and treasurer/);
+});
 test("every website page has landmarks, one h1, language, and image alternatives", () => {
   for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");
@@ -614,6 +640,53 @@ test("government guide has sourced officeholders and contact routes with main me
   assert.doesNotMatch(JSON.stringify(data.people), /affiliation|Republican|Democrat/i);
 });
 
+test("state and congressional directories link each office and keep the local delegation first", () => {
+  const { state, directories: d } = JSON.parse(fs.readFileSync(path.join(root, "src/government.json")));
+  const page = read("government.html");
+  assert.deepEqual(d.state.offices.map(entry => entry.id).sort(), [
+    "attorney-general", "governor", "lieutenant-governor", "secretary-of-state", "state-auditor", "state-treasurer"
+  ]);
+  assert.equal(d.resources.districtBills.personId, state.personId);
+  assert.equal(d.federal.length, 5);
+  assert.equal(d.federal.filter(entry => entry.title === "U.S. Senator").length, 2);
+  const split = page.indexOf('class="other-districts"');
+  assert.ok(split > page.indexOf('id="federal-offices"'));
+  for (const entry of [...d.state.offices, ...d.federal]) {
+    const start = page.indexOf(`class="official-row" id="${entry.id}"`);
+    assert.ok(start > 0, entry.id);
+    assert.equal(start > split, ["house-1","house-2"].includes(entry.id));
+    const row = page.slice(start, page.indexOf("</article>", start));
+    for (const value of [entry.name, entry.title, entry.link, "tel:+1" + entry.phone.replace(/\D/g, "")])
+      assert.ok(row.includes(h(value)), value);
+    if (!entry.summary) {
+      assert.ok(row.includes("January " + entry.termEnds));
+      assert.ok(row.includes("election in " + entry.nextElection));
+    }
+  }
+  for (const item of Object.values(d.resources)) assert.ok(page.includes(h(item.url)), item.title);
+  assert.ok(page.includes(`datetime="${d.checkedAt}"`));
+  assert.ok(read("state-offices/index.html").includes("government.html#state-offices"));
+});
+
+test("community contacts and district descriptions work independently of the map and held board guide", () => {
+  const { board, directories: d } = JSON.parse(fs.readFileSync(path.join(root, "src/government.json")));
+  const page = read("government.html");
+  assert.equal(board.districts.length, 7);
+  for (const district of board.districts) {
+    assert.ok(district.coverage && page.includes(h(district.coverage)));
+  }
+  assert.equal(d.cities.length, 3);
+  assert.equal(d.villages.length, 9);
+  const community = page.slice(page.indexOf('id="communities"'), page.indexOf('id="county-offices"'));
+  for (const entry of [...d.cities, ...d.villages]) {
+    assert.ok(community.includes(h(entry.name)), entry.name);
+    assert.ok((entry.link || entry.address) && community.includes(h(entry.link || entry.address)));
+    for (const hold of entry.reviewOnly || []) assert.ok(!page.includes(h(hold.name)), hold.office);
+  }
+  assert.ok(read("county-offices-1/index.html").includes("government.html#communities"));
+  assert.doesNotMatch(page, /id="(local-boards|run-for-office)"|Thinking about running for local office/i);
+});
+
 test("public county map, representative lookup and no-script directory share the civic snapshot", () => {
   const government = JSON.parse(fs.readFileSync(path.join(root,"src/government.json")));
   const page = read("government.html");
@@ -768,15 +841,34 @@ test("participation routes stay consistent and private intake administration sta
 });
 
 
+test("the leadership section shows the current officers and a decorative silhouette for missing photos", () => {
+  const about = read("about.html");
+  const cards = [...about.matchAll(/<article class="leader">([\s\S]*?)<\/article>/g)].map(match => match[1]);
+  assert.equal(cards.length, content.leaders.length);
+  assert.equal(content.leaders.find(person => person.role === "Secretary").name, "Patti Quattromani");
+  for (const [index, person] of content.leaders.entries()) {
+    const card = cards[index];
+    assert.ok(card.includes(h(person.role)) && card.includes(h(person.name)));
+    assert.equal(card.includes("<img "), Boolean(person.image));
+    assert.equal(card.includes('class="leader-silhouette" aria-hidden="true"'), !person.image);
+  }
+  assert.doesNotMatch(about, /Lorrie Sierwalt|lorrie-sierwalt-headshot/);
+});
+
 test("guest speakers belong to one meeting and follow reschedules without leaking into the recurring series", () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, "src/content.json"))).meeting;
   const now = new Date("2026-12-01T12:00:00Z");
   const december = nextMeeting(config, now);
-  assert.equal(december.guestSpeaker.name, "Mike Hilgers");
+  assert.equal(guestSpeakerLabel(december), "Mike Hilgers");
   const january = nextMeeting(config, new Date("2026-12-09T06:00:00Z"));
-  assert.equal(january.guestSpeaker.name, "Haile McAnally");
-  assert.equal(guestSpeakerLabel(january), "Haile McAnally, Communications Director of the Nebraska Republican Party");
-  assert.equal(nextMeeting(config, new Date("2027-01-13T06:00:00Z")).guestSpeaker, null);
+  assert.equal(guestSpeakerLabel(january), "Haile McAnally and Senator Myron Dorn");
+  assert.equal(january.updatedAt, config.guestSpeakers.find(s => s.name === "Senator Myron Dorn").updatedAt);
+  assert.deepEqual(nextMeeting(config, new Date("2027-01-13T06:00:00Z")).guestSpeakers, []);
+  const calendarSpeakers = /Guest speakers: Haile McAnally \(Communications Director of the Nebraska Republican Party\) and Senator Myron Dorn/;
+  const local = { ...schedule, party: config };
+  const januaryParty = upcoming(local, "2027-01-10", "party")[0].meetings[0];
+  assert.match(renderAgenda(local, "2027-01-10", "party"), /Guest speakers · Haile McAnally and Senator Myron Dorn/);
+  assert.match(localMeetingCalendar(january.date, januaryParty).replaceAll("\r\n ", ""), calendarSpeakers);
   const noSpeaker = nextMeeting({ ...config, guestSpeakers: [] }, now);
   const options = { h, meetingLink: () => "", allMeetingsLink: () => "", schedule: "" };
   assert.match(renderMeetingCard(noSpeaker, options), /data-meeting-speaker hidden/);
@@ -784,23 +876,29 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
   assert.doesNotMatch(renderMeetingCard(noSpeaker, options), /Mike Hilgers/);
   for (const file of ["index.html", "events.html", "contact.html"]) {
     const html = read(file);
-    const speaker = currentMeeting.guestSpeaker;
-    if (file !== "contact.html") assert.ok(html.includes(`data-speaker-name>${h(speaker?.name || "")}</strong>`));
+    const speakers = currentMeeting.guestSpeakers;
+    if (file !== "contact.html") for (const person of speakers) assert.ok(html.includes(`data-speaker-name>${h(person.name)}</strong>`));
     assert.ok(html.includes(`data-meeting-strip-speaker-name>${h(guestSpeakerLabel(currentMeeting))}</b>`));
-    assert.equal(html.includes("data-meeting-strip-speaker hidden"), !speaker);
+    assert.equal(html.includes("data-meeting-strip-speaker hidden"), !speakers.length);
   }
   const change = { date: "2026-12-08", status: "rescheduled", newDate: "2026-12-10", message: "Test reschedule", confirmedBy: "Test", updatedAt: "2026-12-01T12:00:00Z" };
-  assert.equal(nextMeeting({ ...config, overrides: [change] }, now).guestSpeaker.name, "Mike Hilgers");
+  assert.equal(nextMeeting({ ...config, overrides: [change] }, now).guestSpeakers[0].name, "Mike Hilgers");
   const canceled = { ...config, overrides: [{ ...change, status: "canceled", newDate: undefined }] };
-  assert.equal(nextMeeting(canceled, now).guestSpeaker, null);
+  assert.deepEqual(nextMeeting(canceled, now).guestSpeakers, []);
+  const revised = { ...change, date: january.date, newDate: "2027-01-14" };
+  const janStart = new Date("2027-01-01T12:00:00Z");
+  assert.deepEqual(nextMeeting({ ...config, overrides: [revised] }, janStart).guestSpeakers, january.guestSpeakers);
+  const canceledJanuary = { ...config, overrides: [{ ...revised, status: "canceled", newDate: undefined }] };
+  assert.doesNotMatch(meetingSeriesCalendar(canceledJanuary), /Haile McAnally|Myron Dorn/);
   assert.doesNotMatch(meetingSeriesCalendar(canceled), /Mike Hilgers/);
-  assert.match(meetingCalendar(december).replaceAll("\r\n ", ""), /Guest speaker: Mike Hilgers\\, Nebraska Attorney General/);
-  assert.match(meetingCalendar(january).replaceAll("\r\n ", ""), /Guest speaker: Haile McAnally\\, Communications Director of the Nebraska Republican Party/);
+  assert.match(meetingCalendar(december).replaceAll("\r\n ", ""), /Guest speaker: Mike Hilgers \(Nebraska Attorney General\)/);
+  assert.match(meetingCalendar(january).replaceAll("\r\n ", ""), calendarSpeakers);
   const events = read("calendar/gage-county-gop-meetings.ics").replaceAll("\r\n ", "").split("BEGIN:VEVENT").slice(1);
-  assert.equal(events.length, config.guestSpeakers.length + 1);
+  assert.equal(events.length, new Set(config.guestSpeakers.map(person => person.date)).size + 1);
+  assert.equal(events.filter(event => event.includes("RECURRENCE-ID:20270113T010000Z")).length, 1);
   assert.doesNotMatch(events[0], /Guest speaker/);
-  assert.match(events.find((event) => event.includes("RECURRENCE-ID:20261209T010000Z")), /Guest speaker: Mike Hilgers\\, Nebraska Attorney General/);
-  assert.match(events.find((event) => event.includes("RECURRENCE-ID:20270113T010000Z")), /Guest speaker: Haile McAnally\\, Communications Director of the Nebraska Republican Party/);
+  assert.match(events.find((event) => event.includes("RECURRENCE-ID:20261209T010000Z")), /Guest speaker: Mike Hilgers \(Nebraska Attorney General\)/);
+  assert.match(events.find((event) => event.includes("RECURRENCE-ID:20270113T010000Z")), calendarSpeakers);
   const speaker = config.guestSpeakers[0];
   for (const guestSpeakers of [[speaker, speaker], [{ ...speaker, date: "2026-12-09" }], [{ ...speaker, name: "" }]]) {
     assert.throws(() => validateMeetingConfig({ ...config, guestSpeakers }));

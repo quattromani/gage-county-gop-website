@@ -6,7 +6,7 @@ Local review only. The Gage County GOP site, December 22, 2026.
 
 Residents arrive with a community, district, or address. A prospective candidate needs the next regular seat cycle, ward, and election office. Keep the experience local, legible, neutral, specific, and quick on a phone. Follow the existing guide's paper, ink, and red accents. The map is geographic and interactive. Board records need a compact, dated list that keeps roles, terms, and sources together.
 
-Reviewed the current 14 main pages, county map, voter card, utility pages, and compatibility routes. Local government already owns the address lookup, district map, and directory. Put a board finder directly below the map with shortcuts at the top, an election guide beside the board information in the reading order, and a path from Get involved for people considering office. Resources and the homepage already lead to the guide. Keep party meetings, events, leadership, contact, signup, endorsements, policy and governing documents, and the completed 2026 voter card separate. Revisit the school-boards and county-offices-1 landing notices only at release.
+Reviewed the current 14 main pages, county map, voter card, utility pages, and compatibility routes. Local government already owns the address lookup, district map, and directory. Put a board finder directly below the map with shortcuts at the top, an election guide beside the board information in the reading order, and a path from Get involved for people considering office. Resources and the homepage already lead to the guide. Keep party meetings, events, leadership, contact, signup, endorsements, policy and governing documents, and the completed 2026 voter card separate. Keep the published city and village route. Revisit the school-boards landing notice at release.
 
 ## Acceptance
 
@@ -46,3 +46,9 @@ Check January officer changes, unresolved terms, missing names, dated rosters, a
 ### Local verification
 
 The 41 existing site checks and eight preview checks passed. Chromium checks covered all 44 boards at widths from 320 to 1440 pixels, all nine school links, keyboard selection, address search and Back on desktop and mobile layouts, seat-to-board links, direct loading, the Get involved link, and a 320-pixel no-script index. Checked enlarged text at 640 pixels. These checks do not certify current service or replace official filing notices.
+
+### December 22 sync with main
+
+The review branch includes the public release at `3b1e4b0`. Keep the party participation guide and the preview’s candidate link together on Get involved. The preview uses the board finder for county and Beatrice rosters. Its expandable district descriptions come from the same records as the public supervisor cards. The municipal, state and federal directories remain available below the finder.
+
+All 45 site checks and 9 preview checks passed. The ordinary build matched the release files byte for byte. Browser checks covered the participation and candidate links, board selection, district descriptions, the school board link from an address search, Patti Quattromani’s listing and both January guest speakers. Recheck the Wymore roster and the January state and federal transitions alongside the local office review.

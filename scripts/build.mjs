@@ -1,3 +1,4 @@
+import { renderPartyGuide } from "./components/party-guide.mjs";
 import { arrowIcon } from "./components/link-icons.mjs";
 import { renderElectionReferences } from "./components/election-references.mjs";
 import { renderContactForm, contactTrigger } from "./components/contact-form.mjs";
@@ -94,8 +95,8 @@ function layout(file, title, body, description) {
     : html;
   return openExternalLinksInNewTabs(resolvedHtml, content.publicBaseUrl);
 }
-const pageHero = (kicker, title, desc) =>
-  `<section class="page-hero wrap"><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${desc}</p></section>`;
+const pageHero = (kicker, title, desc, shortcuts = "") =>
+  `<section class="page-hero wrap"><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${desc}</p>${shortcuts}</section>`;
 const meetingSchedule = `Meetings are held on the second Tuesday of each month at ${content.meeting.time} Central.`;
 const meeting = renderMeetingCard(meetingInfo, { h, meetingLink, allMeetingsLink, schedule: meetingSchedule, retainedNotice: retainedMeetingText(meetingInfo, stripMeeting) });
 const courthouse = assetsById.get("gage-county-courthouse-memorial-day-2012");
@@ -112,12 +113,13 @@ const home = `<section class="hero"><div class="hero-copy"><p class="eyebrow"><s
   ["2026-county-fair-booth", "Gage County GOP display at the 2026 county fair.", "2026 county fair booth"],
 ].map(([id,alt,caption]) => `<figure class="community-photo">${img(id,alt)}<figcaption>${caption}</figcaption></figure>`).join("")}</div><a class="text-link gallery-route" href="./events.html#gallery">See community photos ${arrow}</a></section>
 ${renderStayInformed(intake, h)}${governmentBanner}${donationBand}${renderElectionReferences(content.homeElectionReferences, content.partyReveal, h, arrow)}<section class="contact-band wrap"><div><p class="eyebrow">Questions or ideas?</p><h2>Start a conversation.</h2></div><a class="text-link" href="./contact.html">Contact the county party ${arrow}</a></section>`;
-const leaders = content.leaders
-  .map(
-    (l) =>
-      `<article class="leader">${img(l.image, l.name)}<p class="eyebrow">${l.role}</p><h3>${l.name}</h3></article>`,
-  )
-  .join("");
+const portraitFallback = `<svg class="leader-silhouette" aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">
+  <circle cx="100" cy="91" r="47"/>
+  <path d="M8 240v-12c0-44 43-73 92-73s92 29 92 73v12Z"/>
+</svg>`;
+const leaders = content.leaders.map(({ name, role, image }) =>
+  `<article class="leader">${image ? img(image, name) : portraitFallback}<p class="eyebrow">${h(role)}</p><h3>${h(name)}</h3></article>`
+).join("");
 const about =
   pageHero(
     "About the party",
@@ -163,7 +165,7 @@ const galleryNames = [
 ];
 const events =
   `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
-  renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs")) +
+  renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
   `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id, galleryNames[i])}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
@@ -178,8 +180,13 @@ const resources = pageHero("Resources", "Find the reference you need.", "Party d
   ["County convention", "Read the constitution for convention procedures, delegate requirements, and officer elections."],
 ].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section"><p class="eyebrow">Further reference</p><a class="text-link" href="https://ne.gop/">Nebraska Republican Party ${arrow}</a></section>`;
 const opportunities = participation;
-const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro) + (boards?.involvement || "")) +
-  `<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">Committee opportunities</p><h2>Find a team. Bring what you do well.</h2></div><a class="text-link" href="./events.html#meeting">Start with a meeting ${arrow}</a></div><p class="calendar-note">The interest form opens right here with the team name filled in. You can ask about helping without signing up for ongoing notices. <a href="./updates.html#interest">More about the contact form</a>.</p><div class="involvement-grid">${opportunities.ways.map((way) => `<article id="${h(way.id)}"><h3>${h(way.title)}</h3><p>${h(way.description)}</p><button type="button" class="text-link" ${contactTrigger("interest", way.title, h)} aria-label="Express interest in the ${h(way.title)}">I’m interested ${arrowIcon("right")}</button></article>`).join("")}</div></section><section class="soft-section"><div class="wrap section prose-grid"><div><p class="eyebrow">Not sure where to start?</p><h2>A conversation is a good start.</h2></div><div class="prose"><p>You don’t need to choose a team before getting in touch. Tell us about your interests and experience, and a member of the county party team can discuss where you might fit.</p><a class="button" href="./updates.html#interest" ${contactTrigger("interest", "", h)}>Express an interest ${arrow}</a><p class="calendar-note">You can also <a href="./contact.html">contact the party directly</a>.</p></div></div></section><section class="wrap section"><p class="eyebrow">Party organization</p><h2>Looking for the governing structure?</h2><p class="body-copy">The county committee, executive committee, and convention have formal roles described in the constitution.</p><a class="text-link" href="./resources.html#organization">Read the organization overview ${arrow}</a></section>`;
+const participationShortcuts = `<nav class="participation-jumps" aria-label="Get involved sections">
+  <a class="text-link" href="#volunteer-teams">Volunteer teams ${arrowIcon("down")}</a>
+  <a class="text-link" href="#party-organization">Party organization ${arrowIcon("down")}</a>
+</nav>`;
+const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro) + (boards?.involvement || ""), participationShortcuts) +
+  `<section class="wrap section"><div class="section-heading" id="volunteer-teams"><div><p class="eyebrow">Committee opportunities</p><h2>Find a team. Bring what you do well.</h2></div><a class="text-link" href="./events.html#meeting">Start with a meeting ${arrow}</a></div><p class="calendar-note">The interest form opens right here with the team name filled in. You can ask about helping without signing up for ongoing notices. <a href="./updates.html#interest">More about the contact form</a>.</p><div class="involvement-grid">${opportunities.ways.map((way) => `<article id="${h(way.id)}"><h3>${h(way.title)}</h3><p>${h(way.description)}</p><button type="button" class="text-link" ${contactTrigger("interest", way.title, h)} aria-label="Express interest in the ${h(way.title)}">I’m interested ${arrowIcon("right")}</button></article>`).join("")}</div></section><section class="soft-section"><div class="wrap section prose-grid"><div><p class="eyebrow">Not sure where to start?</p><h2>A conversation is a good start.</h2></div><div class="prose"><p>You don’t need to choose a team before getting in touch. Tell us about your interests and experience, and a member of the county party team can discuss where you might fit.</p><a class="button" href="./updates.html#interest" ${contactTrigger("interest", "", h)}>Express an interest ${arrow}</a><p class="calendar-note">You can also <a href="./contact.html">contact the party directly</a>.</p></div></div></section>` +
+  renderPartyGuide(opportunities.organization, constitutionSource, governmentSource, content.email, h);
 const platformText = pages.get("nebraska-platform").text;
 const constitutionClause = (clause, index) =>
   `<li><div class="constitution-clause"><span class="clause-number" aria-hidden="true">${index + 1})</span><div><p>${clause.label ? `<strong>${h(clause.label)}</strong> ` : ""}${h(clause.text)}${clause.redacted ? ' <span class="redaction">[redacted in source]</span>.' : ""}</p>${clause.items ? `<ol class="subclauses${clause.itemStyle === "parenthesis" ? " parenthesis" : ""}" type="a">${clause.items.map((item) => `<li>${h(item)}</li>`).join("")}</ol>` : ""}${clause.after ? `<p>${h(clause.after)}</p>` : ""}</div></div></li>`;
@@ -251,8 +258,11 @@ for (const entry of assets) {
     path.join(out, entry.legacyWebPath),
   );
 }
-for (const name of [...(boards ? ["local-boards.js", "local-boards.css"] : []), "style.css", "site.js", "meeting.mjs", "local-meetings.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
+for (const name of [...(boards ? ["local-boards.js", "local-boards.css"] : []), "style.css", "site.js", "meeting.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
   fs.copyFileSync(path.join(root, "src", name), path.join(out, name));
+// Use the same version of the meeting rules in the agenda and the sitewide notice.
+const agenda = fs.readFileSync(path.join(root, "src/local-meetings.mjs"), "utf8");
+fs.writeFileSync(path.join(out, "local-meetings.mjs"), agenda.replace('"./meeting.mjs"', `"./meeting.mjs?v=${assetVersion("meeting.mjs")}"`));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));
 for (const [file, title, body] of [
@@ -271,7 +281,7 @@ for (const [file, title, body] of [
   ["terms.html", policies.terms.title, renderPolicyPage(policies.terms, { policies, pageHero, email: content.email, h })],
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
 ])
-  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "Explore Gage County supervisor districts and Beatrice council wards on the map. Find your representatives, county offices and local services." : policies[file.replace(/\.html$/, "")]?.intro));
+  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials." : policies[file.replace(/\.html$/, "")]?.intro));
 fs.writeFileSync(
   path.join(out, "404.html"),
   layout(
