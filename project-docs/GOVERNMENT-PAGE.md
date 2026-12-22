@@ -1,4 +1,30 @@
-# Government guide working brief
+# Government guide
+
+## Main navigation
+
+Local government is a top-level destination between About and Resources on desktop and mobile. The map and contact directory give residents a direct reason to visit. Keep the homepage, Resources and footer links. Mark Local government as current on the guide and omit the Resources breadcrumb. This replaces the earlier navigation decisions below.
+
+## Public county map · December 22, 2026
+
+Residents can start with a location or go straight to a contact. The earlier guide (detailed, sequential) required scrolling through a responsibility diagram before reaching district maps. The workspace map (layered, geographic) puts the relevant controls beside the geography. The new page should feel local, direct, legible, responsive and neutral. Use the site's type, blue and red. Reserve map colors for actual geography. Keep instructions above the map and the party meeting strip after the guide on this page.
+
+The embedded and full-page map use the same public files. Supervisors appear first. Districts and Beatrice wards have distinct strokes and D/W markers. Wards are optional because district and ward numbers describe different offices. In particular, Beatrice Ward 3 crosses supervisor districts 2 and 7. Contact links and the complete directory work independently of parcel loading. The directory and official map links work without JavaScript. The map has no geolocation, address submission or analytics of its own.
+
+School districts start off under Map layers. Checking the box adds nine names to the shared district and ward list. A map click identifies the school district alongside any active supervisor and ward. A list selection frames the part within Gage County. The workspace README records the 2026 Census boundaries, NebraskaMap identifiers, state report and parcel checks. Refer residents to the district to confirm individual addresses.
+
+### Maintain the map
+
+The sibling project `../Gage County Workspace/Gage-County-Map` owns the plat, district and ward geometry, school boundaries, map behavior, click instructions, representative names, supervisor contacts, source links and verification date. Update and test it first. Keep website service descriptions, state and county contacts in `src/government.json`. The build stops on a supervisor name, phone or email mismatch so a new officeholder cannot inherit an old contact silently. Recheck the district, phone and email against the County Board before updating the contact record.
+
+1. From the website root, run `npm run sync:map`. Set `GAGE_MAP_SOURCE` to the standalone map directory only for a different checkout layout.
+2. Review the generated `vendor/county-map/` snapshot, including its SHA-256 manifest. The adapter in `scripts/sync-county-map.mjs` calls the workspace’s `scripts/civic.mjs` export and adds website defaults. The export excludes valuation code, alternate views, reports and classification data. The only parcel attribute is the snapshot object ID. The public build allows only the named assets.
+3. Run `npm run check`. A local build with the workspace present checks for stale generated files. A clean Pages checkout verifies the public snapshot without needing access to that workspace. Include the reviewed snapshot with website source changes. Never copy the full workspace, private data or generated dist into source control.
+4. Run `npm run preview` and open /government.html. Check selection by map and keyboard, all seven phone and email destinations, four ward pairs, both parts of Ward 3, all nine school districts, the combined result, reset, community lookup and parcel zoom. Test a phone swipe through the map, pinch zoom, the list without scripts, the official PDF links and a narrow screen. The isolated map document has no site shell and stays out of the sitemap.
+
+The website's embedded behavior lives in `scripts/components/map-embed.js` and `src/county-map.css`. Widget defaults and distribution checks are in the sync script. The previous scanned geometry, original evidence and preparation script remain historical references. The older brief below records decisions from the earlier version. This section supersedes the two-panel map, municipal exclusion and former district-button behavior.
+
+## Earlier working brief
+
 
 ## Purpose and scope
 

@@ -1,0 +1,36 @@
+/* Site-specific refinements to the exported map legend and selection. */
+:root { --ink: #253c50; --green: #354e64; --paper: #fffdf9; --pad: 16px }
+header { padding-block: 14px; gap: 10px }
+header > svg rect { fill: var(--green) }
+#panel { width: 288px; scrollbar-width: thin }
+#panel h1 { font-size: 25px }
+#panel fieldset { padding: 11px 17px }
+#panel fieldset label { min-height: 32px; font-size: 14px }
+#panel footer { padding-block: 3px }
+#panel legend { padding-bottom: 5px }
+#showCity { font-weight: 600 }
+#showCity, #parcelZoom { min-height: 30px }
+#mapNotice {
+  position: fixed; z-index: 2; top: 14px; left: var(--center); transform: translateX(-50%);
+  font-size: 13px; padding: 7px 12px; background: var(--paper); border-radius: 4px;
+}
+.embedded #map { touch-action: pan-y }
+@media (max-width: 850px), (max-height: 540px) {
+  :root { --pad: 10px }
+  #panel { width: min(300px,100% - 70px) }
+  #panel fieldset label { min-height: 40px }
+  #panel header { padding-block: 10px }
+  #mapNotice { top: 85px; width: max-content; max-width: 80% }
+}
+@media (max-width: 370px) {
+  #panel h1 { font-size: 21px }
+  #panel fieldset { padding-inline: 10px }
+}
+@media (min-width: 851px) and (max-height: 770px) {
+  #panel header { padding-block: 10px }
+  #panel fieldset { padding-block: 7px }
+  #panel .finder { padding-bottom: 9px }
+  #panel summary { padding-top: 9px }
+}
+
+.embedded #areas:has(#showCity:not([hidden])) #areaHint { display: none }

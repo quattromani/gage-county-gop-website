@@ -1,19 +1,87 @@
-import { renderSupervisorMaps } from "./supervisor-maps.mjs";
+import { arrowIcon } from "./link-icons.mjs";
 
-export function renderGovernmentPage(data, { escapeHtml: h, pageHero, supervisorMaps, asset }) {
+export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
   const sourceLink = (id, label) => `<a href="${h(data.sources[id].url)}">${h(label || data.sources[id].title)}</a>`;
   const name = (personId) => h(data.people[personId].name);
   const phone = (entry) => `<a href="tel:+1${entry.phone.replace(/\D/g, "")}">${h(entry.phone)}${entry.phoneNote ? `, ${h(entry.phoneNote)}` : ""}</a>`;
   const contacts = (entry) => `<div class="gov-contact">${phone(entry)}${entry.email ? `<a href="mailto:${h(entry.email)}">${h(entry.email)}</a>` : ""}</div>`;
-  const state = data.state;
-  const board = data.board;
+  const { state, board } = data;
+  const date = new Date(roster.verified + "T12:00:00Z").toLocaleDateString("en-US", { dateStyle:"long", timeZone:"UTC" });
   const officeCard = (entry) => `<article class="gov-office" id="${h(entry.id)}"><h3>${h(entry.title)}</h3><p class="gov-name">${name(entry.personId)}</p><p>${h(entry.summary)}</p><ul class="gov-tasks">${entry.questions.map((question) => `<li>${h(question)}</li>`).join("")}</ul>${contacts(entry)}<p class="gov-source">${sourceLink(entry.sourceIds[0], "Official office page")}${(entry.relatedSourceIds || []).map((id) => ` · ${sourceLink(id)}`).join("")}</p>${entry.contactNote ? `<p class="gov-small">${h(entry.contactNote)}</p>` : ""}</article>`;
-  return pageHero("A local government guide", h(data.title), "Understand the offices. Find your representative. Start with the right place for your question.") +
-    `<div class="wrap gov-meta"><p>Checked November 20, 2026 · Officeholders as listed by official sources</p><nav aria-label="Government guide sections"><a href="#government-map">Government map</a><a href="#supervisors">Your supervisor</a><a href="#county-offices">County offices</a><a href="#county-services">Other services</a></nav></div>` +
-    `<section class="soft-section"><div class="wrap section gov-start"><div><p class="eyebrow">Who do I contact?</p><h2>Start with your question.</h2></div><ul class="gov-question-links">${data.quickRoutes.map((route) => `<li><a href="#${h(route.target)}">${h(route.question)}</a></li>`).join("")}</ul></div></section>` +
-    `<section class="wrap section gov-map-section" id="government-map" aria-labelledby="gov-map-title"><div class="section-heading"><div><p class="eyebrow">How it fits together</p><h2 id="gov-map-title">Different responsibilities. One place to start.</h2></div></div><p class="gov-intro">State representation and county services are two routes into government. The map below groups responsibilities; its lines do not show a chain of command.</p><div class="gov-map"><div class="gov-map-audience"><strong>Residents of Gage County</strong><span>Choose the level that handles your question.</span></div><div class="gov-map-lanes"><section class="gov-lane gov-state" id="state-representation" aria-labelledby="state-title"><header><p class="eyebrow">State representation</p><h3 id="state-title">${h(state.institution)}</h3><p>State laws and legislative proposals</p></header><div class="gov-state-seat"><p class="eyebrow">Legislative District ${h(state.district)}</p><h4>Sen. ${name(state.personId)}</h4><p>${h(state.summary)}</p>${contacts(state)}<p class="gov-source">${sourceLink("district-30", "Official senator page")}</p><p class="gov-source">${sourceLink(state.mapSourceId, "View District 30 map (PDF)")}</p></div><p class="gov-small">District 30 is a seat within the Legislature. This panel covers your legislative representation, rather than the full state government.</p></section><section class="gov-lane gov-county" aria-labelledby="county-title"><header><p class="eyebrow">County government</p><h3 id="county-title">Gage County</h3><p>Board decisions, public offices, and local services</p></header><div class="gov-county-branches"><section class="gov-map-group"><p class="eyebrow">District representation</p><h4><a href="#supervisors">${h(board.title)}</a></h4><p>${board.districts.length} supervisor districts</p><p>County budgets, board decisions, and public meetings.</p><a class="gov-map-action" href="#supervisors">Find your supervisor</a></section><section class="gov-map-group"><p class="eyebrow">Countywide offices</p><h4>Separate elected responsibilities</h4><ul class="gov-office-links">${data.offices.map((entry) => `<li><a href="#${h(entry.id)}">${h(entry.title)}</a></li>`).join("")}</ul></section></div><p class="gov-relationship">The board has budget responsibilities; individual county officers have their own duties. Budget approval does not make every office a department reporting to the board. ${sourceLink("budget-authority", "See § 23-1111.")}</p><div class="gov-map-services"><h4><a href="#county-services">Other services and partnerships</a></h4><p>${data.services.map((entry) => `<a href="#${h(entry.id)}">${h(entry.title)}</a>`).join("<span aria-hidden=\"true\"> / </span>")}</p></div></section></div></div></section>` +
-    `<section class="wrap section" id="supervisors" aria-labelledby="supervisors-title"><p class="eyebrow">County board</p><h2 id="supervisors-title">Your district. Your supervisor.</h2><p class="gov-intro">${h(board.summary)} County supervisor districts are distinct from city council wards.</p>${renderSupervisorMaps(supervisorMaps, data, { h, asset })}<div class="gov-map-links">${board.mapSourceIds.map((id) => sourceLink(id, `${data.sources[id].title} (PDF)`)).join("")}</div><p class="gov-small">Map geography follows the county’s published PDFs. Supervisor names and contacts follow the current county board directory.</p><div class="gov-supervisors">${board.districts.map((entry) => `<article class="gov-supervisor" id="supervisor-district-${entry.district}" data-supervisor="${entry.district}"><p class="eyebrow">District ${entry.district}</p><h3>${name(entry.personId)}</h3>${contacts(entry)}</article>`).join("")}</div><p class="gov-source">${sourceLink("board", "Official county board directory")}</p></section>` +
-    `<section class="soft-section" id="county-offices" aria-labelledby="offices-title"><div class="wrap section"><p class="eyebrow">Countywide elected offices</p><h2 id="offices-title">The office behind the service.</h2><p class="gov-intro">Each office handles a different part of county business. The County Clerk and the Clerk of the District Court are separate offices.</p><div class="gov-offices">${data.offices.map(officeCard).join("")}</div></div></section>` +
-    `<section class="wrap section" id="county-services" aria-labelledby="services-title"><p class="eyebrow">Other services and partnerships</p><h2 id="services-title">More places to get help.</h2><p class="gov-intro">These service contacts extend the guide beyond elected offices. They are grouped by what they do, without implying a shared appointment or reporting structure.</p><div class="gov-services">${data.services.map((entry) => `<article class="gov-service" id="${h(entry.id)}"><h3>${h(entry.title)}</h3><p>${h(entry.summary)}</p>${contacts(entry)}<p class="gov-source">${sourceLink(entry.sourceIds[0], "Official service page")}</p></article>`).join("")}</div></section>` +
-    `<section class="soft-section"><div class="wrap section gov-about"><h2>About this guide</h2><p>${h(data.listingPolicy)}</p><p>This first edition covers District 30 and county government. Municipalities, townships, schools, natural resources districts, and the broader court system are outside its scope. Names are listed by office, without party labels.</p><p>Official directories can lag appointments and term changes. Follow an office’s official page for its latest information. For an emergency, call 911.</p><details><summary>Sources and scope</summary><ul>${Object.keys(data.sources).map((id) => `<li>${sourceLink(id)}</li>`).join("")}</ul></details></div></section>`;
+  const supervisor = ({district, ...entry}) => `
+    <article class="gov-supervisor" id="supervisor-district-${district}">
+      <p class="eyebrow">District ${district}</p><h3>${h(roster.supervisors[district])}</h3>${contacts(entry)}
+    </article>`;
+  const ward = ([number, members]) => `
+    <article class="gov-supervisor" id="beatrice-ward-${number}">
+      <h3>Ward ${number}</h3><p>${members.map(h).join("<br>")}</p>
+    </article>`;
+  return `
+    <section class="wrap gov-explorer" id="government-map" aria-labelledby="map-heading">
+      <div class="gov-heading">
+        <h1 id="map-heading">Who represents you?</h1>
+        <nav aria-label="Map shortcuts">
+          <a href="#directory">Contact directory ${arrowIcon("down")}</a>
+          <a class="gov-open" href="./county-map/index.html" target="_blank" rel="noopener" aria-description="Opens in a new tab">Open full map ${arrowIcon()}</a>
+        </nav>
+      </div>
+      <p id="map-instructions">${h(roster.instruction)} For City Council, turn on <strong>Beatrice council wards</strong>.</p>
+      <iframe title="Gage County supervisor districts, Beatrice council wards and school districts" src="./county-map/index.html" aria-describedby="map-instructions"></iframe>
+      <noscript><p>The interactive map needs JavaScript. Use the district maps below and the <a href="#supervisors">supervisor directory</a>.</p></noscript>
+      <div class="gov-map-note">
+        <p>Boundaries are approximate. Confirm voting districts with the ${sourceLink("elections")} and school boundaries with your school district.</p>
+        <details><summary>Official maps (PDF)</summary>
+          <p>Use the maps for boundaries. Some names are outdated.</p>
+          ${board.mapSourceIds.map(id => sourceLink(id)).join("")}
+          <a href="${h(roster.sources.wards)}">Beatrice council wards</a>
+        </details>
+      </div>
+    </section>
+    <section class="soft-section" id="directory" aria-labelledby="directory-title">
+      <div class="wrap gov-directory">
+        <h2 id="directory-title">Contact directory</h2>
+        <nav aria-label="Directory sections">
+          <a href="#supervisors">County supervisors</a><a href="#city-council">Beatrice City Council</a>
+          <a href="#state-representation">State senator</a><a href="#county-offices">County offices</a><a href="#county-services">Other services</a>
+        </nav>
+        <h3>What do you need help with?</h3>
+        <ul class="gov-question-links">${data.quickRoutes.map((route) => `<li><a href="#${h(route.target)}">${h(route.question)} ${arrowIcon("down")}</a></li>`).join("")}</ul>
+      </div>
+    </section>
+    <div class="wrap gov-reps">
+      <section id="supervisors" aria-labelledby="supervisors-title">
+        <h2 id="supervisors-title">County supervisors</h2>
+        <p class="gov-intro">${h(board.summary)} ${sourceLink("board", "County board directory")}</p>
+        <div class="gov-supervisors">${board.districts.map(supervisor).join("")}</div>
+      </section>
+      <section id="city-council" aria-labelledby="city-title">
+        <h2 id="city-title">Beatrice City Council</h2>
+        <p class="gov-intro">Each ward has two council members. Ward 3 spans county supervisor districts 2 and 7. <a href="${h(roster.sources.city)}">City contact directory</a></p>
+        <div class="gov-supervisors">${Object.entries(roster.council).map(ward).join("")}</div>
+      </section>
+      <section id="state-representation" aria-labelledby="state-title">
+        <div><p class="eyebrow">${h(state.institution)} · District ${h(state.district)}</p>
+          <h2 id="state-title">Sen. ${name(state.personId)}</h2>${contacts(state)}</div>
+        <div><p>${h(state.summary)}</p><p class="gov-source">${sourceLink("district-30", "Official senator page")} · ${sourceLink(state.mapSourceId, "District 30 map (PDF)")}</p></div>
+      </section>
+    </div>
+    <section class="soft-section" id="county-offices" aria-labelledby="offices-title"><div class="wrap section">
+      <h2 id="offices-title">County offices</h2>
+      <p class="gov-intro">County officers decide what staff they need, subject to county board budget approval. ${sourceLink("budget-authority", "See Nebraska law on staffing.")}</p>
+      <nav class="gov-index" aria-label="County offices">${data.offices.map(entry => `<a href="#${h(entry.id)}">${h(entry.title)}</a>`).join("")}</nav>
+      <div class="gov-offices">${data.offices.map(officeCard).join("")}</div>
+    </div></section>
+    <section class="wrap section" id="county-services" aria-labelledby="services-title">
+      <h2 id="services-title">Other services</h2>
+      <div class="gov-services">${data.services.map((entry) => `<article class="gov-service" id="${h(entry.id)}"><h3>${h(entry.title)}</h3><p>${h(entry.summary)}</p>${contacts(entry)}<p class="gov-source">${sourceLink(entry.sourceIds[0], "Official service page")}</p></article>`).join("")}</div>
+    </section>
+    <section class="soft-section"><div class="wrap section gov-about">
+      <h2>About this guide</h2><p>${h(data.listingPolicy)}</p>
+      <p>We checked supervisor and council names on ${h(date)}. The map combines county district maps with city ward boundaries. Open <strong>Map guide &amp; sources</strong> in the legend for details.</p>
+      <p>For an emergency, call 911.</p>
+      <details><summary>Sources and scope</summary><ul>${Object.keys(data.sources).map((id) => `<li>${sourceLink(id)}</li>`).join("")}
+        <li><a href="${h(roster.sources.city)}">City of Beatrice contact directory</a></li>
+        <li><a href="${h(roster.sources.wards)}">Beatrice ward map (PDF)</a></li>
+      </ul></details>
+    </div></section>`;
 }

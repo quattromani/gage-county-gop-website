@@ -6,6 +6,7 @@ import { renderSiteShell } from "./components/site-shell.mjs";
 import { openExternalLinksInNewTabs } from "./components/external-links.mjs";
 import { renderMeetingCard, renderMeetingStrip } from "./components/meeting-card.mjs";
 import { renderStayInformed, renderUpdatesPage } from "./components/updates-page.mjs";
+import { publishCountyMap } from "./components/supervisor-maps.mjs";
 import { renderGovernmentPage } from "./components/government-page.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,7 +32,6 @@ const notFoundBasePath = process.env.SITE_BASE_PATH ?? new URL(content.publicBas
 if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(notFoundBasePath)) {
   throw new Error("SITE_BASE_PATH must be / or a slash-delimited site path ending in /.");
 }
-const supervisorMaps = JSON.parse(fs.readFileSync(path.join(root, "src/supervisor-maps.json")));
 const governmentSource = JSON.parse(fs.readFileSync(path.join(root, "src/government.json")));
 const constitutionSource = JSON.parse(
   fs.readFileSync(path.join(root, "src/constitution.json")),
@@ -215,6 +215,7 @@ const endorsements =
   `<section class="wrap section prose"><p class="notice">Contact the county party with questions about endorsements. Listing on the voter card does not imply endorsement.</p>${paragraphs("endorsements")}<a class="button" href="mailto:${content.email}">Ask about endorsements ${arrow}</a></section>`;
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
+const roster = publishCountyMap(root, out, governmentSource);
 // Publish the initial event as a no-script fallback; the browser generates later dates.
 fs.mkdirSync(path.join(out, "calendar"), { recursive: true });
 fs.writeFileSync(path.join(out, meetingCalendarPath), meetingCalendar(meetingInfo, content.meeting.calendarUpdatedAt));
@@ -248,7 +249,7 @@ for (const [file, title, body] of [
   ["events.html", "Meetings & events", events],
   ["resources.html", "Resources", resources],
   ["committees.html", opportunities.title, committees],
-  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, pageHero, supervisorMaps, asset })],
+  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster })],
   ["constitution.html", "County constitution", constitutionPage],
   ["platform.html", "Party platform", platform],
   ["contact.html", "Contact", contact],
@@ -258,7 +259,7 @@ for (const [file, title, body] of [
   ["terms.html", policies.terms.title, renderPolicyPage(policies.terms, { policies, pageHero, email: content.email, h })],
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
 ])
-  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "A guide to District 30 representation, Gage County supervisors, elected offices, and county services, with official contact links." : policies[file.replace(/\.html$/, "")]?.intro));
+  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "Explore Gage County supervisor districts and Beatrice council wards on the map. Find your representatives, county offices and local services." : policies[file.replace(/\.html$/, "")]?.intro));
 fs.writeFileSync(
   path.join(out, "404.html"),
   layout(

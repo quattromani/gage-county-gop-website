@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Gage County supervisor districts, Beatrice wards and school districts</title>
+  <link rel="stylesheet" href="map.css">
+  <script defer src="data/atlas.js"></script>
+
+  <script defer src="data/boundaries.js"></script>
+  <script defer src="data/schools.js"></script>
+  <script defer src="data/representatives.js"></script>
+  <script defer src="map.js"></script>
+</head>
+<body>
+<main id="main">
+  <aside id="panel" aria-label="Map controls">
+    <header>
+      <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+        <rect width="44" height="44" rx="8" fill="#204d40"/>
+        <path d="M15 5V39 M29 5V39 M5 15H39 M5 29H39" stroke="#99ad92" stroke-width=".9"/>
+        <path d="M6 6 Q7 17 18 19 T28 29 Q27 36 38 39" fill="none" stroke="#fff3cb" stroke-width="2.6"/>
+        <circle cx="29" cy="15" r="3.2" fill="#f7c170"/>
+      </svg>
+      <div><h1>Gage County</h1><p>Map layers</p></div>
+      <button id="fold" aria-expanded="true" aria-controls="tools" aria-label="Map controls" title="Map controls">
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </header>
+    <div id="tools">
+      <div class="finder">
+        <label class="select"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          <select id="community" aria-label="Find a community"><option value="">Find a community</option></select>
+        </label>
+        <details>
+          <summary>Find a survey section</summary>
+          <form id="lookup">
+            <label>Township<select id="town"></select></label>
+            <label>Range<select id="range"></select></label>
+            <label>Section<select id="section"></select></label>
+            <button>Show section</button>
+          </form>
+        </details>
+      </div>
+      <fieldset class="political">
+        <legend>Representation</legend>
+        <label><i class="district-key"></i>Supervisor districts<input type="checkbox" data-layer="districts" checked></label>
+        <label><i class="ward-key"></i>Beatrice council wards<input type="checkbox" data-layer="wards"></label>
+        <div id="areas" hidden>
+          <div class="select"><select id="area" aria-label="Find a district or ward"></select></div>
+          <p id="areaHint"></p>
+          <button id="showCity">Show Beatrice wards</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Map layers</legend>
+        <label><i class="place"></i>Communities<input type="checkbox" data-layer="places" checked></label>
+        <label><i class="road"></i>Highways &amp; streets<input type="checkbox" data-layer="roads" checked></label>
+        <label><svg viewBox="0 0 30 16"><path stroke="#247ba3" d="M1 11C7 -4 16 20 29 4" stroke-width="2.5"/></svg>Rivers &amp; lakes<input type="checkbox" data-layer="water" checked></label>
+        <label><i class="school-key" aria-hidden="true"></i>School districts<input type="checkbox" data-layer="schools" aria-controls="areas"></label>
+        <label><i class="town"></i>Survey townships<input type="checkbox" data-layer="townships"></label>
+        <label><i class="grid"></i>Sections<input type="checkbox" data-layer="sections"></label>
+        <label><svg viewBox="0 0 30 16"><path stroke="#80634c" stroke-width="1.2" d="M4 1H26V15H4ZM13 1V15M13 7H26M20 7V15"/></svg>Parcel outlines<input type="checkbox" data-layer="parcels" checked></label>
+        <button id="parcelZoom">Zoom in to see parcels</button>
+      </fieldset>
+      <footer><button id="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7.5v.5"/></svg>Map guide &amp; sources</button></footer>
+    </div>
+  </aside>
+  <div class="nav" aria-label="Zoom controls" role="group">
+    <svg class="north" viewBox="0 0 40 64" aria-hidden="true"><text x="20" y="14" text-anchor="middle">N</text><path fill="currentColor" d="M20 21 8 56 20 47 32 56Z"/><path fill="#fffef7" d="M20 25V46L30 53Z" stroke="none"/></svg>
+    <div>
+      <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button>
+      <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button>
+    </div>
+    <button id="reset" aria-label="Show entire county" title="Show entire county"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/><rect x="9" y="8" width="6" height="8" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+  <canvas id="map" tabindex="0" aria-label="Gage County plat map, north up" aria-describedby="help"></canvas>
+  <p class="sr" id="help">Use the arrow keys to pan, plus and minus to zoom, Enter to identify the center, and Home for the entire county. The map guide describes the geography.</p>
+  <div id="selection" hidden><span id="selected"></span><button id="close" aria-label="Clear selection">×</button></div>
+  <p id="mapNotice" role="status" hidden></p>
+  <div id="scale"></div>
+  <div id="coords"></div>
+  <p id="status" class="sr" role="status"></p>
+  <noscript>Enable JavaScript to use this map.</noscript>
+  <dialog aria-labelledby="guide">
+    <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
+    <h2 id="guide">Map guide &amp; sources</h2>
+    <p>Gage County borders Kansas. The Big Blue River winds southeast through Beatrice toward Blue Springs and Barneston. U.S. 77 runs north to south and meets U.S. 136 in Beatrice. Rockford Lake lies east of Beatrice.</p>
+    <p>Choose a community or a survey section, or double-click the map to zoom in. Drag to pan. In the guide, use two fingers to move the map on a phone. Open the full map for one-finger panning. Select a section to see its number, township and range. The arrow keys pan the focused map. Use + and − to zoom, Enter to select the center, and Home to see the whole county.</p>
+    <p>The survey grid spans townships 1 to 6 north and ranges 5 to 8 east. Each has 36 numbered sections. Survey townships differ from local government boundaries.</p>
+    <h3>Who represents this area?</h3>
+    <p>Turn on supervisor districts, Beatrice council wards or both. Click or tap your area on the map to see who represents you. You can also choose a district or ward from the list. Solid lines show supervisor districts. Dashed lines show wards. Ward 3 spans two supervisor districts.</p>
+    <p>Checked <span id="verified"></span> against the <a data-source="county">County Board</a> and <a data-source="city">city directory</a>.</p>
+    <p>The <a data-source="rural">rural districts</a>, <a data-source="urban">Beatrice districts</a> and <a data-source="wards">council wards</a> follow the county maps. Some names on those maps are outdated. We used <a data-source="polygons">city ward geometry</a> for street detail and newer city edges. The supervisor lines are reconstructed. Confirm addresses near boundaries with the <a href="https://gagecountyne.gov/election-office/" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Election Office</a>.</p>
+    <h3>School districts</h3>
+    <p>Turn on School districts under Map layers. Click or tap a location, or choose a school district from the district and ward list. Dotted lines mark the nine districts that serve parts of Gage County. The map shows only their land inside the county.</p>
+    <p>The <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2026.html" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">2026 Census district boundaries</a> use names and codes from <a href="https://www.nebraskamap.gov/apps/school-district-lookup/explore" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">NebraskaMap</a>. The <a href="https://revenue.nebraska.gov/sites/default/files/doc/pad/research/school_adj_value/school_county/2026/SAVCNTY34.pdf" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">2026 state report for Gage County</a> lists the same nine districts. Confirm individual addresses with the school district, especially near a boundary.</p>
+    <h3>Where the lines come from</h3>
+    <ul>
+      <li><a href="https://dweegis.nebraska.gov/weegis/rest/services/PLSS/MapServer/1" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Nebraska survey sections</a> supply the Public Land Survey System grid.</li>
+      <li><a href="https://gis.ne.gov/Enterprise/rest/services/StatewideParcelsExternal/FeatureServer/0" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Nebraska statewide parcels</a> supply <span id="vintage"></span>.</li>
+      <li><a href="https://gis.ne.gov/Enterprise/rest/services/Highways/FeatureServer/0" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Nebraska Department of Transportation</a> supplies highway routes. White shields mark U.S. routes and gold markers show state routes.</li>
+      <li><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">2025 Census TIGER/Line</a> supplies county and place boundaries, local roads, water and landmarks. Smaller dots include named localities.</li>
+    </ul>
+    <p>Use this map for orientation. Lines from different sources can disagree. A parcel outline cannot establish ownership or a legal boundary.</p>
+  </dialog>
+</main>
+</body>
+</html>

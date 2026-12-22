@@ -97,16 +97,16 @@
         "title": "Using the website",
         "paragraphs": [
           "Pages use headings, named navigation areas, a Skip to content link, and visible keyboard focus. You can enlarge text using your browser. The mobile menu has a close control, and the contact form supports keyboard navigation, labeled fields, browser autofill, and text explanations of errors.",
-          "The local-government guide includes a list of supervisors and offices as an alternative to using the map. Donation links are available alongside the QR code. The constitution is available as web text as well as original scanned pages."
+          "The local-government guide includes a directory of supervisors, Beatrice council members and county offices as an alternative to using the map. Donation links are available alongside the QR code. The constitution is available as web text as well as original scanned pages."
         ],
-        "links": [{"label": "Local-government contacts", "href": "./government.html#supervisors"}, {"label": "Read the constitution as text", "href": "./constitution.html"}]
+        "links": [{"label": "Local-government contacts", "href": "./government.html#directory"}, {"label": "Read the constitution as text", "href": "./constitution.html"}]
       },
       {
         "id": "known-limitations",
         "title": "Known limitations and alternatives",
         "paragraphs": [
           "Original scans, historical event artwork, downloadable election materials, and linked government PDFs may not work well with screen readers or text enlargement. Some information in images may not have a complete text equivalent. Email us if you need help accessing it.",
-          "Maps are visual overviews and should not be the only way to find your representative. Use the accompanying district buttons, supervisor list, and official contact links. Third-party websites, including donation services, may have different accessibility features.",
+          "Maps are visual overviews and should not be the only way to find your representative. Use the district and ward selector, contact directory, and official contact links. Third-party websites, including donation services, may have different accessibility features.",
           "JavaScript is needed for the on-site contact form and interactive map. Direct email and the text lists provide alternatives. An internet connection is needed to submit a contact request."
         ]
       },

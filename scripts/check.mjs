@@ -25,6 +25,7 @@ function files(dir) {
 const legacyRoutes = JSON.parse(fs.readFileSync(path.join(root, "src/legacy-routes.json")));
 const legacyFiles = Object.keys(legacyRoutes).map(slug => path.join(dist, slug, "index.html"));
 const htmlFiles = files(dist).filter((f) => f.endsWith(".html") && !legacyFiles.includes(f));
+const sitePages = htmlFiles.filter(file => !file.includes("vote-2026") && file !== path.join(dist,"county-map/index.html"));
 const h = (v) =>
   String(v)
     .replaceAll("&", "&amp;")
@@ -36,7 +37,7 @@ test("Analytics is included once on main pages and omitted from reference and re
     const relative = path.relative(dist, file);
     const html = fs.readFileSync(file, "utf8");
     const count = [...html.matchAll(/<script[^>]+src="\.\/analytics\.js\?/g)].length;
-    assert.equal(count, relative === "404.html" || relative.startsWith("vote-2026/") ? 0 : 1, relative);
+    assert.equal(count, relative === "404.html" || relative === "county-map/index.html" || relative.startsWith("vote-2026/") ? 0 : 1, relative);
   }
   for (const file of legacyFiles) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /analytics\.js/);
 });
@@ -119,7 +120,7 @@ test("Analytics choice persists, GPC takes priority, and storage failures do not
   assert.equal(enabled.state.reloads, 2);
 });
 test("Terms and the Analytics privacy choice are discoverable and share the policy layout", () => {
-  for (const file of htmlFiles.filter(file => !file.includes("vote-2026"))) {
+  for (const file of sitePages) {
     assert.match(fs.readFileSync(file, "utf8"), /href="(?:\.\/|\/)terms\.html"/, file);
   }
   const terms = read("terms.html");
@@ -321,9 +322,9 @@ test("constitution transcription renders every source unit and retains the five 
   assert.match(read("resources.html"), /href="\.\/constitution\.html"/);
 });
 test("every website page has landmarks, one h1, language, and image alternatives", () => {
-  for (const file of htmlFiles.filter((f) => !f.includes("vote-2026"))) {
+  for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");
-    assert.equal((html.match(/<h1>/g) || []).length, 1);
+    assert.equal((html.match(/<h1\b[^>]*>/g) || []).length, 1);
     assert.match(html, /<html\b[^>]*\blang="en"[^>]*>/);
     assert.match(html, /<main id="main">/);
     assert.doesNotMatch(html, /[↗→↓↑←]/, "Use vector link icons, not platform-dependent arrow characters");
@@ -559,7 +560,7 @@ test("donation and completed-election references preserve the intended destinati
   const cardLink = references.match(/<a href="\.\/vote-2026\/"[^>]*>/)[0];
   assert.doesNotMatch(cardLink, /target=/);
   assert.match(references, /href="https:\/\/partyreveal\.com\/" target="_blank" rel="noopener noreferrer"/);
-  for (const file of htmlFiles.filter((f) => !f.includes("vote-2026"))) {
+  for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");
     const headerNav = html.match(/<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/)[1];
     const prefix = path.basename(file) === "404.html" ? notFoundBasePath : "./";
@@ -569,7 +570,7 @@ test("donation and completed-election references preserve the intended destinati
   assert.match(renderElectionBand(content, ""), /Keep your voter card close/);
 });
 
-test("government guide has sourced officeholders and contact routes with homepage and footer access", () => {
+test("government guide has sourced officeholders and contact routes with main menu, homepage and footer access", () => {
   const data = JSON.parse(fs.readFileSync(path.join(root, "src/government.json"), "utf8"));
   const page = read("government.html");
   assert.deepEqual(data.board.districts.map((entry) => entry.district), [1, 2, 3, 4, 5, 6, 7]);
@@ -587,13 +588,21 @@ test("government guide has sourced officeholders and contact routes with homepag
       assert.ok(page.includes(`href="${h(data.sources[id].url)}"`), id);
     }
   }
-  for (const file of htmlFiles.filter((file) => !file.includes("vote-2026"))) {
+  for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");
     const header = html.match(/<header class="site-header">(.*?)<\/header>/)[1];
-    assert.doesNotMatch(header, /government\.html/);
     const prefix = path.basename(file) === "404.html" ? notFoundBasePath : "./";
-    const governmentLink = html.match(/<a href="([^"]+)"(?: aria-current="page")?>Local government<\/a>/);
-    assert.equal(governmentLink?.[1], `${prefix}government.html`);
+    const current = path.basename(file) === "government.html" ? ' aria-current="page"' : "";
+    const href = `href="${prefix}government.html"`;
+    for (const label of ["Main navigation", "Mobile navigation"]) {
+      const nav = header.split(`aria-label="${label}">`)[1].split("</nav>")[0];
+      assert.ok(nav.includes(`<a${current} ${href}>Local government</a>`), file);
+    }
+    assert.ok(html.includes(`<a ${href}${current}>Local government</a>`), file);
+    if (current) {
+      assert.doesNotMatch(header, /class="nav-parent"/);
+      assert.doesNotMatch(html, /aria-label="Breadcrumb"/);
+    }
   }
   const home = read("index.html");
   const meetingPosition = home.indexOf('class="meeting-card"');
@@ -604,46 +613,71 @@ test("government guide has sourced officeholders and contact routes with homepag
   assert.doesNotMatch(JSON.stringify(data.people), /affiliation|Republican|Democrat/i);
 });
 
-test("supervisor geography joins current directory records and keeps scanned names out of the interaction", () => {
-  const model = JSON.parse(fs.readFileSync(path.join(root, "src/supervisor-maps.json"), "utf8"));
-  const government = JSON.parse(fs.readFileSync(path.join(root, "src/government.json"), "utf8"));
+test("public county map, representative lookup and no-script directory share the civic snapshot", () => {
+  const government = JSON.parse(fs.readFileSync(path.join(root,"src/government.json")));
   const page = read("government.html");
-  const contains = (point, ring) => {
-    let inside = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [x, y] = ring[i], [x2, y2] = ring[j];
-      if ((y > point[1]) !== (y2 > point[1]) && point[0] < (x2 - x) * (point[1] - y) / (y2 - y) + x) inside = !inside;
+  const folder = path.join(dist,"county-map");
+  const published = files(folder).map(f => path.relative(folder,f)).sort();
+  assert.deepEqual(published, ["data/atlas.js","data/boundaries.js","data/detail.js","data/representatives.js","data/schools.js","index.html","map.css","map.js"]);
+  for (const file of published) {
+    const source = read("county-map/" + file);
+    assert.ok(!/assessor|residential|MIPS|marketLine|Parcel_ID|ASSRLOC|data-layer="markets"/i.test(source), file);
+    if (file.endsWith(".js")) new vm.Script(source);
+  }
+  const map = read("county-map/index.html");
+  assert.match(map, /name="robots" content="noindex, follow"/);
+  assert.doesNotMatch(map, /analytics\.js|data\/detail\.js/);
+  assert.match(map, /data-layer="districts" checked/);
+  assert.deepEqual([...map.matchAll(/data-layer="(\w+)"/g)].map(m=>m[1]),
+    ["districts","wards","places","roads","water","schools","townships","sections","parcels"]);
+  assert.match(page, /<iframe title="[^"]+" src="\.\/county-map\/index.html"/);
+  assert.ok(page.indexOf('id="map-instructions"') < page.indexOf("<iframe"));
+  assert.ok(page.indexOf("<iframe") < page.indexOf('id="directory"'));
+  assert.doesNotMatch(page, /Board agendas and minutes|Don Schuller|Dave Swavely|data-supervisor-explorer/);
+  const data = file => JSON.parse(read("county-map/"+file+".js").split(" = ").slice(1).join(" = ").trim().slice(0,-1));
+  const roster = data("data/representatives");
+  const contacts = roster.contacts;
+  assert.match(map, /data-layer="schools" aria-controls="areas">/);
+  const schools = data("data/schools").features;
+  assert.deepEqual(schools.map(s=>s.properties.number).sort(),
+    ["34-0001","34-0015","34-0034","34-0100","48-0300","55-0160","67-0069","76-0002","76-0082"]);
+  const boundaries = data("data/boundaries");
+  const parcels = data("data/detail").parcels.features;
+  assert.ok(parcels.every(f=>Object.keys(f.properties).join()==="id"));
+  assert.equal(parcels.length, data("data/atlas").county.features[0].properties.parcels);
+  assert.deepEqual(Object.keys(boundaries), ["districts","wards"]);
+  for (const {district,personId,phone,email} of government.board.districts) {
+    assert.equal(roster.supervisors[district],government.people[personId].name);
+    assert.deepEqual(contacts[district],{phone,email});
+    assert.ok(page.includes(`id="supervisor-district-${district}"`));
+  }
+  assert.match(page, /Click or tap your area on the map to see who represents you/);
+  assert.doesNotMatch(map + read("county-map/map.js") + JSON.stringify(roster), /won on|elected on|election results|ballot|winner|votes/i);
+  for (const members of Object.values(roster.council)) {
+    assert.equal(members.length, 2);
+    assert.ok(members.every(member => member && page.includes(h(member))));
+  }
+  function contains([x,y], ring) {
+    let inside=false;
+    for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+      const [x1,y1]=ring[i], [x2,y2]=ring[j];
+      if ((y1>y)!==(y2>y) && x<(x2-x1)*(y-y1)/(y2-y1)+x1) inside=!inside;
     }
     return inside;
-  };
-  for (const map of model.maps) {
-    assert.ok(government.sources[map.sourceId]);
-    for (const region of map.districts) {
-      assert.ok(government.board.districts.some((d) => d.district === region.district));
-      for (const ring of region.rings) {
-        assert.ok(ring.length >= 3);
-        for (const p of ring) assert.ok(p.every(Number.isFinite));
-      }
+  }
+  // Check all county districts, all four city wards and both portions of Ward 3.
+  for (const [x,y,district,ward] of [[-96.57465,40.40072,1],[-96.79956,40.37159,2],
+    [-96.71793,40.22644,3],[-96.72211,40.27033,4,2],[-96.73608,40.27955,5,4],
+    [-96.57673,40.17508,6],[-96.80313,40.13695,7],[-96.75559,40.29374,2,3],
+    [-96.75278,40.26049,7,3],[-96.74448,40.25081,3,1]]) {
+    for (const [layer,number] of [["districts",district],["wards",ward]]) {
+      const matches=boundaries[layer].features.filter(({geometry:g})=>{
+        const rings = g.type==="Polygon" ? g.coordinates : g.coordinates.flat();
+        return rings.reduce((inside,ring)=>inside!==contains([x,y],ring),false);
+      });
+      assert.deepEqual(matches.map(f=>f.properties.number), number ? [number] : [], layer+" at "+x+","+y);
     }
   }
-  // Interior samples checked against the two official maps, including both sides
-  // of the split Beatrice Ward 3. These catch accidental district remapping.
-  const samples = {
-    county: [[1,[950,500]],[2,[300,700]],[3,[590,1140]],[6,[900,1400]],[7,[300,1400]]],
-    beatrice: [[2,[100,150]],[3,[400,550]],[4,[400,350]],[5,[300,300]],[7,[100,550]]],
-  };
-  for (const map of model.maps) {
-    for (const [expected, point] of samples[map.id]) {
-      const matches = map.districts.filter((r) => r.rings.reduce((inside, ring) => inside !== contains(point, ring), false));
-      assert.deepEqual(matches.map((r) => r.district), [expected], `${map.id}: ${point}`);
-    }
-  }
-  for (const entry of government.board.districts) {
-    assert.ok(page.includes(`data-map-district="${entry.district}" aria-label="District ${entry.district}: ${h(government.people[entry.personId].name)}"`));
-    assert.ok(page.includes(`id="supervisor-district-${entry.district}"`));
-  }
-  assert.doesNotMatch(page, /Board agendas and minutes|Don Schuller|Dave Swavely/);
-  assert.doesNotMatch(JSON.stringify(model), /personId|Schuller|Swavely|Haxby|Lytle/);
 });
 
 test("dated meeting changes persist through the affected day and calendars keep occurrence identity", () => {
@@ -703,10 +737,10 @@ test("participation routes stay consistent and private intake administration sta
   assert.equal(intake.status, "ready");
   assert.match(intake.endpoint, /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/);
   for (const task of ["add", "update", "stop", "interest"]) assert.ok(read("updates.html").includes(`data-contact-open="${task}"`));
-  for (const file of htmlFiles.filter((f) => !f.includes("vote-2026"))) {
+  for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");
     const nav = html.match(/<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/)[1];
-    assert.deepEqual([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Meetings &amp; events", "Get involved", "About", "Resources", "Donate"]);
+    assert.deepEqual([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Meetings &amp; events", "Get involved", "About", "Local government", "Resources", "Donate"]);
     assert.match(html, /data-meeting-strip/);
     const prefix = path.basename(file) === "404.html" ? notFoundBasePath : "./";
     assert.ok(html.includes(`href="${prefix}updates.html"`));
@@ -721,7 +755,7 @@ test("participation routes stay consistent and private intake administration sta
   assert.match(read("updates.html"), /data-contact-dialog/);
   assert.doesNotMatch(read("updates.html"), /docs\.google\.com\/forms/);
   assert.match(read("updates.html"), /separate from voter registration/);
-  assert.ok(read("government.html").indexOf("Start with your question.") < read("government.html").indexOf("Different responsibilities."));
+  assert.match(read("government.html"), /href="#directory">Contact directory/);
 });
 
 
@@ -766,7 +800,7 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
 
 
 test("production discovery uses the official host and excludes historical/utility routes", () => {
-  for (const file of htmlFiles.filter(file => !file.includes("vote-2026") && !file.endsWith("404.html"))) {
+  for (const file of sitePages.filter(file => !file.endsWith("404.html"))) {
     const html = fs.readFileSync(file, "utf8");
     const expected = new URL(path.basename(file) === "index.html" ? "" : path.basename(file), content.publicBaseUrl).href;
     assert.ok(html.includes(`<link rel="canonical" href="${expected}">`));
@@ -777,7 +811,7 @@ test("production discovery uses the official host and excludes historical/utilit
   assert.match(read("vote-2026/index.html"), /name="robots" content="noindex, follow"/);
   const sitemap = read("sitemap.xml");
   assert.ok(sitemap.includes(new URL("events.html", content.publicBaseUrl).href));
-  assert.doesNotMatch(sitemap, /404.html|vote-2026|archive/);
+  assert.doesNotMatch(sitemap, /404.html|vote-2026|archive|county-map/);
   assert.ok(read("robots.txt").includes(new URL("sitemap.xml", content.publicBaseUrl).href));
 });
 test("old public addresses retain explicit destinations or an honest reference landing", () => {

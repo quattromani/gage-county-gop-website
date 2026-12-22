@@ -37,7 +37,8 @@ For the Pages build, use plain `npm run check`. It derives the missing-page URL 
 | assets/web/ | Descriptively named display derivatives grouped by subject; originals remain unchanged |
 | scripts/build.mjs | Semantic page composition and voter-card integration |
 | src/style.css | Design tokens, layouts, and responsive patterns |
-| src/site.js | Meeting refresh, document disclosures/scrollspy, menu and government-map interactions |
+| src/site.js | Meeting refresh, document disclosures/scrollspy and menu |
+| vendor/county-map/ | Public snapshot from Gage County Workspace. Run `npm run sync:map` after map changes, then `npm run check`. See [the government guide](project-docs/GOVERNMENT-PAGE.md). |
 | vendor/voter-card/ | Imported publication source and required rendered downloads |
 | project-docs/ | Brief, source review, import manifest, and verification |
 
@@ -75,7 +76,7 @@ The source archive and archival-only media remain in Git, but archive.html and s
 
 ## Participation and important notices
 
-Navigation and homepage ordering prioritize attending, helping, and keeping contact details current. The Get involved page uses the seven teams supplied by the owner. Party organization remains in Resources alongside the documents and local-government guide. The custom on-site form handles add/update/stop requests and optional committee inquiries, using a full-screen phone layout and desktop dialog. Autofill is enabled for name, email, mobile and town. Requests go through an append-only Apps Script endpoint into the private Incoming requests tab for manual review; the website contains no private roster. Sending remains manual. See [contact and meeting operations](project-docs/CONTACT-AND-MEETING-OPERATIONS.md) for ownership, review, suppression, dated meeting changes, and calendar limits.
+Navigation and homepage ordering prioritize attending, helping, and keeping contact details current. The Get involved page uses the seven teams supplied by the owner. Local government links directly to the map and directory from the main menu. Resources includes a shortcut alongside party documents and organization information. The custom on-site form handles add/update/stop requests and optional committee inquiries, using a full-screen phone layout and desktop dialog. Autofill is enabled for name, email, mobile and town. Requests go through an append-only Apps Script endpoint into the private Incoming requests tab for manual review; the website contains no private roster. Sending remains manual. See [contact and meeting operations](project-docs/CONTACT-AND-MEETING-OPERATIONS.md) for ownership, review, suppression, dated meeting changes, and calendar limits.
 
 ## Executive preview readiness
 

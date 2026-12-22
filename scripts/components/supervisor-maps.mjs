@@ -1,29 +1,33 @@
-import { arrowIcon, arrowSvg } from "./link-icons.mjs";
-// Geography is image-space geometry traced from the official county PDFs.
-// Current representation always comes from government.json, never the map key.
-export function renderSupervisorMaps(model, government, { h, asset }) {
-  const path = (rings) => rings.map((ring) => `M${ring.map((p) => p.join(",")).join("L")}Z`).join("");
-  const districtLink = (entry) => {
-    const supervisor = government.board.districts.find((d) => d.district === entry.district);
-    const label = `District ${entry.district}: ${government.people[supervisor.personId].name}`;
-    return `<a href="#supervisor-district-${entry.district}" data-map-district="${entry.district}" aria-label="${h(label)}"><path class="district-region" d="${path(entry.rings)}" fill-rule="evenodd"/><g class="district-marker" transform="translate(${entry.label.join(" ")})" aria-hidden="true"><circle r="${entry.label[0] > 500 || entry.label[1] > 680 ? 23 : 13}"/><text text-anchor="middle" dominant-baseline="central">${entry.district}</text></g></a>`;
-  };
-  return `<div class="supervisor-explorer" data-supervisor-explorer><template data-supervisor-details-icon>${arrowIcon("down")}</template>
-    <div class="district-map-main">
-      <div class="district-zoom" data-map-zoom hidden><span>Map scale</span><button type="button" data-map-zoom-out aria-label="Zoom map out" disabled>−</button><output data-map-scale>100%</output><button type="button" data-map-zoom-in aria-label="Zoom map in">+</button></div>
-      <div class="district-map-switch" role="group" aria-label="Choose a district map" data-map-switch hidden>${model.maps.map((map) => `<button type="button" data-map-view="${h(map.id)}" aria-pressed="${map.id === "county"}" aria-controls="district-map-${h(map.id)}">${h(map.title)}</button>`).join("")}</div>
-      ${model.maps.map((map) => {
-        const [x, y, width, height] = map.viewBox;
-        return `<figure class="district-map" id="district-map-${h(map.id)}" data-district-map="${h(map.id)}"><figcaption>${h(map.title)}</figcaption><div class="district-map-viewport"><svg viewBox="${map.viewBox.join(" ")}" aria-labelledby="district-map-title-${h(map.id)}" role="group"><title id="district-map-title-${h(map.id)}">${h(map.title)} supervisor districts. Select an area to find its supervisor.</title><image href="${asset(map.assetId)}" x="${x}" y="${y}" width="${width}" height="${height}" aria-hidden="true"/>${map.districts.map(districtLink).join("")}${map.detailLink ? `<a href="#district-map-beatrice" data-map-detail="beatrice" aria-label="Explore Beatrice supervisor districts"><path class="district-city" d="${path(map.detailLink.rings)}"/><text class="district-city-label" x="${map.detailLink.label[0]}" y="${map.detailLink.label[1]}" text-anchor="middle" aria-hidden="true">Beatrice</text><g transform="translate(${map.detailLink.label[0] + 43} ${map.detailLink.label[1] - 14})">${arrowSvg("up-right", 16)}</g></a>` : ""}</svg></div></figure>`;
-      }).join("")}
-    </div>
-    <section class="district-map-info" aria-label="Supervisor map selection">
-      <p class="eyebrow">Find your supervisor</p><h3>Where in Gage County?</h3>
-      <p>Hover over an area to preview its supervisor. Click or tap to keep it selected. Use the Beatrice detail for city neighborhoods. Zoom in for more street detail.</p>
-      <nav class="district-picker" aria-label="Choose a supervisor district">${government.board.districts.map((entry) => `<a href="#supervisor-district-${entry.district}" data-map-district="${entry.district}" aria-label="District ${entry.district}: ${h(government.people[entry.personId].name)}">${entry.district}</a>`).join("")}</nav>
-      <div class="district-selection" data-district-selection><p>Select a district on the map or choose a district number.</p></div>
-      <p class="district-status" role="status" data-district-status></p>
-      <p class="gov-small">${h(model.precisionNote)}</p>
-    </section>
-  </div>`;
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+// Pages builds run without the sibling workspace. Check the reviewed snapshot
+// everywhere and compare it to the workspace whenever that source is present.
+export function publishCountyMap(root, out, government) {
+  const workspace = process.env.GAGE_MAP_SOURCE || path.resolve(root, "../Gage County Workspace/Gage-County-Map");
+  if (process.env.GAGE_MAP_SOURCE || fs.existsSync(workspace)) {
+    execFileSync(process.execPath, [path.join(root, "scripts/sync-county-map.mjs"), "--verify"], { stdio: "inherit" });
+  }
+  const source = path.join(root, "vendor/county-map");
+  const target = path.join(out, "county-map");
+  const {hashes} = JSON.parse(fs.readFileSync(path.join(source,"manifest.json")));
+  const files = ["index.html","map.js","map.css","data/atlas.js","data/schools.js","data/boundaries.js","data/representatives.js","data/detail.js"];
+  fs.mkdirSync(path.join(target,"data"), {recursive:true});
+  for (const file of files) {
+    const bytes = fs.readFileSync(path.join(source,file));
+    if (createHash("sha256").update(bytes).digest("hex") !== hashes[file])
+      throw Error("Invalid map snapshot. Run npm run sync:map and review " + file);
+    fs.writeFileSync(path.join(target,file),bytes);
+  }
+  const script = fs.readFileSync(path.join(target,"data/representatives.js"),"utf8");
+  const roster = JSON.parse(script.slice("const representatives = ".length).trim().replace(/;$/, ""));
+  for (const {district, personId, phone, email} of government.board.districts) {
+    if (government.people[personId].name !== roster.supervisors[district])
+      throw Error("Reconcile the county contact with the map before publishing district " + district);
+    if (phone !== roster.contacts[district].phone || email !== roster.contacts[district].email)
+      throw Error("Reconcile the phone and email with the workspace for district " + district);
+  }
+  return roster;
 }

@@ -2,11 +2,12 @@ import { arrowIcon } from "./link-icons.mjs";
 export function renderSiteShell({ file, title, body, description, content, asset, assetVersion, brandVersion, h, meetingStrip, contactForm }) {
   const markUrl = `${asset(content.brand.markAsset)}?v=${brandVersion}`;
   const brand = `<img class="brand-icon brand-mark" src="${markUrl}" width="46" height="52" alt="" aria-hidden="true"><span class="brand-wordmark"><span class="brand-county">GAGE COUNTY</span><b><span class="brand-party-text">REPUBLICAN PARTY</span></b></span>`;
-  const nav = [["events.html", "Meetings & events"], ["committees.html", "Get involved"], ["about.html", "About"], ["resources.html", "Resources"], ["index.html#donate", "Donate"]];
-  const referencePages = new Set(["constitution.html", "platform.html", "government.html", "endorsements.html"]);
+  const governmentLink = ["government.html", "Local government"];
+  const nav = [["events.html", "Meetings & events"], ["committees.html", "Get involved"], ["about.html", "About"], governmentLink, ["resources.html", "Resources"], ["index.html#donate", "Donate"]];
+  const referencePages = new Set(["constitution.html", "platform.html", "endorsements.html"]);
   const link = ([url, label]) => `<a${file === url ? ' aria-current="page"' : referencePages.has(file) && url === "resources.html" ? ' class="nav-parent"' : ""} href="./${url}">${h(label)}</a>`;
   const breadcrumb = referencePages.has(file) ? `<nav class="wrap breadcrumbs" aria-label="Breadcrumb"><a href="./resources.html">Resources</a><span aria-hidden="true">/</span><span aria-current="page">${h(title)}</span></nav>` : "";
-  const footerLinks = [["government.html", "Local government"], ["contact.html", "Contact"], ["privacy.html", "Privacy"], ["terms.html", "Terms of use"], ["accessibility.html", "Accessibility"]];
+  const footerLinks = [governmentLink, ["contact.html", "Contact"], ["privacy.html", "Privacy"], ["terms.html", "Terms of use"], ["accessibility.html", "Accessibility"]];
   const canonicalUrl = new URL(file === "index.html" ? "" : file, content.publicBaseUrl).href;
   const discovery = file === "404.html" ? '<meta name="robots" content="noindex, follow">' : `${content.searchIndexing ? "" : '<meta name="robots" content="noindex, nofollow">'}<link rel="canonical" href="${h(canonicalUrl)}"><meta property="og:url" content="${h(canonicalUrl)}">`;
   const desc = description || "Attend a meeting, find ways to help, and stay informed with the Gage County Republican Party.";
@@ -14,6 +15,6 @@ export function renderSiteShell({ file, title, body, description, content, asset
 <body id="top" data-meeting-config="${h(JSON.stringify(content.meeting))}" data-meeting-script-version="${assetVersion("meeting.mjs")}"><a class="skip" href="#main">Skip to content</a>
 <div class="location-bar" role="region" aria-label="County and meeting updates">Gage County, Nebraska<a class="updates-utility" href="./updates.html">Meeting updates ${arrowIcon("up-right")}</a></div>
 <header class="site-header"><a class="brand" href="./index.html" aria-label="Gage County GOP home">${brand}</a><details class="mobile-nav"><summary>Menu <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="Mobile navigation"><a href="./index.html"${file === "index.html" ? ' aria-current="page"' : ""}>Home</a>${nav.map(link).join("")}<a href="./updates.html"${file === "updates.html" ? ' aria-current="page"' : ""}>Meeting updates</a></nav></details><nav class="desktop-nav" aria-label="Main navigation">${nav.map(link).join("")}</nav><img class="header-flag" src="${asset("united-states-flag")}" alt="Flag of the United States" width="70" height="37" decoding="async"></header>
-${meetingStrip}<main id="main">${breadcrumb}${body}<div class="wrap page-return"><a href="#top">Back to top ${arrowIcon("up")}</a></div></main>
+${file === "government.html" ? "" : meetingStrip}<main id="main">${breadcrumb}${body}<div class="wrap page-return"><a href="#top">Back to top ${arrowIcon("up")}</a></div></main>${file === "government.html" ? meetingStrip : ""}
 <footer class="site-footer"><div class="footer-top"><a class="brand" href="./index.html">${brand}</a><p>Gage County, Nebraska.<br>Meet. Take part. Stay informed.</p><a href="mailto:${h(content.email)}">Email the county party ${arrowIcon("up-right")}</a></div><div class="footer-bottom"><span>Paid for by the Gage County GOP</span><nav aria-label="Footer navigation">${footerLinks.map(([url,label]) => `<a href="./${url}"${file === url ? ' aria-current="page"' : ""}>${h(label)}</a>`).join("")}</nav></div></footer>${contactForm}</body></html>`;
 }

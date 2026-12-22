@@ -6,11 +6,12 @@
     "included": [
       "Legislative District 30",
       "Gage County Board of Supervisors",
+      "Beatrice City Council wards",
       "Countywide elected offices",
       "Selected county services"
     ],
     "excluded": [
-      "Municipal governments",
+      "Other municipal offices",
       "Township boards",
       "School boards",
       "Natural resources districts",
@@ -19,7 +20,7 @@
       "Election outcomes"
     ]
   },
-  "listingPolicy": "Names and contacts follow the official county and Legislature directories checked November 20, 2026. Directory listings may lag appointments or term changes. This is a service guide, not an official government website.",
+  "listingPolicy": "The Gage County Republican Party provides this guide. We checked county office and state contact information against official directories on November 20, 2026. Directory listings may lag appointments or term changes. For current information, check the official office links.",
   "sources": {
     "legislature": {
       "title": "About the Nebraska Legislature",

@@ -1,0 +1,210 @@
+:root {
+  --paper: #fffef9;
+  --ink: #183c33;
+  --green: #235748;
+  --rule: #dcded2;
+  --shadow: 0 4px 16px #26382314, 0 1px 3px #26382317;
+  --pad: 24px;
+  font: 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color: var(--ink);
+  background: #e9ebdf;
+}
+* { box-sizing: border-box }
+body, h1, p, fieldset { margin: 0 }
+button, select, input, summary { color: inherit; font: inherit; cursor: pointer }
+button { border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; min-height: 36px; gap: 8px }
+button:hover, summary:hover { color: #8d471b }
+button:disabled { opacity: .4; cursor: default }
+:focus-visible { outline: 3px solid #006aa0; outline-offset: 2px }
+button svg, .select svg, fieldset svg, .north { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+#map { display: block; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -4px }
+#map:active { cursor: grabbing }
+#panel, .nav, #selection, #scale, #coords, noscript { position: fixed; z-index: 1 }
+#panel, .nav div, #reset, #selection, dialog {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border: 1px solid #33443430;
+  border-radius: 10px;
+}
+#panel { top: var(--pad); left: var(--pad); width: 300px; max-height: calc(100% - 2 * var(--pad) - 44px); overflow: auto; z-index: 3 }
+header { display: flex; align-items: center; gap: 13px; padding: 22px 12px 20px 21px }
+h1,h2 { font: 500 29px/1.12 Georgia,serif; letter-spacing: -.9px }
+header p, legend { font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; font-weight: 650; color: #526759 }
+header p { margin-top: 5px; white-space: nowrap; letter-spacing: 1.45px; font-size: 10px }
+header span { color:#a56b2b; margin: 0 2px }
+#fold { margin-left: auto; min-width: 32px }
+#fold[aria-expanded=true] svg { transform: rotate(180deg) }
+.finder { padding: 0 20px 13px }
+.select { position: relative; display: block }
+.select svg { position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; pointer-events: none }
+select { background: white; border: 1px solid #b6bfb3; border-radius: 6px; width: 100%; padding: 7px; height: 40px }
+.select select { padding: 0 30px 0 39px; appearance: none; font-size: 15px; height: 43px }
+.select:after { content: ""; position: absolute; top: 16px; right: 15px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none }
+summary, footer button, #parcelZoom { font-size: 14px; font-weight: 500; color: var(--green) }
+summary { padding: 13px 0 4px }
+#lookup { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 8px 0; font-size: 13px }
+#lookup select { margin-top: 4px; font-size: 15px }
+#lookup button { grid-column: 1/-1; background: var(--green); color: white; border-radius: 5px }
+fieldset { padding: 17px 21px 15px; border: solid var(--rule); border-width: 1px 0 }
+legend { float: left; width: 100%; padding: 0 0 9px; font-size: 11px }
+fieldset label { clear: both; display: flex; align-items: center; gap: 13px; cursor: pointer; min-height: 40px; font-size: 15px }
+fieldset label:hover { color: #8d471b }
+input { width: 18px; height: 18px; margin: 0 0 0 auto; accent-color: var(--green) }
+fieldset i, fieldset svg { width: 28px; display: grid; place-items: center; flex-shrink: 0 }
+.place:before { content: ""; width: 7px; height: 7px; border: 2px solid var(--paper); outline: 1px solid var(--ink); border-radius: 50%; background: var(--ink) }
+.road { border: solid #b46027; border-width: 1px 0; background: #fac276; height: 5px }
+.town { border-top: 2px dashed #4b6453 }
+.grid:before { content: ""; height: 14px; width: 21px; border: 1px solid #738776; background: linear-gradient(#738776,#738776) center/1px 100% no-repeat,linear-gradient(#738776,#738776) center/100% 1px no-repeat }
+#parcelZoom { margin: -3px 0 0 41px; text-decoration: underline; text-underline-offset: 3px; min-height: 30px; font-size: 13px }
+footer { padding: 9px 20px }
+footer svg { width: 18px }
+.nav { top: var(--pad); right: var(--pad); display: grid; justify-items: center; gap: 12px }
+.north { width: 39px; height: 62px; stroke-width: 1; filter: drop-shadow(0 0 2px white) }
+.north text { font: bold 15px Georgia; fill: currentColor; stroke: none }
+.nav button { height: 44px; width: 44px }
+#minus { border-top: 1px solid var(--rule) }
+#selection { bottom: 16px; padding: 3px 5px 3px 15px; font-weight: 550; left: var(--center,50%); transform: translateX(-50%); white-space: nowrap; font-size: 14px }
+#selection:not([hidden]) { display: flex; align-items: center; gap: 10px }
+[hidden] { display: none !important }
+#close, dialog button { font-size: 24px; width: 36px }
+#scale, #coords { bottom: 15px; padding: 5px 9px; background: #fffef9de; font-size: 12px; border-radius: 4px; pointer-events: none }
+#coords { right: var(--pad); font-variant-numeric: tabular-nums }
+#scale { left: var(--pad); text-align: center; font-weight: 600 }
+#scale:after { display: block; content: ""; width: var(--length); border: solid var(--ink); border-width: 0 2px 2px; height: 5px }
+dialog { width: min(95%, 500px); padding: 24px; line-height: 1.55; max-height: 88dvh }
+dialog::backdrop { background: #132d2666 }
+dialog form { float: right }
+dialog p, dialog li { margin-top: .8em }
+dialog ul { padding-left: 19px }
+dialog a { color: #135f69 }
+h2 { margin: 3px 0 20px; font-size: 25px }
+.sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+@media (max-width: 1040px) { #coords { display: none } }
+@media (max-width: 850px), (max-height: 540px) {
+  :root { --pad: 12px }
+  header { padding: 11px 10px 11px 14px; gap: 10px }
+  header > svg { width: 36px; height: 36px }
+  h1 { font-size: 23px }
+  header p { font-size: 9px; margin-top: 2px }
+  #panel { width: min(282px, 100% - 88px); max-height: calc(100% - 24px) }
+  .finder { padding: 5px 13px 10px }
+  fieldset { padding: 14px }
+  .nav { gap: 7px }
+  .north { height: 54px }
+  #selection { bottom: 10px }
+  #scale { bottom: 8px }
+  body:has(#selection:not([hidden])) #scale { display: none }
+}
+@media (max-width: 520px) and (min-height: 530px) {
+  .nav div { position: fixed; bottom: 14px; right: 68px; display: flex; flex-direction: row-reverse }
+  #reset { position: fixed; bottom: 14px; right: var(--pad) }
+  #minus { border-top: 0; border-right: 1px solid var(--rule) }
+  #selection { top: 80px; bottom: auto; font-size: 13px }
+}
+@media (max-width: 345px) { header > svg { display: none } }
+@media (max-height: 529px) {
+  #panel { width: min(263px, 100% - 88px) }
+  .north { display: none }
+}
+
+.error, noscript { position: fixed; left: 10%; top: 40%; width: 80%; text-align: center }
+@media (max-width: 549px) and (max-height: 529px) {
+  #panel:has(#tools[hidden]) { width: 46px }
+  #panel:has(#tools[hidden]) header { padding: 4px 6px }
+  #panel:has(#tools[hidden]) header > :not(button) { display: none }
+}
+
+.political { border-bottom: 0; padding-bottom: 11px }
+.district-key:before, .ward-key:before {
+  content: ""; width: 22px; height: 14px; border: 2px solid #573b73;
+  border-radius: 3px; background: #e4d4ed;
+}
+.ward-key:before { border: 2px dashed #00566c; background: #bce2e1 }
+#areas { padding-top: 8px }
+#areas p { font-size: 13px; color: #44584e; margin: 9px 0 0 }
+#showCity { font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
+#selection.representation {
+  padding: 11px 12px 11px 18px; text-align: left; white-space: normal;
+  width: max-content; max-width: min(410px, 100% - 28px); align-items: start;
+}
+.representation #selected { display: grid; gap: 8px }
+.representation #selected > div + div { border-top: 1px solid var(--rule); padding-top: 8px }
+.representation a { font-size: 13px; color: var(--green); text-underline-offset: 2px }
+.representation strong { display: block; font: bold 18px/1.45 Georgia,serif }
+.representation small { display: block; font-size: 13px; color: #45534b; font-weight: 400 }
+.representation #close { flex-shrink: 0 }
+@media (max-width: 520px) {
+  #panel { width: calc(100% - 76px) }
+  #selection.representation { left: 50%; transform: translateX(-50%); top: auto; bottom: 70px }
+  .representation strong { font-size: 16px }
+  .representation #selected { gap: 4px }
+  fieldset label { font-size: 14px; gap: 9px }
+}
+@media (max-height: 530px) {
+  #selection.representation { left: 10px; bottom: 10px; transform: none; max-width: 45%; max-height: 68vh; overflow: auto }
+  .representation strong { font-size: 15px }
+}
+
+@media (min-width: 851px) and (max-height: 950px) {
+  #panel:has(#areas:not([hidden])) header { padding-block: 15px }
+  #panel:has(#areas:not([hidden])) fieldset { padding-block: 12px }
+  #panel:has(#areas:not([hidden])) fieldset label { min-height: 35px }
+}
+@media (min-width: 851px) and (max-height: 800px) {
+  #panel:has(#areas:not([hidden])) fieldset label { min-height: 31px }
+  #panel:has(#areas:not([hidden])) .finder { padding-bottom: 6px }
+  #panel:has(#areas:not([hidden])) footer { padding-block: 3px }
+}
+
+/* D and W match the map markers even without the fill colors. */
+.district-key:before, .ward-key:before {
+  display: grid; place-items: center; width: 23px; height: 19px; font: bold 12px Arial;
+}
+.district-key:before { content: "D"; color: #523567 }
+.ward-key:before { content: "W"; color: #005264 }
+#areas select { padding-left: 11px; font-size: 14px }
+.school-key:before {
+  content: ""; width: 23px; height: 19px; border: 2px dotted #963918;
+  background: #fce1ba; border-radius: 3px;
+}
+#selection.representation { max-height: 48vh; overflow: auto }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 4px 16px }
+.contact-actions a { display: inline-flex; align-items: center; min-height: 32px }
+
+/* Site-specific refinements to the exported map legend and selection. */
+:root { --ink: #253c50; --green: #354e64; --paper: #fffdf9; --pad: 16px }
+header { padding-block: 14px; gap: 10px }
+header > svg rect { fill: var(--green) }
+#panel { width: 288px; scrollbar-width: thin }
+#panel h1 { font-size: 25px }
+#panel fieldset { padding: 11px 17px }
+#panel fieldset label { min-height: 32px; font-size: 14px }
+#panel footer { padding-block: 3px }
+#panel legend { padding-bottom: 5px }
+#showCity { font-weight: 600 }
+#showCity, #parcelZoom { min-height: 30px }
+#mapNotice {
+  position: fixed; z-index: 2; top: 14px; left: var(--center); transform: translateX(-50%);
+  font-size: 13px; padding: 7px 12px; background: var(--paper); border-radius: 4px;
+}
+.embedded #map { touch-action: pan-y }
+@media (max-width: 850px), (max-height: 540px) {
+  :root { --pad: 10px }
+  #panel { width: min(300px,100% - 70px) }
+  #panel fieldset label { min-height: 40px }
+  #panel header { padding-block: 10px }
+  #mapNotice { top: 85px; width: max-content; max-width: 80% }
+}
+@media (max-width: 370px) {
+  #panel h1 { font-size: 21px }
+  #panel fieldset { padding-inline: 10px }
+}
+@media (min-width: 851px) and (max-height: 770px) {
+  #panel header { padding-block: 10px }
+  #panel fieldset { padding-block: 7px }
+  #panel .finder { padding-bottom: 9px }
+  #panel summary { padding-top: 9px }
+}
+
+.embedded #areas:has(#showCity:not([hidden])) #areaHint { display: none }

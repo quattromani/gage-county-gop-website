@@ -1494,40 +1494,53 @@ a:focus-visible {
 .donate-qr img { display: block; width: 100%; height: auto; }
 .donate-qr figcaption { margin-top: 12px; font-size: 14px; line-height: 1.6; }
 
-/* Government guide: semantic, linked responsibility groups, not reporting lines. */
-.gov-meta { border-top: 1px solid var(--line); padding-top: 20px; }
-.gov-meta p, .gov-small, .gov-source { font-size: 0.875rem; color: var(--muted); }
-.gov-meta nav, .gov-map-links { display: flex; flex-wrap: wrap; gap: 16px 28px; }
-.gov-meta nav a, .gov-map-links a { text-underline-offset: 0.25em; }
-.gov-intro { max-width: 780px; margin-bottom: 32px; }
-.gov-map-audience { padding: 24px; background: var(--ink); color: white; text-align: center; }
-.gov-map-audience strong { display: block; font: 28px/1.3 var(--serif); }
-.gov-map-audience span { display: block; margin-top: 6px; font-size: 0.875rem; }
-.gov-map-lanes { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr); gap: 32px; }
-.gov-lane { position: relative; border: 1px solid var(--line); margin-top: 32px; background: var(--white); padding: 28px; min-width: 0; }
-.gov-lane::before { content: ""; position: absolute; width: 1px; height: 33px; background: var(--line); left: 50%; top: -33px; }
-.gov-lane header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 24px; }
-.gov-lane header h3 { font: 30px/1.2 var(--serif); margin: 0 0 12px; }
-.gov-lane header p:last-child { font-size: 0.875rem; margin-bottom: 0; color: var(--muted); }
-.gov-lane h4 { font: 24px/1.25 var(--serif); margin: 0 0 16px; }
-.gov-lane .eyebrow { font-size: 0.75rem; }
-.gov-state-seat { border-top: 3px solid var(--red); padding-top: 24px; }
-.gov-state > .gov-small { margin-top: 24px; }
-.gov-county-branches { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; }
-.gov-map-group { padding: 18px; background: var(--paper); border-top: 3px solid var(--red); }
-.gov-map-group p { font-size: 0.875rem; }
-.gov-map-action { display: inline-block; margin-top: 10px; font-size: 0.875rem; font-weight: 700; }
-.gov-office-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 0.875rem; }
-.gov-relationship { margin: 24px 0; font-size: 0.875rem; line-height: 1.65; }
-.gov-map-services { border-top: 1px solid var(--line); padding-top: 22px; }
-.gov-map-services h4 { font-size: 22px; }
-.gov-map-services p { font-size: 0.875rem; line-height: 1.9; margin-bottom: 0; }
-.gov-start { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--column-gap); align-items: start; }
-.gov-question-links { list-style: none; margin: 0; padding: 0; }
-.gov-question-links a { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.gov-supervisors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.gov-supervisor { border-top: 3px solid var(--red); padding: 22px 0; }
-.gov-supervisor h3 { font: 25px/1.25 var(--serif); margin: 0 0 18px; }
+/* Government guide. Keep the map first and every contact usable without it. */
+.gov-explorer { padding-block: 20px 36px }
+.gov-heading, .gov-map-note, .gov-heading nav, .gov-directory nav, .gov-index {
+  display: flex; gap: 14px 26px; flex-wrap: wrap; align-items: center;
+}
+.gov-heading, .gov-map-note { justify-content: space-between }
+.gov-heading h1 { font-size: clamp(38px,4.2vw,62px); margin: 0 }
+.gov-heading nav { font-size: .9rem; font-weight: 700 }
+.gov-heading a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px }
+.gov-open { background: var(--ink); color: white; padding: 10px 18px; text-decoration: none }
+.gov-open:hover { color: white; background: var(--red) }
+#map-instructions { margin: 12px 0 20px; text-wrap: pretty }
+.gov-explorer iframe {
+  display: block; width: 100%; height: clamp(720px,82svh,960px);
+  border: 1px solid #bfc7bd; background: #e8ebdf;
+}
+.gov-map-note { margin-top: 14px; align-items: start; font-size: .875rem; color: var(--muted) }
+.gov-map-note p { margin: 0 }
+.gov-map-note summary { cursor: pointer; font-weight: bold; color: var(--ink) }
+.gov-map-note details[open] { display: grid; gap: 8px }
+.gov-map-note details a { display: block; padding-block: 4px }
+.gov-directory, .gov-reps > section, #county-offices .section, #county-services, .gov-about {
+  padding-block: clamp(34px,4vw,64px);
+}
+.gov-reps > section + section { border-top: 1px solid var(--line) }
+.gov-directory nav, .gov-index { font-size: .94rem; gap: 10px 24px; margin-bottom: 30px }
+.gov-directory nav a, .gov-index a { text-decoration-color: var(--red) }
+.gov-directory h3 { font-size: 1rem; font-weight: 700; margin: 0 0 8px }
+.gov-question-links {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 32px;
+  margin: 0; padding: 0; list-style: none;
+}
+.gov-question-links a {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  height: 100%; padding-block: 12px; text-decoration: none; border-bottom: 1px solid #c2c8bd;
+}
+.gov-question-links a:hover { text-decoration: underline }
+.gov-question-links .link-arrow { color: var(--red) }
+.gov-intro { max-width: 800px; margin-bottom: 24px }
+.gov-small, .gov-source { font-size: .875rem; color: var(--muted) }
+.gov-supervisors { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 22px 26px }
+.gov-supervisor { padding-block: 16px 6px; border-top: 2px solid var(--red) }
+.gov-supervisor .eyebrow, #state-representation .eyebrow { margin-bottom: 10px }
+.gov-supervisor h3 { font: 26px/1.2 var(--serif); margin-bottom: 10px }
+.gov-supervisor p { margin: 0 }
+.gov-supervisor:target, .gov-service:target, .gov-office:target { outline: 2px solid var(--red); outline-offset: 6px }
+#state-representation { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--column-gap) }
 .gov-contact { display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; overflow-wrap: anywhere; }
 .gov-contact a { width: fit-content; text-underline-offset: 0.2em; }
 .gov-offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -1546,26 +1559,31 @@ a:focus-visible {
 .gov-about h2 { font-size: 34px; }
 .gov-about summary { cursor: pointer; font-weight: 700; padding-block: 12px; }
 .gov-about li { padding-block: 6px; }
-.gov-map-section, #supervisors, #county-offices, #county-services, .gov-office, .gov-service, #state-representation { scroll-margin-top: 24px; }
-@media (max-width: 1150px) {
-  .gov-map-lanes { grid-template-columns: 1fr; gap: 0; }
-  .gov-lane::before { display: none; }
-  .gov-supervisors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gov-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1120px) {
+  .gov-supervisors, .gov-services, .gov-question-links { grid-template-columns: repeat(2,minmax(0,1fr)) }
 }
-@media (max-width: 640px) {
-  .gov-county-branches, .gov-start, .gov-offices, .gov-services { grid-template-columns: 1fr; }
-  .gov-lane { padding: 22px; }
-  .gov-supervisors { grid-template-columns: 1fr; gap: 0; }
-  .gov-office { padding: 24px; }
-  .gov-meta nav { gap: 14px 20px; }
-  .gov-start { gap: 20px; }
+@media (max-width: 944px) {
+  .gov-explorer iframe { height: clamp(560px,74svh,800px) }
+}
+@media (max-width: 700px) {
+  .gov-heading nav { gap: 12px 18px; font-size: .82rem }
+  .gov-heading h1 { font-size: clamp(30px,8.6vw,42px) }
+  .gov-heading { gap: 8px }
+  .gov-open { padding: 8px 12px }
+  .gov-explorer iframe { width: calc(100% + 2 * var(--space)); margin-inline: calc(-1 * var(--space)); border-inline: 0 }
+  #map-instructions { font-size: .94rem; line-height: 1.5; margin-block: 12px 16px }
+  .gov-supervisors, .gov-offices, .gov-services, #state-representation, .gov-question-links { grid-template-columns: 1fr }
+  .gov-office { padding: 22px }
+  .gov-supervisors { gap: 14px }
+  .gov-directory nav, .gov-index { gap: 12px 18px }
+}
+@media (scripting: none) {
+  .gov-explorer iframe, .gov-open, #map-instructions { display: none }
 }
 @media print {
-  .gov-map-lanes, .gov-start, .gov-offices, .gov-services { display: block; }
-  .gov-lane, .gov-office, .gov-service, .gov-supervisor { break-inside: avoid; }
-  .gov-meta nav { display: none; }
-  .gov-office { margin-block: 18px; }
+  .gov-explorer iframe, .gov-heading nav, #map-instructions, .gov-directory, .gov-index { display: none }
+  .gov-offices, .gov-services { display: block }
+  .gov-office, .gov-service, .gov-supervisor, #state-representation { break-inside: avoid; margin-block: 16px }
 }
 
 .government-banner {
@@ -1595,62 +1613,6 @@ a:focus-visible {
   outline-offset: 5px;
   background: var(--soft);
 }
-
-/* County geography and current officeholders share district identifiers. */
-.supervisor-explorer { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 40px; margin: 36px 0 28px; align-items: start; }
-.district-map-main { min-width: 0; }
-.district-map-switch { display: flex; gap: 8px; margin-bottom: 16px; }
-.district-map-switch[hidden], .district-map[hidden], .district-map figcaption[hidden] { display: none; }
-.district-map-switch button { border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 12px 18px; font: inherit; font-size: 0.875rem; cursor: pointer; }
-.district-map-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.district-map { margin: 0; border: 1px solid var(--line); background: #fff; }
-.district-map figcaption { font-weight: 700; padding: 12px; }
-.district-map-viewport > svg { display: block; width: 100%; height: auto; }
-.district-map image { pointer-events: none; }
-.district-region { fill: var(--soft); fill-opacity: 0.2; stroke: var(--ink); stroke-opacity: 0.65; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill-opacity 160ms, fill 160ms; }
-.district-map a { cursor: pointer; }
-.district-map a.is-highlighted .district-region, .district-map a:focus-visible .district-region { fill: var(--red); fill-opacity: 0.4; stroke: var(--red); stroke-width: 3; stroke-opacity: 1; }
-.district-marker { pointer-events: none; }
-.district-marker circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.district-marker text { fill: var(--ink); font: bold 18px var(--sans); }
-#district-map-beatrice .district-marker text { font-size: 14px; }
-.district-map a.is-highlighted .district-marker circle { fill: var(--red); stroke: var(--paper); }
-.district-map a.is-highlighted .district-marker text { fill: white; }
-.district-city { fill: var(--soft); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.district-city-label { fill: var(--ink); font: bold 18px var(--sans); pointer-events: none; }
-.district-map a:focus-visible .district-city, .district-map a:hover .district-city { stroke: var(--red); stroke-width: 3; }
-.district-map-info { padding: 28px; background: var(--soft); }
-.district-map-info h3 { font: 30px/1.2 var(--serif); margin: 0 0 18px; }
-.district-map-info > p:not(.eyebrow) { font-size: 0.9rem; }
-.district-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
-.district-picker a { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--ink); text-decoration: none; font-weight: 700; }
-.district-picker a.is-highlighted { background: var(--red); color: var(--white); border-color: var(--red); }
-.district-picker a[aria-current] { box-shadow: inset 0 -4px currentColor; }
-.district-selection { min-height: 235px; background: var(--paper); padding: 24px; border-top: 3px solid var(--red); }
-.district-selection h3 { font-size: 30px; }
-.district-selection > a { display: inline-block; margin-top: 24px; font-size: 0.875rem; font-weight: 700; }
-.district-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.gov-supervisor.is-highlighted { outline: 3px solid var(--red); outline-offset: 8px; background: var(--soft); }
-.gov-supervisor:target { outline: 3px solid var(--red); outline-offset: 8px; background: var(--soft); }
-@media (max-width: 700px) {
-  .supervisor-explorer { grid-template-columns: 1fr; gap: 24px; }
-  .district-map-info { padding: 24px; }
-  .district-selection { min-height: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .district-region { transition: none; } }
-@media print { .district-map-switch, .district-picker, .district-status { display: none; } .district-map[hidden] { display: block; } .supervisor-explorer { display: block; } .district-map { break-inside: avoid; max-width: 400px; } .district-map-info { display: none; } }
-@media (min-width: 701px) { .district-map-info { position: sticky; top: var(--sticky-inset); } }
-/* Full map height follows its width; zoom may add horizontal overflow only. */
-.district-map-viewport { overflow-x: auto; }
-.district-zoom { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 0.8rem; }
-.district-zoom[hidden] { display: none; }
-.district-zoom button { width: 44px; height: 44px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 24px var(--sans); cursor: pointer; }
-.district-zoom button:disabled { opacity: 0.4; cursor: default; }
-.district-zoom output { width: 44px; text-align: center; }
-@media print { .district-zoom { display: none; } .district-map-viewport { overflow: visible; } .district-map-viewport > svg { width: 100% !important; } }
-/* Region outlines supply keyboard focus without an unrelated bounding box. */
-.district-map a:focus { outline: none; }
-.district-map a:focus-visible .district-marker circle { stroke: var(--red); stroke-width: 3; }
 
 /* Participation hierarchy: attendance, involvement, then useful references. */
 .desktop-nav { font-size: 14px; gap: 24px; }
@@ -1750,6 +1712,7 @@ button:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
   .mobile-nav summary::-webkit-details-marker { display: none; }
   .mobile-nav nav { position: absolute; z-index: 5; right: 0; top: 50px; width: 250px; max-height: calc(100dvh - var(--header-height) - 16px); overflow-y: auto; background: var(--white); border: 1px solid var(--line); box-shadow: 0 10px 25px rgb(var(--ink-rgb) / 12.5%); display: grid; padding: 15px; }
   .mobile-nav nav a { padding: 10px 12px; font-size: 15px; text-decoration: none; }
+  .mobile-nav nav a[aria-current="page"] { font-weight: 700; }
 }
 @media (max-width: 1000px) {
   .hero { display: flex; flex-direction: column; padding-inline: 0; }
