@@ -147,3 +147,11 @@ Use scripts/components/link-icons.mjs for decorative directional arrows. Its sma
 ## Leadership portraits
 
 The owner confirmed Patti Quattromani as secretary on December 22, 2026. Leave a leader’s image field absent until the person supplies a portrait. The decorative silhouette uses the same frame as the other officers. The visible caption provides the name and role. Register an approved photo following ASSET-NAMING.md and set the leader’s image field to its asset ID. Keep former officers’ portraits in the archive.
+
+## HTML sitemap
+
+The footer links to `sitemap.html`. Use `scripts/site-index.mjs` to group the public pages and useful section links by visitor task. Each section and link has a label, relative href and optional search terms. The HTML renderer in `scripts/components/sitemap.mjs` uses headings, lists and ordinary links. Visitors can jump to a topic, follow an individual link, or return to the top without JavaScript. On narrow screens the columns stack in reading order.
+
+Use the content for each destination to generate repeated entries. For example, a new village in the government directory receives a matching contact anchor and sitemap link from the same name. Give a new standalone public page one direct entry and group it with related tasks. Keep links to a disclosure on a child inside it so browser fragment navigation reveals the answer. Use the public guide for map searches and keep subapps, private records, redirects, error pages and held previews out of this index. The completed 2026 voter card is a dated reference.
+
+Future header search can use the same groups, labels, hrefs and keywords. Keep the index limited to public fields. Do not export source files or internal notes. The current page adds no search script or data endpoint. The separate `sitemap.xml` continues to list canonical public pages for crawlers. Run `npm run check` after changes.

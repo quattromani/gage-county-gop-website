@@ -33,7 +33,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
       <div class="gov-map-note">
         <p>Boundaries are approximate. Confirm voting districts with the ${sourceLink("elections")} and school boundaries with your school district.</p>
         <details><summary>Official maps (PDF)</summary>
-          <p>Use the maps for boundaries. Some names are outdated.</p>
+          <p id="district-maps">Use the maps for boundaries. Some names are outdated.</p>
           ${board.mapSourceIds.map(id => sourceLink(id)).join("")}
           <a href="${h(roster.sources.wards)}">Beatrice council wards</a>
         </details>
@@ -80,7 +80,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
       <h2>About this guide</h2><p>${h(data.listingPolicy)}</p>
       <p>We checked county supervisors and Beatrice council members on ${h(date)}. We reviewed community, state and federal contacts on ${h(directories.checked)}. The map combines county district maps with city ward boundaries. Open <strong>Map guide &amp; sources</strong> in the legend for details.</p>
       <p>For an emergency, call 911.</p>
-      <details id="directory-sources"><summary>Sources and scope</summary><ul>${directories.sources}${Object.keys(data.sources).map((id) => `<li>${sourceLink(id)}</li>`).join("")}
+      <details><summary>Sources and scope</summary><ul id="directory-sources">${directories.sources}${Object.keys(data.sources).map((id) => `<li>${sourceLink(id)}</li>`).join("")}
         <li><a href="${h(roster.sources.city)}">City of Beatrice contact directory</a></li>
         <li><a href="${h(roster.sources.wards)}">Beatrice ward map (PDF)</a></li>
       </ul></details>

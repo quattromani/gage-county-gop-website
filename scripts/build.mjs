@@ -1,3 +1,5 @@
+import { siteIndex } from "./site-index.mjs";
+import { renderSitemap } from "./components/sitemap.mjs";
 import { renderPartyGuide } from "./components/party-guide.mjs";
 import { arrowIcon } from "./components/link-icons.mjs";
 import { renderElectionReferences } from "./components/election-references.mjs";
@@ -58,8 +60,10 @@ const asset = (id) => {
   if (!a) throw Error(`Missing asset ${id}`);
   return "./" + a.webPath;
 };
-const img = (id, alt, cls = "", eager = false) =>
-  `<img src="${asset(id)}" alt="${h(assetsById.get(id)?.alt || alt)}" title="${h(assetsById.get(id)?.title || alt)}" class="${cls}" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+const img = (id, { alt = assetsById.get(id)?.alt, eager = false } = {}) => {
+  if (!alt?.trim()) throw new Error("Missing alt text for " + id);
+  return `<img src="${asset(id)}" alt="${h(alt)}" title="${h(assetsById.get(id).title)}" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+};
 const arrow = arrowIcon();
 const participation = JSON.parse(fs.readFileSync(path.join(root, "src/participation.json")));
 const intake = JSON.parse(fs.readFileSync(path.join(root, "src/contact-intake.json")));
@@ -93,24 +97,24 @@ const meetingSchedule = `Meetings are held on the second Tuesday of each month a
 const meeting = renderMeetingCard(meetingInfo, { h, meetingLink, allMeetingsLink, schedule: meetingSchedule, retainedNotice: retainedMeetingText(meetingInfo, stripMeeting) });
 const courthouse = assetsById.get("gage-county-courthouse-memorial-day-2012");
 const donation = content.donation;
-const donationBand = `<section class="donate-band" id="donate" aria-labelledby="donate-title"><div class="wrap donate-inner"><div><p class="eyebrow">Support the county party</p><h2 id="donate-title">Donate to the Gage County GOP.</h2><p>Support the work of the Gage County Republican Party.</p><div class="actions"><a class="button light" href="${h(donation.url)}">Donate with Givebutter</a></div><p class="donate-help">Open our Givebutter campaign to choose a payment method.</p></div><figure class="donate-qr"><a href="${h(donation.url)}" aria-label="Donate to the Gage County GOP with Givebutter">${img(donation.qrAsset, "Givebutter donation QR code for the Gage County GOP")}</a><figcaption>Gage County GOP<br>Scan to donate with Givebutter</figcaption></figure></div></section>`;
+const donationBand = `<section class="donate-band" id="donate" aria-labelledby="donate-title"><div class="wrap donate-inner"><div><p class="eyebrow">Support the county party</p><h2 id="donate-title">Donate to the Gage County GOP.</h2><p>Support the work of the Gage County Republican Party.</p><div class="actions"><a class="button light" href="${h(donation.url)}">Donate with Givebutter</a></div><p class="donate-help">Open our Givebutter campaign to choose a payment method.</p></div><figure class="donate-qr"><a href="${h(donation.url)}" aria-label="Donate to the Gage County GOP with Givebutter">${img(donation.qrAsset)}</a><figcaption>Gage County GOP<br>Scan to donate with Givebutter</figcaption></figure></div></section>`;
 const governmentLink = content.homeGovernmentLink;
 const governmentBanner = `<section class="government-banner" aria-labelledby="government-banner-title"><a class="wrap government-banner-link" href="./${h(governmentLink.href)}"><div><h2 id="government-banner-title">${h(governmentLink.title)}</h2><p>${h(governmentLink.description)}</p></div><span class="government-banner-action">${h(governmentLink.action)}</span></a></section>`;
-const home = `<section class="hero"><div class="hero-copy"><p class="eyebrow"><span class="red-line"></span> Gage County Republican Party</p><h1>Your county.<br>Your party.<br><em>Your connection.</em></h1><p>Come to a meeting, share your ideas, and find a way to take part in the Gage County Republican Party.</p><div class="actions"><a class="button" href="./events.html#meeting">Come to the next meeting ${arrowIcon("right")}</a><a class="text-link" href="./committees.html">Explore ways to help ${arrow}</a></div><div class="hero-note">New here? You’re welcome. No RSVP required.</div></div><figure class="hero-image">${img("gage-county-courthouse-memorial-day-2012", "The Gage County Courthouse in Beatrice, with American flags on the lawn.", "", true)}<figcaption><span>Gage County Courthouse, Beatrice</span><span class="photo-credit">Photo: <a href="${h(courthouse.sourceUrl)}">${h(courthouse.creator)}</a> / <a href="${h(courthouse.licenseUrl)}">${h(courthouse.license)}</a></span></figcaption></figure></section>
+const home = `<section class="hero"><div class="hero-copy"><p class="eyebrow"><span class="red-line"></span> Gage County Republican Party</p><h1>Your county.<br>Your party.<br><em>Your connection.</em></h1><p>Come to a meeting, share your ideas, and find a way to take part in the Gage County Republican Party.</p><div class="actions"><a class="button" href="./events.html#meeting">Come to the next meeting ${arrowIcon("right")}</a><a class="text-link" href="./committees.html">Explore ways to help ${arrow}</a></div><div class="hero-note">New here? You’re welcome. No RSVP required.</div></div><figure class="hero-image">${img("gage-county-courthouse-memorial-day-2012", { eager: true })}<figcaption><span>Gage County Courthouse, Beatrice</span><span class="photo-credit">Photo: <a href="${h(courthouse.sourceUrl)}">${h(courthouse.creator)}</a> / <a href="${h(courthouse.licenseUrl)}">${h(courthouse.license)}</a></span></figcaption></figure></section>
 <section class="wrap section home-meeting" aria-labelledby="home-meeting-title"><div><p class="eyebrow">Join us</p><h2 id="home-meeting-title">Come as you are.<br>Start with a meeting.</h2><p class="body-copy">Meet the people behind the county party, hear what’s happening, and bring your questions and ideas.</p><p>Newcomers are welcome. You can attend without an invitation, RSVP, or existing membership.</p><a class="text-link" href="./events.html#meeting">Meeting details & directions ${arrow}</a></div>${meeting}</section>
 <section class="quick-strip" aria-label="Quick access"><div class="quick-strip-inner">${content.homeQuickLinks.map((link, index) => `<a${index === 0 ? ' class="quick-featured"' : ""} href="./${h(link.href)}"><span class="quick-number">${String(index + 1).padStart(2, "0")}</span><span>${h(link.title)}<small>${h(link.description)}</small></span>${arrow}</a>`).join("")}</div></section>
 <section class="wrap section home-community"><div class="section-heading"><div><p class="eyebrow">People. Places. Participation.</p><h2>A local organization.<br>A shared place to start.</h2></div><a class="text-link" href="./about.html">Meet the county party ${arrow}</a></div><p class="body-copy">From meetings to the fair booth and local parades, there are different ways to take part.</p><div class="photo-grid">${[
-  ["2026-wilber-czech-festival-parade", "Gage County GOP float at the 2026 Wilber Czech Festival.", "2026 Wilber Czech Festival"],
-  ["2026-county-convention-02", "People gathered at the 2026 county convention.", "2026 county convention"],
-  ["2026-county-fair-booth", "Gage County GOP display at the 2026 county fair.", "2026 county fair booth"],
-].map(([id,alt,caption]) => `<figure class="community-photo">${img(id,alt)}<figcaption>${caption}</figcaption></figure>`).join("")}</div><a class="text-link gallery-route" href="./events.html#gallery">See community photos ${arrow}</a></section>
+  ["2026-wilber-czech-festival-parade", "2026 Wilber Czech Festival"],
+  ["2026-county-convention-02", "2026 county convention"],
+  ["2026-county-fair-booth", "2026 county fair booth"],
+].map(([id,caption]) => `<figure class="community-photo">${img(id)}<figcaption>${caption}</figcaption></figure>`).join("")}</div><a class="text-link gallery-route" href="./events.html#gallery">See community photos ${arrow}</a></section>
 ${renderStayInformed(intake, h)}${governmentBanner}${donationBand}${renderElectionReferences(content.homeElectionReferences, content.partyReveal, h, arrow)}<section class="contact-band wrap"><div><p class="eyebrow">Questions or ideas?</p><h2>Start a conversation.</h2></div><a class="text-link" href="./contact.html">Contact the county party ${arrow}</a></section>`;
 const portraitFallback = `<svg class="leader-silhouette" aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">
   <circle cx="100" cy="91" r="47"/>
   <path d="M8 240v-12c0-44 43-73 92-73s92 29 92 73v12Z"/>
 </svg>`;
 const leaders = content.leaders.map(({ name, role, image }) =>
-  `<article class="leader">${image ? img(image, name) : portraitFallback}<p class="eyebrow">${h(role)}</p><h3>${h(name)}</h3></article>`
+  `<article class="leader">${image ? img(image, { alt: `Portrait of ${name}` }) : portraitFallback}<p class="eyebrow">${h(role)}</p><h3>${h(name)}</h3></article>`
 ).join("");
 const about =
   pageHero(
@@ -118,7 +122,7 @@ const about =
     "Rooted in Gage County.",
     "The mission, people, and history of the county Republican organization.",
   ) +
-  `<section class="wrap section prose-grid"><div><p class="eyebrow">Our mission</p><h2>What the party is here to do.</h2></div><blockquote class="mission-statement">${paragraphs("vision")}</blockquote></section><section class="wrap section" id="leadership"><div class="section-heading"><div><p class="eyebrow">Leadership</p><h2>Meet the executive officers.</h2></div></div><div class="leader-grid">${leaders}</div></section><section class="soft-section"><div class="wrap section prose-grid"><div><p class="eyebrow">Our history</p><h2>Re-established in 2022.</h2></div><div class="prose">${content.history.map((text) => `<p>${h(text)}</p>`).join("")}</div></div></section><section class="wrap section"><p><a class="button" href="./committees.html">Explore ways to get involved ${arrow}</a></p><p class="eyebrow">How the party works</p><h2>Organization & governing documents.</h2><div class="resource-grid"><a href="./resources.html#organization"><h3>Party organization</h3><p>Governing committees, representation, and convention.</p>${arrow}</a><a href="./constitution.html"><h3>County constitution</h3><p>Read the governing document as text, with original scans linked below.</p>${arrow}</a><a href="./platform.html"><h3>Party platform</h3><p>Read the complete platform by topic.</p>${arrow}</a></div></section>`;
+  `<section class="wrap section prose-grid" id="mission"><div><p class="eyebrow">Our mission</p><h2>What the party is here to do.</h2></div><blockquote class="mission-statement">${paragraphs("vision")}</blockquote></section><section class="wrap section" id="leadership"><div class="section-heading"><div><p class="eyebrow">Leadership</p><h2>Meet the executive officers.</h2></div></div><div class="leader-grid">${leaders}</div></section><section class="soft-section"><div class="wrap section prose-grid" id="history"><div><p class="eyebrow">Our history</p><h2>Re-established in 2022.</h2></div><div class="prose">${content.history.map((text) => `<p>${h(text)}</p>`).join("")}</div></div></section><section class="wrap section"><p><a class="button" href="./committees.html">Explore ways to get involved ${arrow}</a></p><p class="eyebrow">How the party works</p><h2>Organization & governing documents.</h2><div class="resource-grid"><a href="./resources.html#organization"><h3>Party organization</h3><p>Governing committees, representation, and convention.</p>${arrow}</a><a href="./constitution.html"><h3>County constitution</h3><p>Read the governing document as text, with original scans linked below.</p>${arrow}</a><a href="./platform.html"><h3>Party platform</h3><p>Read the complete platform by topic.</p>${arrow}</a></div></section>`;
 const galleryIds = [
   "2026-wilber-czech-festival-parade",
   "2026-county-convention-01",
@@ -158,7 +162,7 @@ const galleryNames = [
 const events =
   `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
   renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
-  `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id, galleryNames[i])}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
+  `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id)}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
   if (!source || !assetsBySource.has(sourcePath))
@@ -189,7 +193,7 @@ const constitutionPage =
     "Read the constitution as text. Links to the five original scanned pages follow the transcription.",
   ) +
   `<section class="wrap section document-layout"><details class="topic-disclosure" open><summary>Jump to an article</summary><nav class="topic-nav" aria-label="Constitution articles">${constitutionSource.articles.map((article) => `<a href="#${article.id}">${h(article.heading)}</a>`).join("")}<a href="#source-pages">Original pages</a></nav></details><div class="constitution-text">${constitutionSource.articles.map((article) => `<section class="constitution-article" id="${article.id}"><h2>${h(article.heading)}</h2>${article.clauses ? `<ol class="constitution-clauses">${article.clauses.map(constitutionClause).join("")}</ol>` : article.paragraphs.map((paragraph) => `<p>${h(paragraph)}</p>`).join("")}</section>`).join("")}</div></section>` +
-  `<section class="soft-section" id="source-pages"><div class="wrap section"><p class="eyebrow">Source documents</p><h2>Original scanned pages.</h2><p class="body-copy">The text above follows these five page images. The registered address is redacted in the original.</p><div class="document-grid">${constitution.map((source, i) => `<a href="./${source.path}">${img(assetsBySource.get(source.path).id, `Constitution, original page ${i + 1}`)}<span>Open original page ${i + 1} ${arrow}</span></a>`).join("")}</div></div></section>`;
+  `<section class="soft-section" id="source-pages"><div class="wrap section"><p class="eyebrow">Source documents</p><h2>Original scanned pages.</h2><p class="body-copy">The text above follows these five page images. The registered address is redacted in the original.</p><div class="document-grid">${constitution.map((source, i) => `<a href="./${source.path}">${img(assetsBySource.get(source.path).id, { alt: `Constitution, original page ${i + 1}` })}<span>Open original page ${i + 1} ${arrow}</span></a>`).join("")}</div></div></section>`;
 let topics = [],
   intro = [],
   current;
@@ -257,13 +261,15 @@ const agenda = fs.readFileSync(path.join(root, "src/local-meetings.mjs"), "utf8"
 fs.writeFileSync(path.join(out, "local-meetings.mjs"), agenda.replace('"./meeting.mjs"', `"./meeting.mjs?v=${assetVersion("meeting.mjs")}"`));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));
-for (const [file, title, body] of [
+const directory = siteIndex({ content, participation, government: governmentSource, roster, constitution: constitutionSource, topics, policies });
+const sitePages = [
   ["index.html", "Home", home],
   ["about.html", "About the party", about],
   ["events.html", "Meetings & events", events],
   ["resources.html", "Resources", resources],
   ["committees.html", opportunities.title, committees],
-  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster })],
+  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster }), "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials."],
+  ["sitemap.html", "Sitemap", renderSitemap(directory, h), "Browse Gage County GOP meetings, volunteer teams, government contacts, party documents and website policies."],
   ["constitution.html", "County constitution", constitutionPage],
   ["platform.html", "Party platform", platform],
   ["contact.html", "Contact", contact],
@@ -272,8 +278,9 @@ for (const [file, title, body] of [
   ["privacy.html", policies.privacy.title, renderPolicyPage(policies.privacy, { policies, pageHero, email: content.email, h })],
   ["terms.html", policies.terms.title, renderPolicyPage(policies.terms, { policies, pageHero, email: content.email, h })],
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
-])
-  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials." : policies[file.replace(/\.html$/, "")]?.intro));
+];
+for (const [file, title, body, description] of sitePages)
+  fs.writeFileSync(path.join(out, file), layout(file, title, body, description ?? policies[file.replace(/\.html$/, "")]?.intro));
 fs.writeFileSync(
   path.join(out, "404.html"),
   layout(
@@ -326,7 +333,7 @@ sw = sw.replace(
 );
 fs.writeFileSync(swFile, sw);
 console.log(
-  "Built 14 website pages and voter card in dist/; source archive retained in repository.",
+  `Built ${sitePages.length} website pages and voter card in dist/; source archive retained in repository.`,
 );
 
 // Preserve previously published Squarespace addresses without republishing old facts.
