@@ -6,3 +6,5 @@ vendor/voter-card/public/
 
 # Account-administration screenshots stay local; public DNS snapshots remain versioned.
 project-docs/review/domain-cutover-*/dns-*.png
+
+.local-boards/

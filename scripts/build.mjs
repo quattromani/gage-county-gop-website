@@ -16,7 +16,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { nextMeeting, meetingNotice, retainedMeetingText, meetingCalendar, meetingSeriesCalendar } from "../src/meeting.mjs";
 const root = path.resolve(import.meta.dirname, "..");
-const out = path.join(root, "dist");
+const boardPreview = process.argv.includes("--preview-boards");
+const out = path.join(root, boardPreview ? ".local-boards" : "dist");
 const assetVersion = (file) =>
   createHash("sha256")
     .update(fs.readFileSync(path.join(root, "src", file)))
@@ -68,6 +69,9 @@ if (!/^GTM-[A-Z0-9]+$/.test(analytics.containerId) || !/^G-[A-Z0-9]+$/.test(anal
     || analytics.productionHost !== new URL(content.publicBaseUrl).hostname) {
   throw new Error("Analytics IDs and production host must match the configured website.");
 }
+const boards = boardPreview
+  ? (await import("./components/local-boards.mjs")).renderBoardPreview(root, h, governmentSource, content.email)
+  : null;
 const meetingInfo = nextMeeting(content.meeting);
 const stripMeeting = meetingNotice(content.meeting);
 const meetingCalendarPath = `calendar/gage-county-gop-meeting-${meetingInfo.date}.ics`;
@@ -78,7 +82,11 @@ const paragraphs = (slug) =>
   (pages.get(slug)?.text || []).map((t) => `<p>${h(t)}</p>`).join("");
 function layout(file, title, body, description) {
   let html = renderSiteShell({ file, title, body, description, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
-  if (file !== "404.html") {
+  if (boards && file === "government.html") {
+    html = html.replace("</head>", `<link rel="stylesheet" href="./local-boards.css?v=${assetVersion("local-boards.css")}"><script src="./local-boards.js?v=${assetVersion("local-boards.js")}" defer></script></head>`);
+  }
+  if (boards) html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">');
+  if (!boards && file !== "404.html") {
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><script src="./analytics.js?v=${assetVersion("analytics.js")}" data-container-id="${h(analytics.containerId)}" data-measurement-id="${h(analytics.measurementId)}" data-production-host="${h(analytics.productionHost)}" defer></script>`);
   }
   const resolvedHtml = file === "404.html"
@@ -170,7 +178,7 @@ const resources = pageHero("Resources", "Find the reference you need.", "Party d
   ["County convention", "Read the constitution for convention procedures, delegate requirements, and officer elections."],
 ].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section"><p class="eyebrow">Further reference</p><a class="text-link" href="https://ne.gop/">Nebraska Republican Party ${arrow}</a></section>`;
 const opportunities = participation;
-const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro)) +
+const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro) + (boards?.involvement || "")) +
   `<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">Committee opportunities</p><h2>Find a team. Bring what you do well.</h2></div><a class="text-link" href="./events.html#meeting">Start with a meeting ${arrow}</a></div><p class="calendar-note">The interest form opens right here with the team name filled in. You can ask about helping without signing up for ongoing notices. <a href="./updates.html#interest">More about the contact form</a>.</p><div class="involvement-grid">${opportunities.ways.map((way) => `<article id="${h(way.id)}"><h3>${h(way.title)}</h3><p>${h(way.description)}</p><button type="button" class="text-link" ${contactTrigger("interest", way.title, h)} aria-label="Express interest in the ${h(way.title)}">I’m interested ${arrowIcon("right")}</button></article>`).join("")}</div></section><section class="soft-section"><div class="wrap section prose-grid"><div><p class="eyebrow">Not sure where to start?</p><h2>A conversation is a good start.</h2></div><div class="prose"><p>You don’t need to choose a team before getting in touch. Tell us about your interests and experience, and a member of the county party team can discuss where you might fit.</p><a class="button" href="./updates.html#interest" ${contactTrigger("interest", "", h)}>Express an interest ${arrow}</a><p class="calendar-note">You can also <a href="./contact.html">contact the party directly</a>.</p></div></div></section><section class="wrap section"><p class="eyebrow">Party organization</p><h2>Looking for the governing structure?</h2><p class="body-copy">The county committee, executive committee, and convention have formal roles described in the constitution.</p><a class="text-link" href="./resources.html#organization">Read the organization overview ${arrow}</a></section>`;
 const platformText = pages.get("nebraska-platform").text;
 const constitutionClause = (clause, index) =>
@@ -243,7 +251,7 @@ for (const entry of assets) {
     path.join(out, entry.legacyWebPath),
   );
 }
-for (const name of ["style.css", "site.js", "meeting.mjs", "local-meetings.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
+for (const name of [...(boards ? ["local-boards.js", "local-boards.css"] : []), "style.css", "site.js", "meeting.mjs", "local-meetings.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
   fs.copyFileSync(path.join(root, "src", name), path.join(out, name));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));
@@ -253,7 +261,7 @@ for (const [file, title, body] of [
   ["events.html", "Meetings & events", events],
   ["resources.html", "Resources", resources],
   ["committees.html", opportunities.title, committees],
-  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster })],
+  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster, boards })],
   ["constitution.html", "County constitution", constitutionPage],
   ["platform.html", "Party platform", platform],
   ["contact.html", "Contact", contact],
@@ -316,7 +324,7 @@ sw = sw.replace(
 );
 fs.writeFileSync(swFile, sw);
 console.log(
-  "Built 14 website pages and voter card in dist/; source archive retained in repository.",
+  boards ? "Built the local board preview in .local-boards/." : "Built 14 website pages and voter card in dist/; source archive retained in repository.",
 );
 
 // Preserve previously published Squarespace addresses without republishing old facts.

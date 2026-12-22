@@ -1,6 +1,6 @@
 import { arrowIcon } from "./link-icons.mjs";
 
-export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
+export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
   const sourceLink = (id, label) => `<a href="${h(data.sources[id].url)}">${h(label || data.sources[id].title)}</a>`;
   const name = (personId) => h(data.people[personId].name);
   const phone = (entry) => `<a href="tel:+1${entry.phone.replace(/\D/g, "")}">${h(entry.phone)}${entry.phoneNote ? `, ${h(entry.phoneNote)}` : ""}</a>`;
@@ -21,7 +21,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
       <div class="gov-heading">
         <h1 id="map-heading">Who represents you?</h1>
         <nav aria-label="Map shortcuts">
-          <a href="#directory">Contact directory ${arrowIcon("down")}</a>
+          ${boards?.shortcuts || ""}<a href="#directory">Contact directory ${arrowIcon("down")}</a>
         </nav>
       </div>
       <div id="guide-address"></div>
@@ -37,11 +37,11 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
         </details>
       </div>
     </section>
-    <section class="soft-section" id="directory" aria-labelledby="directory-title">
+    ${boards?.sections || ""}<section class="soft-section" id="directory" aria-labelledby="directory-title">
       <div class="wrap gov-directory">
         <h2 id="directory-title">Contact directory</h2>
         <nav aria-label="Directory sections">
-          <a href="#supervisors">County supervisors</a><a href="#city-council">Beatrice City Council</a>
+          <a href="#supervisors">County supervisors</a><a href="#city-council">Beatrice City Council</a>${boards?.directory || ""}
           <a href="#state-representation">State senator</a><a href="#county-offices">County offices</a><a href="#county-services">Other services</a>
         </nav>
         <h3>What do you need help with?</h3>
@@ -49,7 +49,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
       </div>
     </section>
     <div class="wrap gov-reps">
-      <section id="supervisors" aria-labelledby="supervisors-title">
+      ${boards ? "" : `<section id="supervisors" aria-labelledby="supervisors-title">
         <h2 id="supervisors-title">County supervisors</h2>
         <p class="gov-intro">${h(board.summary)} ${sourceLink("board", "County board directory")}</p>
         <div class="gov-supervisors">${board.districts.map(supervisor).join("")}</div>
@@ -58,7 +58,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster }) {
         <h2 id="city-title">Beatrice City Council</h2>
         <p class="gov-intro">Each ward has two council members. Ward 3 spans county supervisor districts 2 and 7. <a href="${h(roster.sources.city)}">City contact directory</a></p>
         <div class="gov-supervisors">${Object.entries(roster.council).map(ward).join("")}</div>
-      </section>
+      </section>`}
       <section id="state-representation" aria-labelledby="state-title">
         <div><p class="eyebrow">${h(state.institution)} · District ${h(state.district)}</p>
           <h2 id="state-title">Sen. ${name(state.personId)}</h2>${contacts(state)}</div>

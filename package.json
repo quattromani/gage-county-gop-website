@@ -12,6 +12,9 @@
     "sync:map": "node scripts/sync-county-map.mjs",
     "check": "npm run build && node --test scripts/check.mjs scripts/contact-intake.test.mjs",
     "preview": "python3 -m http.server 4173 --directory dist",
+    "build:boards": "node scripts/build.mjs --preview-boards",
+    "preview:boards": "npm run build:boards && python3 -m http.server 4376 --bind 127.0.0.1 --directory .local-boards",
+    "check:boards": "npm run build:boards && node --test scripts/board-preview.test.mjs",
     "preview:brand": "node scripts/build-brand-review.mjs"
   }
 }
