@@ -1,4 +1,4 @@
-import { centralDay, upcoming, renderAgenda } from "../src/local-meetings.mjs";
+import { centralDay, upcoming, renderAgenda, localMeetingCalendar } from "../src/local-meetings.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -903,4 +903,35 @@ test("downtown study appears once with its full time range and location", () => 
   assert.equal(events[0].endTime,"18:00");
   assert.match(events[0].venue,/Carnegie Building, 218 N. 5th St., Beatrice, NE 68310/);
   assert.match(renderAgenda(schedule,"2027-01-19","city"),/4 p.m. to 6 p.m./);
+});
+
+
+test("individual calendar exports preserve dates, DST, known end times, and party identity", () => {
+  const meeting = {id:"sample",title:"Public meeting",time:"08:30",venue:"Town Hall"};
+  const winter = localMeetingCalendar("2027-01-19",meeting);
+  const summer = localMeetingCalendar("2027-07-19",meeting);
+  assert.match(winter,/DTSTART:20270119T143000Z/);
+  assert.match(summer,/DTSTART:20270719T133000Z/);
+  assert.doesNotMatch(winter,/DTEND|RRULE|DURATION/);
+  assert.equal(winter.match(/BEGIN:VEVENT/g).length,1);
+  const downtown = upcoming(schedule,"2027-01-19","city")[0].meetings[0];
+  const file = localMeetingCalendar("2027-01-19",downtown);
+  assert.match(file,/DTSTART:20270119T220000Z/);
+  assert.match(file,/DTEND:20270120T000000Z/);
+  const moved = upcoming(schedule,"2027-01-15","county")[0].meetings[0];
+  const movedFile = localMeetingCalendar("2027-01-15",moved);
+  assert.match(movedFile,/UID:gage-board-committees-2027-01-18@gagecountygop.org/);
+  assert.match(movedFile,/DTSTART:20270115T130000Z/);
+  const party = upcoming(schedule,"2027-01-12","party")[0].meetings[0];
+  assert.equal(localMeetingCalendar("2027-01-12",party),meetingCalendar(party.partyMeeting,party.partyMeeting.updatedAt));
+});
+
+test("calendar text escapes punctuation and folds long UTF-8 lines", () => {
+  const title = "Town, meeting; " + "é".repeat(120) + "\\agenda\nSecond line";
+  const file = localMeetingCalendar("2027-01-19",{id:"sample",title,time:"16:00",venue:"Hall"});
+  for (const line of file.split("\r\n")) assert.ok(Buffer.byteLength(line)<=75);
+  const unfolded = file.replace(/\r\n /g,"");
+  assert.ok(unfolded.includes("SUMMARY:Town\\, meeting\\; "));
+  assert.ok(unfolded.includes("\\\\agenda\\nSecond line"));
+  assert.ok(file.endsWith("END:VCALENDAR\r\n"));
 });

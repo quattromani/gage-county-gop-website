@@ -95,3 +95,13 @@
   .civic-row { padding-block: 7px }
   .civic-row div > span { margin-block: 1px }
 }
+
+.civic-save { display: none; background: transparent; border: 0; padding: 12px 0; color: var(--ink); font: 700 13px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+[data-calendar-ready="true"] .civic-save { display: inline-block }
+.civic-save:hover { color: var(--red) }
+.civic-save:focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+@media print { [data-calendar-ready="true"] .civic-save { display: none } }
+
+.civic-actions { text-align: right }
+.civic-actions .civic-note { display: block; margin: 0; font-size: 13px }
+@media (max-width: 800px) { .civic-actions { grid-column: 2; text-align: left } }

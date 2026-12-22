@@ -1,4 +1,4 @@
-import { nextMeeting } from "./meeting.mjs";
+import { nextMeeting, meetingCalendar } from "./meeting.mjs";
 
 // Calendar arithmetic uses civil days in Nebraska. Only the clock reading needs a time zone.
 const dayMs = 86400000;
@@ -46,7 +46,7 @@ export function upcoming(config, start, group = "all") {
     if (event) {
       meetings.push({
         id: "party", title: "Gage County GOP meeting", time: event.dateTime.slice(11,16),
-        venue: event.location, speaker: event.guestSpeaker?.name, note: event.message
+        partyMeeting: event, venue: event.location, speaker: event.guestSpeaker?.name, note: event.message
       });
     }
     for (const series of config.series) {
@@ -58,7 +58,7 @@ export function upcoming(config, start, group = "all") {
       const notice = config.notices.find(n => n.series.includes(id) && n.dates.includes(date));
       if (!notice && !change && !regular(series, date)) continue;
       meetings.push({
-        id, title: series.title, time: change?.time || series.time, endTime: change?.endTime, venue: change?.venue || config.venues[series.group],
+        id, nominalDate: change?.movedTo ? change.date : date, description: change?.description, title: series.title, time: change?.time || series.time, endTime: change?.endTime, venue: change?.venue || config.venues[series.group],
         note: change?.movedTo ? "Moved from " + monthDay.format(utc(change.date)) : notice || change ? "" : "Usual schedule"
       });
     }
@@ -72,6 +72,41 @@ function timeLabel(clock) {
   return (hour % 12 || 12) + (minutes ? ":" + minutes : "") + (hour < 12 ? " a.m." : " p.m.");
 }
 
+// Keep local clock times tied to Nebraska, including daylight saving changes.
+function calendarStamp(date, time) {
+  const wallTime = Date.parse(date + "T" + time + ":00Z");
+  const offsetFormat = new Intl.DateTimeFormat("en-US", {timeZone: "America/Chicago", timeZoneName: "shortOffset"});
+  let instant = wallTime;
+  for (let i = 0; i < 3; i++) {
+    const offset = offsetFormat.formatToParts(new Date(instant)).find(p => p.type === "timeZoneName").value;
+    instant = wallTime - Number(offset.match(/^GMT([+-]\d+)$/)[1]) * 3600000;
+  }
+  return new Date(instant).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+}
+
+export function localMeetingCalendar(date, meeting, now = new Date()) {
+  // Use the existing party export so both save options identify the same event.
+  if (meeting.partyMeeting) return meetingCalendar(meeting.partyMeeting, meeting.partyMeeting.updatedAt);
+  const text = value => String(value).replaceAll("\\", "\\\\").replace(/\r\n|\r|\n/g, "\\n").replaceAll(",", "\\,").replaceAll(";", "\\;");
+  const description = [meeting.description, meeting.note, "All times Central. Check the official schedule before attending. Calendar imports are snapshots and do not update automatically."].filter(Boolean).join("\n");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gage County GOP//Local Meetings//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT", `UID:${meeting.id}-${meeting.nominalDate || date}@gagecountygop.org`,
+    `DTSTAMP:${now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z")}`,
+    `DTSTART:${calendarStamp(date, meeting.time)}`,
+    ...(meeting.endTime ? [`DTEND:${calendarStamp(date, meeting.endTime)}`] : []),
+    `SUMMARY:${text(meeting.title)}`, `LOCATION:${text(meeting.venue)}`, `DESCRIPTION:${text(description)}`,
+    "URL:https://www.gagecountygop.org/events.html#local-meetings", "END:VEVENT", "END:VCALENDAR"];
+  // RFC 5545 folds at 75 octets without splitting UTF-8 characters.
+  return lines.map(line => {
+    let folded = "", chunk = "";
+    for (const character of line) {
+      if (new TextEncoder().encode(chunk + character).length > 75) { folded += chunk + "\r\n"; chunk = " "; }
+      chunk += character;
+    }
+    return folded + chunk;
+  }).join("\r\n") + "\r\n";
+}
+
 function renderDay({date, meetings}) {
   const day = utc(date);
   return `<li class="civic-day">
@@ -79,7 +114,7 @@ function renderDay({date, meetings}) {
     <ul>${meetings.map(m => `<li class="civic-row" data-series="${m.id}">
       <time datetime="${date}T${m.time}">${timeLabel(m.time)}${m.endTime ? " to " + timeLabel(m.endTime) : ""}</time>
       <div><strong>${escape(m.title)}</strong><span>${escape(m.venue)}</span>${m.speaker ? `<span>Guest speaker · ${escape(m.speaker)}</span>` : ""}</div>
-      ${m.note ? `<span class="civic-note">${escape(m.note)}</span>` : ""}
+      <div class="civic-actions">${m.note ? `<span class="civic-note">${escape(m.note)}</span>` : ""}<button type="button" class="civic-save" data-save-meeting="${escape(m.id)}" data-meeting-date="${date}" aria-label="Add ${escape(m.title)} on ${escape(dated.format(day))} to calendar">Add to calendar</button></div>
     </li>`).join("")}</ul>
   </li>`;
 }
@@ -123,6 +158,22 @@ function setup(section) {
     observer?.observe(list.firstElementChild);
     status.textContent = filter.selectedOptions[0].text + " · " + list.querySelectorAll(".civic-row").length + " meetings over 90 days.";
   }
+  list.addEventListener("click", event => {
+    const button = event.target.closest("[data-save-meeting]");
+    if (!button || !list.contains(button)) return;
+    const date = button.dataset.meetingDate;
+    const meeting = upcoming(config, date).find(day => day.date === date)?.meetings.find(m => m.id === button.dataset.saveMeeting);
+    if (!meeting) return;
+    const url = URL.createObjectURL(new Blob([localMeetingCalendar(date, meeting)], {type: "text/calendar;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${meeting.id}-${date}.ics`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+  section.dataset.calendarReady = "true";
   filter.parentElement.hidden = false;
   observer?.observe(list.firstElementChild);
   sizeWeek();

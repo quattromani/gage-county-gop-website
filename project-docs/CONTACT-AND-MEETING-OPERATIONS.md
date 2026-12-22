@@ -82,3 +82,5 @@ Maintain public meeting rules in `../local-civic-reference/src/data/civic-meetin
 - Update the review date, then run `npm run sync:meetings` and `npm run check` in the GOP repository. Review the first week, the affected dates and the official schedule links. Include `vendor/gage-calendar.json` with site changes so builds work without the sibling repository.
 
 “Usual schedule” marks a recurring public meeting without a dated notice on file. Keep the schedule warning and official links below the list.
+
+Each local meeting has an Add to calendar button that downloads one iCalendar (.ics) event. Downloads use Nebraska time with daylight saving adjustments, the listed venue, and a known end time when provided. Unknown end times are left unspecified. Moved occurrences retain their original event identifier. Party rows use the existing GOP export. Saved events are snapshots, so visitors must check official schedules for changes.

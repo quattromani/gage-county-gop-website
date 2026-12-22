@@ -34,7 +34,7 @@ export function renderLocalMeetings(config, party, h, version) {
       ${renderAgenda({...rules, party}, start)}
     </div>
     <div class="civic-footer">
-      <p id="civic-note">All times Central. Meeting dates and times may change for holidays or other reasons. Check the official schedule before attending.</p>
+      <p id="civic-note">All times Central. Meeting dates and times may change for holidays or other reasons. Check the official schedule before attending. Saved calendar events do not update automatically.</p>
       <nav aria-label="Official meeting schedules">${links.join("")}</nav>
     </div>
   </section>
