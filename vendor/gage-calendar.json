@@ -87,6 +87,14 @@
         4
       ],
       "link": "https://meeting.sparqdata.com/Public/Organization/82"
+    },
+    {
+      "id": "beatrice-downtown-study",
+      "body": "beatrice-council",
+      "group": "city",
+      "title": "Downtown Beatrice study public meeting",
+      "time": "16:00",
+      "link": "https://www.beatrice.ne.gov/"
     }
   ],
   "sources": {
@@ -98,7 +106,8 @@
     "citySchedule": "https://www.beatrice.ne.gov/governance-administration/mayor-and-city-council/",
     "cityPlanningSchedule": "https://www.beatrice.ne.gov/governance-administration/boards-commissions-and-committees/planning-and-zoning-commission/",
     "schoolNotices": "https://www.beatricepublicschools.org/news",
-    "countyPlanning": "https://gagecountyne.gov/planning-and-zoning/planning-commission-and-variance-board-members/"
+    "countyPlanning": "https://gagecountyne.gov/planning-and-zoning/planning-commission-and-variance-board-members/",
+    "downtownStudy": "https://www.beatrice.ne.gov/"
   },
   "notices": [
     {
@@ -182,6 +191,16 @@
       "date": "2027-02-15",
       "movedTo": "2027-02-12",
       "source": "quarter"
+    },
+    {
+      "id": "beatrice-downtown-study",
+      "date": "2027-01-19",
+      "time": "16:00",
+      "endTime": "18:00",
+      "venue": "Carnegie Building, 218 N. 5th St., Beatrice, NE 68310",
+      "source": "downtownStudy",
+      "confirmedBy": "Site owner supplied event details in chat",
+      "description": "Public meeting to help shape the future of downtown Beatrice."
     }
   ]
 }

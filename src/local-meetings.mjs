@@ -58,7 +58,7 @@ export function upcoming(config, start, group = "all") {
       const notice = config.notices.find(n => n.series.includes(id) && n.dates.includes(date));
       if (!notice && !change && !regular(series, date)) continue;
       meetings.push({
-        id, title: series.title, time: change?.time || series.time, venue: change?.venue || config.venues[series.group],
+        id, title: series.title, time: change?.time || series.time, endTime: change?.endTime, venue: change?.venue || config.venues[series.group],
         note: change?.movedTo ? "Moved from " + monthDay.format(utc(change.date)) : notice || change ? "" : "Usual schedule"
       });
     }
@@ -77,7 +77,7 @@ function renderDay({date, meetings}) {
   return `<li class="civic-day">
     <time class="civic-date" datetime="${date}"><span>${weekday.format(day)}</span> ${monthDay.format(day)}</time>
     <ul>${meetings.map(m => `<li class="civic-row" data-series="${m.id}">
-      <time datetime="${date}T${m.time}">${timeLabel(m.time)}</time>
+      <time datetime="${date}T${m.time}">${timeLabel(m.time)}${m.endTime ? " to " + timeLabel(m.endTime) : ""}</time>
       <div><strong>${escape(m.title)}</strong><span>${escape(m.venue)}</span>${m.speaker ? `<span>Guest speaker · ${escape(m.speaker)}</span>` : ""}</div>
       ${m.note ? `<span class="civic-note">${escape(m.note)}</span>` : ""}
     </li>`).join("")}</ul>

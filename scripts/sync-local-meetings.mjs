@@ -22,7 +22,8 @@ export function calendarConfig(sync = false) {
   for (const record of [...config.notices, ...config.exceptions]) {
     if (!config.sources[record.source] || !(record.series || [record.id]).every(id => ids.has(id)) ||
         !(record.dates || [record.date]).every(validDate) || (record.movedTo && !validDate(record.movedTo)) ||
-        (record.time && !validTime(record.time))) throw Error("Review local meeting change or notice");
+        (record.time && !validTime(record.time)) ||
+        (record.endTime && (!validTime(record.endTime) || record.endTime <= (record.time || config.series.find(s => s.id === record.id)?.time)))) throw Error("Review local meeting change or notice");
   }
   const links = [...config.series.map(s => s.link), ...Object.values(config.sources)];
   if (links.some(url => new URL(url).protocol !== "https:")) throw Error("Invalid meeting link");

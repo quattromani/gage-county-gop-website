@@ -882,7 +882,7 @@ test("county board meetings follow their own anchors and quarterly exceptions", 
 
 test("city and school schedules use Monday positions, party entries follow the existing card", () => {
   const city = upcoming(schedule, "2027-01-01", "city");
-  assert.deepEqual(city.slice(0,3).map(day=>day.date), ["2027-01-04","2027-01-18","2027-02-01"]);
+  assert.deepEqual(city.filter(day=>day.meetings.some(m=>m.id==="beatrice-council")).slice(0,3).map(day=>day.date), ["2027-01-04","2027-01-18","2027-02-01"]);
   assert.deepEqual(city[0].meetings.map(m=>m.time), ["17:00","18:00"]);
   const schools = upcoming(schedule, "2027-01-01","school");
   assert.deepEqual(schools.slice(0,2).map(d=>[d.date,d.meetings[0].time]), [["2027-01-11","18:00"],["2027-01-25","17:30"]]);
@@ -892,4 +892,15 @@ test("city and school schedules use Monday positions, party entries follow the e
   assert.equal(party[1].meetings[0].speaker,undefined);
   assert.equal(party[0].meetings[0].time,"19:00");
   assert.ok(party.every(d=>d.meetings.length===1 && d.meetings[0].id==="party"));
+});
+
+
+test("downtown study appears once with its full time range and location", () => {
+  const events = upcoming(schedule, "2027-01-01", "city").flatMap(d => d.meetings.map(m=>({...m,date:d.date}))).filter(m=>m.id === "beatrice-downtown-study");
+  assert.equal(events.length,1);
+  assert.equal(events[0].date,"2027-01-19");
+  assert.equal(events[0].time,"16:00");
+  assert.equal(events[0].endTime,"18:00");
+  assert.match(events[0].venue,/Carnegie Building, 218 N. 5th St., Beatrice, NE 68310/);
+  assert.match(renderAgenda(schedule,"2027-01-19","city"),/4 p.m. to 6 p.m./);
 });
