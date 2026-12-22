@@ -322,6 +322,32 @@ test("constitution transcription renders every source unit and retains the five 
   assert.match(html, /\[redacted in source\]/);
   assert.match(read("resources.html"), /href="\.\/constitution\.html"/);
 });
+test("Get involved keeps volunteer signups separate from the four party guides", () => {
+  const html = read("committees.html");
+  const contentStart = html.indexOf('id="party-organization"');
+  const teams = JSON.parse(fs.readFileSync(path.join(root, "src/participation.json"), "utf8")).ways;
+  for (const team of teams) {
+    const start = html.indexOf(`<article id="${team.id}">`);
+    assert.ok(start > 0 && start < contentStart, team.title);
+    assert.ok(html.slice(start, html.indexOf("</article>", start)).includes(`data-contact-team="${h(team.title)}"`));
+  }
+  const guide = html.slice(contentStart, html.indexOf("</section>", contentStart));
+  assert.match(html, /href="#volunteer-teams"[^]*href="#party-organization"/);
+  assert.doesNotMatch(guide, /data-contact-open|notari[sz]|run-for-office/);
+  const topics = [...guide.matchAll(/<details>([\s\S]*?)<\/details>/g)].map(m => m[1]);
+  assert.equal(topics.length, 4);
+  const clerk = JSON.parse(fs.readFileSync(path.join(root, "src/government.json"), "utf8")).sources.clerk.url;
+  const actions = [clerk, `mailto:${content.email}?subject=County%20convention`, "./government.html#government-map", "./about.html#leadership"];
+  const articles = [["i", "iii"], ["iii", "iv"], ["iii", "iv"], ["iv"]];
+  topics.forEach((topic, i) => {
+    assert.ok(topic.includes(`href="${actions[i]}"`));
+    assert.deepEqual([...topic.matchAll(/href="\.\/constitution\.html#article-([iv]+)"/g)].map(m => m[1]), articles[i]);
+  });
+  assert.match(topics[0], /Gage County Clerk between January 1 and March 1/);
+  assert.match(topics[1], /March 1 and April 10 in even-numbered years/);
+  assert.match(topics[2], /in writing before the third meeting/);
+  assert.match(topics[3], /delegates elect the chair, vice chair, secretary and treasurer/);
+});
 test("every website page has landmarks, one h1, language, and image alternatives", () => {
   for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");

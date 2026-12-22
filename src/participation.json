@@ -1,6 +1,6 @@
 {
   "title": "Get involved",
-  "intro": "Bring your interests and experience. Explore the teams supporting the Gage County Republican Party.",
+  "intro": "Volunteer with a team or learn how to represent your district in the Gage County Republican Party.",
   "sourceNote": "Seven team names and Education activities supplied by the owner in the Committee Opportunities photograph, November 20, 2026. General descriptions are editorial summaries for owner review. No workload, vacancies, appointment or response-time promises are asserted.",
   "ways": [
     {
@@ -38,5 +38,106 @@
       "title": "Education Team",
       "description": "Help coordinate civic education activities, including school Constitution Day observances on September 17 and Patriot Academy classes."
     }
-  ]
+  ],
+  "organization": {
+    "title": "Have a voice in your county party.",
+    "intro": "As a delegate, you vote for party leaders. As a County Committee member, you represent your district and help decide how the party spends its money.",
+    "topics": [
+      {
+        "title": "Become a delegate",
+        "points": [
+          [
+            "Who can take part?",
+            "If you’re a registered Republican voter in Gage County and want to support the party’s objectives, you’re a member of the county party. Members who plan to attend the convention can register as delegates."
+          ],
+          [
+            "How do I register?",
+            "To serve as a delegate at the regular county convention, register with the Gage County Clerk between January 1 and March 1 of an even-numbered year. Ask the Clerk for the current form and filing instructions."
+          ],
+          [
+            "What’s my role?",
+            "Attend the convention, take part in the discussion and cast your own votes. You can’t send someone to vote or act on your behalf."
+          ]
+        ],
+        "action": "Contact the Gage County Clerk",
+        "articles": [
+          "article-i",
+          "article-iii"
+        ],
+        "destination": "clerk"
+      },
+      {
+        "title": "Attend the county convention",
+        "points": [
+          [
+            "When is it?",
+            "The county chair sets the date, time and place. The regular convention takes place between March 1 and April 10 in even-numbered years. The party must publish notice at least seven days in advance."
+          ],
+          [
+            "What happens there?",
+            "The convention governs the county party while it’s in session. Delegates elect county party officers, state convention delegates and alternates. Districts also select their County Committee representatives."
+          ],
+          [
+            "Who votes?",
+            "Each registered delegate votes independently. A district can’t require its delegates to vote as a group. At a properly announced convention, the registered delegates present and voting form a quorum."
+          ]
+        ],
+        "action": "Ask about the next convention",
+        "articles": [
+          "article-iii",
+          "article-iv"
+        ],
+        "destination": "convention"
+      },
+      {
+        "title": "Serve on the County Committee",
+        "points": [
+          [
+            "How do I get involved?",
+            "Find your supervisor district and take part in its caucus at the county convention. Each district chooses two representatives, one man and one woman. If there aren’t enough available delegates, the district may choose two people of the same gender. The convention may authorize another selection method."
+          ],
+          [
+            "What do members do?",
+            "Between conventions, the committee governs the party and approves its budget and spending. It meets at least once every two months. A majority of members must be present and voting, in person or digitally, for a quorum."
+          ],
+          [
+            "How long is a term?",
+            "Members serve about two years or until their successors are elected. If a seat opens up, the committee may elect a replacement to serve until the next county convention."
+          ],
+          [
+            "When does a seat become vacant?",
+            "A seat becomes vacant if a member moves out of Gage County or is no longer a registered Republican. Three consecutive absences also create a vacancy unless the member notifies the Executive Committee in writing before the third meeting."
+          ]
+        ],
+        "action": "Find your supervisor district",
+        "articles": [
+          "article-iii",
+          "article-iv"
+        ],
+        "destination": "district"
+      },
+      {
+        "title": "How the Executive Committee works",
+        "points": [
+          [
+            "Who serves?",
+            "County convention delegates elect the chair, vice chair, secretary and treasurer. Officers serve about two years or until their successors are selected."
+          ],
+          [
+            "What do officers do?",
+            "Officers carry out party policy and manage day-to-day business under the direction of the County Committee and convention. The chair calls the convention and may appoint committees and committee chairs with County Committee approval. Three officers must be present, in person or digitally, for a quorum."
+          ],
+          [
+            "What if an office opens up?",
+            "The County Committee elects a replacement to serve until the next convention. Article IV explains who serves temporarily and sets the deadlines for filling a vacancy in the chair’s office."
+          ]
+        ],
+        "action": "Meet the current officers",
+        "articles": [
+          "article-iv"
+        ],
+        "destination": "leadership"
+      }
+    ]
+  }
 }

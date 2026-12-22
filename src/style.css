@@ -1689,6 +1689,44 @@ a:focus-visible {
 .government-banner-link { padding-block: 24px; }
 .contact-band { padding-block: 36px; }
 .contact-band h2 { font-size: clamp(32px, 3.1vw, 44px); }
+/* Get involved */
+.participation-jumps { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 20px; }
+.participation-jumps .text-link, .party-guide .text-link { gap: 10px; font-size: .9rem; }
+.party-guide { align-items: start; }
+.party-guide h2 { text-wrap: balance; }
+.party-guide .disclosures { margin: 0; border-top: 3px solid var(--red); }
+.party-guide details:first-child { border-top: 0; }
+.party-guide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  padding-inline: 0 8px;
+  font-size: clamp(1.28rem, 2vw, 1.65rem);
+  line-height: 1.25;
+}
+.party-guide summary::-webkit-details-marker { display: none; }
+.party-guide summary::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+}
+.party-guide details[open] summary::after { height: 2px; }
+.party-guide summary:hover, .party-guide details[open] summary { color: var(--red); }
+.party-guide details > .party-answer { padding: 0 0 24px; max-width: 64ch; }
+.party-answer dl { margin: 0; }
+.party-answer dt { font-weight: bold; }
+.party-answer dd { margin: 3px 0 16px; text-wrap: pretty; }
+.party-sources { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 16px 0 0; color: var(--muted); font-size: .875rem; }
+@media (forced-colors: active) {
+  .party-guide summary { display: list-item; list-style: revert; }
+  .party-guide summary::after { display: none; }
+}
+
 .involvement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .involvement-grid article { border-top: 3px solid var(--red); padding: 24px 0; }
 .involvement-grid h3 { font-family: var(--serif); font-size: 30px; }
