@@ -22,13 +22,15 @@ export function validateMeetingConfig(config) {
   if (firstDay !== secondTuesday(firstYear, firstMonth)) throw Error("Meeting firstDate must be the second Tuesday");
   if (!Number.isInteger(config.startHour) || config.startHour < 0 || config.startHour > 23) throw Error("Meeting startHour must be an integer from 0 to 23");
   if (!config.time?.trim() || !config.confirmedBy?.trim() || !Number.isFinite(Date.parse(config.calendarUpdatedAt))) throw Error("Meeting schedule needs a display time, confirmedBy and calendarUpdatedAt");
-  const speakerDates = new Set();
+  const announced = new Set();
   for (const speaker of config.guestSpeakers || []) {
-    if (!validDate(speaker.date) || speakerDates.has(speaker.date) || speaker.date < config.firstDate) throw Error("Guest speakers require unique scheduled dates");
+    if (!validDate(speaker.date) || speaker.date < config.firstDate) throw Error("Guest speakers require valid scheduled dates");
     const [year, month, day] = speaker.date.split("-").map(Number);
     if (day !== secondTuesday(year, month)) throw Error("Guest speaker date must identify a scheduled monthly occurrence");
-    if (!speaker.name?.trim() || !speaker.title?.trim() || !speaker.confirmedBy?.trim() || !Number.isFinite(Date.parse(speaker.updatedAt))) throw Error("Guest speakers need a name, title, confirmedBy and updatedAt");
-    speakerDates.add(speaker.date);
+    if (!speaker.name?.trim() || (speaker.title != null && !speaker.title.trim()) || !speaker.confirmedBy?.trim() || !Number.isFinite(Date.parse(speaker.updatedAt))) throw Error("Guest speakers need a name, confirmedBy and updatedAt");
+    const key = speaker.date + ":" + speaker.name.trim().toLowerCase();
+    if (announced.has(key)) throw Error("Duplicate guest speaker for " + speaker.date);
+    announced.add(key);
   }
   const seen = new Set();
   for (const entry of config.overrides || []) {
@@ -59,10 +61,10 @@ function occurrence(config, nominalDate, override) {
   if (!Number.isFinite(offsetHours)) throw Error("Unsupported time zone offset");
   const offset = `${offsetHours < 0 ? "-" : "+"}${String(Math.abs(offsetHours)).padStart(2, "0")}:00`;
   const venue = override?.venue || config.venue, city = override?.city || config.city;
-  const guestSpeaker = override?.status === "canceled" ? null : (config.guestSpeakers || []).find((speaker) => speaker.date === nominalDate) || null;
-  const updatedAt = [override?.updatedAt || config.calendarUpdatedAt, guestSpeaker?.updatedAt].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+  const guestSpeakers = override?.status === "canceled" ? [] : (config.guestSpeakers || []).filter(speaker => speaker.date === nominalDate);
+  const updatedAt = [override?.updatedAt || config.calendarUpdatedAt, ...guestSpeakers.map(speaker => speaker.updatedAt)].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
   return {
-    guestSpeaker,
+    guestSpeakers,
     date, nominalDate, dateLabel: fullDate.format(day), shortDateLabel: shortDate.format(day),
     monthLabel: months.format(day).toUpperCase(), dayLabel: String(number),
     dateTime: `${date}T${String(hour).padStart(2, "0")}:00:00${offset}`, time: override?.time || config.time,
@@ -72,7 +74,11 @@ function occurrence(config, nominalDate, override) {
     originalDateLabel: fullDate.format(new Date(`${nominalDate}T12:00:00Z`)),
   };
 }
-export const guestSpeakerLabel = (meeting) => meeting.guestSpeaker ? `${meeting.guestSpeaker.name}, ${meeting.guestSpeaker.title}` : "";
+const speakerList = new Intl.ListFormat("en-US");
+export const speakerHeading = meeting => meeting.guestSpeakers.length > 1 ? "Guest speakers" : "Guest speaker";
+export const guestSpeakerLabel = (meeting, includeTitles = false) => speakerList.format(
+  meeting.guestSpeakers.map(({ name, title }) => includeTitles && title ? `${name} (${title})` : name)
+);
 export const meetingStatusLabel = (meeting) => ({ scheduled: "Next meeting", canceled: "Meeting canceled", changed: "Meeting update", rescheduled: "Meeting rescheduled" })[meeting.status];
 export function retainedMeetingText(meeting, notice) {
   return notice.nominalDate !== meeting.nominalDate ? `The ${notice.originalDateLabel} meeting has been rescheduled to ${notice.dateLabel}. ${notice.message}` : "";
@@ -118,7 +124,7 @@ function eventLines(meeting, uid, updatedAt, recurrenceId) {
     `DTSTART:${stamp(meeting.dateTime)}`, `STATUS:${meeting.status === "canceled" ? "CANCELLED" : "CONFIRMED"}`,
     `SUMMARY:${meeting.status === "canceled" ? "CANCELED: " : ""}Gage County GOP meeting`,
     `LOCATION:${escapeText(meeting.location)}`,
-    `DESCRIPTION:${escapeText(`${meeting.message ? `${meeting.message} ` : ""}${meeting.guestSpeaker ? `Guest speaker: ${guestSpeakerLabel(meeting)}. ` : ""}Gage County GOP meeting at ${meeting.venue}, ${meeting.city}. Starts at ${meeting.time} Central Time. Check the party website for changes; calendar imports do not subscribe you to alerts.`)}`,
+    `DESCRIPTION:${escapeText(`${meeting.message ? `${meeting.message} ` : ""}${meeting.guestSpeakers.length ? `${speakerHeading(meeting)}: ${guestSpeakerLabel(meeting, true)}. ` : ""}Gage County GOP meeting at ${meeting.venue}, ${meeting.city}. Starts at ${meeting.time} Central Time. Check the party website for changes; calendar imports do not subscribe you to alerts.`)}`,
     "URL:https://www.gagecountygop.org/", "END:VEVENT"];
 }
 export function meetingCalendar(meeting, updatedAt) {

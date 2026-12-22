@@ -134,12 +134,16 @@ scripts/build-donation-qr.py prepares the selected verified artwork using its re
 
 ## Dated guest speakers
 
-Optional meeting.guestSpeakers records in src/content.json carry a nominal monthly date, name, title, confirmedBy and updatedAt. Match the scheduled occurrence date even when the meeting is rescheduled. Do not put a speaker on the recurring schedule itself. The shared meeting-card component renders the speaker in the upper right and a matching line in the sitewide notice strip; both are hidden without a speaker. The regular refresh updates and clears all speaker fields along with the next meeting. Canceled meetings suppress speaker promotion. User confirmation is the authority for an announced appearance; do not infer a topic, duration or RSVP requirement.
+Optional meeting.guestSpeakers records in src/content.json carry a nominal monthly date, display name, optional title, confirmedBy and updatedAt. Add one record per person in display order. Use a title only when a separate description is confirmed. The card and calendar download include those descriptions. The notice strip and agenda use names only. Match the scheduled occurrence date even when the meeting is rescheduled. Do not put a speaker on the recurring schedule itself. The shared meeting-card component renders the speaker in the upper right and a matching line in the sitewide notice strip; both are hidden without a speaker. The regular refresh updates and clears all speaker fields along with the next meeting. Canceled meetings suppress speaker promotion. User confirmation is the authority for an announced appearance; do not infer a topic, duration or RSVP requirement.
 
-The single-event calendar includes the guest in its description. The monthly calendar uses one dated recurrence exception, combined with any schedule override for that occurrence, so the speaker is never repeated as a guest at future meetings. Source wording and provenance stay in the record rather than being repeated in page templates.
+The single-event calendar includes all speakers in its description. The monthly calendar uses one dated recurrence exception, combined with any schedule override for that occurrence, so the speaker is never repeated as a guest at future meetings. Source wording and provenance stay in the record rather than being repeated in page templates.
 
 Meeting cards use matching 1px line-token dividers below the status/speaker heading and above the calendar actions, separating the header, meeting details, and actions into three sections.
 
 ## Vector link arrows
 
 Use scripts/components/link-icons.mjs for decorative directional arrows. Its small inline SVG paths use currentColor, fixed geometry, aria-hidden and focusable=false; the link's text supplies its accessible name. arrowIcon provides the inline wrapper; arrowSvg supports SVG map annotations. Do not use Unicode arrow characters for authored link affordances because mobile platforms can substitute emoji artwork. The government map clones the shared rendered icon template for its dynamic details link, with map layout/zoom/print selectors scoped to the root SVG. Imported voter-card source remains unchanged; its website integration navigation uses the shared vectors.
+
+## Leadership portraits
+
+The owner confirmed Patti Quattromani as secretary on December 22, 2026. Leave a leader’s image field absent until the person supplies a portrait. The decorative silhouette uses the same frame as the other officers. The visible caption provides the name and role. Register an approved photo following ASSET-NAMING.md and set the leader’s image field to its asset ID. Keep former officers’ portraits in the archive.

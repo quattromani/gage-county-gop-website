@@ -1,4 +1,4 @@
-import { nextMeeting, meetingCalendar } from "./meeting.mjs";
+import { nextMeeting, meetingCalendar, guestSpeakerLabel, speakerHeading } from "./meeting.mjs";
 
 // Calendar arithmetic uses civil days in Nebraska. Only the clock reading needs a time zone.
 const dayMs = 86400000;
@@ -46,7 +46,7 @@ export function upcoming(config, start, group = "all") {
     if (event) {
       meetings.push({
         id: "party", title: "Gage County GOP meeting", time: event.dateTime.slice(11,16),
-        partyMeeting: event, venue: event.location, speaker: event.guestSpeaker?.name, note: event.message
+        partyMeeting: event, venue: event.location, speaker: guestSpeakerLabel(event) || undefined, note: event.message
       });
     }
     for (const series of config.series) {
@@ -113,7 +113,7 @@ function renderDay({date, meetings}) {
     <time class="civic-date" datetime="${date}"><span>${weekday.format(day)}</span> ${monthDay.format(day)}</time>
     <ul>${meetings.map(m => `<li class="civic-row" data-series="${m.id}">
       <time datetime="${date}T${m.time}">${timeLabel(m.time)}${m.endTime ? " to " + timeLabel(m.endTime) : ""}</time>
-      <div><strong>${escape(m.title)}</strong><span>${escape(m.venue)}</span>${m.speaker ? `<span>Guest speaker · ${escape(m.speaker)}</span>` : ""}</div>
+      <div><strong>${escape(m.title)}</strong><span>${escape(m.venue)}</span>${m.speaker ? `<span>${speakerHeading(m.partyMeeting)} · ${escape(m.speaker)}</span>` : ""}</div>
       <div class="civic-actions">${m.note ? `<span class="civic-note">${escape(m.note)}</span>` : ""}<button type="button" class="civic-save" data-save-meeting="${escape(m.id)}" data-meeting-date="${date}" aria-label="Add ${escape(m.title)} on ${escape(dated.format(day))} to calendar">Add to calendar</button></div>
     </li>`).join("")}</ul>
   </li>`;

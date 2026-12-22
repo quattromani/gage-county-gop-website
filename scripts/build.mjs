@@ -105,12 +105,13 @@ const home = `<section class="hero"><div class="hero-copy"><p class="eyebrow"><s
   ["2026-county-fair-booth", "Gage County GOP display at the 2026 county fair.", "2026 county fair booth"],
 ].map(([id,alt,caption]) => `<figure class="community-photo">${img(id,alt)}<figcaption>${caption}</figcaption></figure>`).join("")}</div><a class="text-link gallery-route" href="./events.html#gallery">See community photos ${arrow}</a></section>
 ${renderStayInformed(intake, h)}${governmentBanner}${donationBand}${renderElectionReferences(content.homeElectionReferences, content.partyReveal, h, arrow)}<section class="contact-band wrap"><div><p class="eyebrow">Questions or ideas?</p><h2>Start a conversation.</h2></div><a class="text-link" href="./contact.html">Contact the county party ${arrow}</a></section>`;
-const leaders = content.leaders
-  .map(
-    (l) =>
-      `<article class="leader">${img(l.image, l.name)}<p class="eyebrow">${l.role}</p><h3>${l.name}</h3></article>`,
-  )
-  .join("");
+const portraitFallback = `<svg class="leader-silhouette" aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">
+  <circle cx="100" cy="91" r="47"/>
+  <path d="M8 240v-12c0-44 43-73 92-73s92 29 92 73v12Z"/>
+</svg>`;
+const leaders = content.leaders.map(({ name, role, image }) =>
+  `<article class="leader">${image ? img(image, name) : portraitFallback}<p class="eyebrow">${h(role)}</p><h3>${h(name)}</h3></article>`
+).join("");
 const about =
   pageHero(
     "About the party",
@@ -156,7 +157,7 @@ const galleryNames = [
 ];
 const events =
   `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
-  renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs")) +
+  renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
   `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id, galleryNames[i])}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
@@ -249,8 +250,11 @@ for (const entry of assets) {
     path.join(out, entry.legacyWebPath),
   );
 }
-for (const name of ["style.css", "site.js", "meeting.mjs", "local-meetings.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
+for (const name of ["style.css", "site.js", "meeting.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
   fs.copyFileSync(path.join(root, "src", name), path.join(out, name));
+// Use the same version of the meeting rules in the agenda and the sitewide notice.
+const agenda = fs.readFileSync(path.join(root, "src/local-meetings.mjs"), "utf8");
+fs.writeFileSync(path.join(out, "local-meetings.mjs"), agenda.replace('"./meeting.mjs"', `"./meeting.mjs?v=${assetVersion("meeting.mjs")}"`));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));
 for (const [file, title, body] of [
@@ -269,7 +273,7 @@ for (const [file, title, body] of [
   ["terms.html", policies.terms.title, renderPolicyPage(policies.terms, { policies, pageHero, email: content.email, h })],
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
 ])
-  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "Explore Gage County supervisor districts and Beatrice council wards on the map. Find your representatives, county offices and local services." : policies[file.replace(/\.html$/, "")]?.intro));
+  fs.writeFileSync(path.join(out, file), layout(file, title, body, file === "government.html" ? "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials." : policies[file.replace(/\.html$/, "")]?.intro));
 fs.writeFileSync(
   path.join(out, "404.html"),
   layout(

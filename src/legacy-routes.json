@@ -57,15 +57,13 @@
     "target": "events.html"
   },
   "state-offices": {
-    "target": "government.html",
-    "notice": "Additional government references are being reviewed. Our current guide covers District 30 representation and Gage County offices. Municipal, school-board, and broader state and federal listings will be added after review."
+    "target": "government.html#state-offices"
   },
   "county-offices-1": {
-    "target": "government.html",
-    "notice": "Additional government references are being reviewed. Our current guide covers District 30 representation and Gage County offices. Municipal, school-board, and broader state and federal listings will be added after review."
+    "target": "government.html#communities"
   },
   "school-boards": {
     "target": "government.html",
-    "notice": "Additional government references are being reviewed. Our current guide covers District 30 representation and Gage County offices. Municipal, school-board, and broader state and federal listings will be added after review."
+    "notice": "School board listings are under review. Use the government map to find your school district by address."
   }
 }

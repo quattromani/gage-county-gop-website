@@ -24,7 +24,7 @@ document.querySelectorAll(".mobile-nav nav a").forEach((link) => {
 
 const meetingConfig = JSON.parse(document.body.dataset.meetingConfig);
 if (document.querySelector("[data-meeting-strip]")) {
-  import(`./meeting.mjs?v=${document.body.dataset.meetingScriptVersion}`).then(({ nextMeeting, meetingNotice, meetingCalendar, meetingStatusLabel, retainedMeetingText, guestSpeakerLabel }) => {
+  import(`./meeting.mjs?v=${document.body.dataset.meetingScriptVersion}`).then(({ nextMeeting, meetingNotice, meetingCalendar, meetingStatusLabel, retainedMeetingText, guestSpeakerLabel, speakerHeading }) => {
     let activeState;
     let calendarUrl;
     function refreshMeeting() {
@@ -44,9 +44,22 @@ if (document.querySelector("[data-meeting-strip]")) {
         card.querySelector("[data-meeting-location]").textContent = meeting.venue;
         card.querySelector("[data-meeting-city]").textContent = meeting.city;
         const speaker = card.querySelector("[data-meeting-speaker]");
-        speaker.hidden = !meeting.guestSpeaker;
-        speaker.querySelector("[data-speaker-name]").textContent = meeting.guestSpeaker?.name || "";
-        speaker.querySelector("[data-speaker-title]").textContent = meeting.guestSpeaker?.title || "";
+        speaker.hidden = !meeting.guestSpeakers.length;
+        speaker.querySelector("[data-speaker-heading]").textContent = speakerHeading(meeting);
+        const list = speaker.querySelector("[data-speaker-list]");
+        list.replaceChildren();
+        for (const {name, title} of meeting.guestSpeakers) {
+          const person = document.createElement("strong");
+          person.dataset.speakerName = "";
+          person.textContent = name;
+          list.append(person);
+          if (title) {
+            const role = document.createElement("span");
+            role.dataset.speakerTitle = "";
+            role.textContent = title;
+            list.append(role);
+          }
+        }
         const change = card.querySelector("[data-meeting-change]");
         change.textContent = meeting.message;
         change.hidden = !meeting.message;
@@ -57,7 +70,8 @@ if (document.querySelector("[data-meeting-strip]")) {
       document.querySelectorAll("[data-meeting-strip]").forEach((strip) => {
         strip.classList.toggle("has-meeting-change", notice.status !== "scheduled");
         strip.querySelector("[data-meeting-strip-status]").textContent = meetingStatusLabel(notice);
-        strip.querySelector("[data-meeting-strip-speaker]").hidden = !notice.guestSpeaker;
+        strip.querySelector("[data-meeting-strip-speaker]").hidden = !notice.guestSpeakers.length;
+        strip.querySelector("[data-speaker-heading]").textContent = speakerHeading(notice);
         strip.querySelector("[data-meeting-strip-speaker-name]").textContent = guestSpeakerLabel(notice);
         strip.querySelector("[data-meeting-strip-summary]").textContent = `${notice.shortDateLabel} · ${notice.time} · ${notice.venue}`;
       });

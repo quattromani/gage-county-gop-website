@@ -1,5 +1,15 @@
 # Government guide
 
+## Contact directories · December 22, 2026
+
+Keep the local map first. The directory links to supervisor descriptions, Beatrice wards, city and village contacts, county offices, services, Nebraska offices and Congress. The other two House districts use a native disclosure so Gage County residents see their own delegation first. The contacts, source links and term information remain available without map scripts.
+
+Maintain `src/government.json` under `directories`. Check each office’s contact page and the linked constitutional or congressional term sources before advancing the review date. The year of the next regular election refers to the seat. A term ending in January may follow an election that has already occurred. Recheck Congress January 3, District 30 January 6 and state officers January 7, 2027 before relying on this roster in the new term. Update the senator’s record, email, phone and introducer link together. Refresh the shared state term years and congressional term dates, including the source labels. Keep party affiliations outside this guide.
+
+Compare the Wymore city roster with its meeting records and the county election results on pages 12–13. The December 2 agenda lists oaths. Keep the mayor and one Ward 2 seat in `reviewOnly` until minutes or a revised city roster confirm service. Check village contact details against municipal pages or the county directory on page 109. Some entries give mailing addresses only.
+
+Use the county rural and Beatrice supervisor maps for geographic summaries. Keep exact address lookup with the county workspace. Preserve the separate local boards and candidate guide for its January review. Reconcile the two sets of city contacts before combining them.
+
 ## Main navigation
 
 Local government is a top-level destination between About and Resources on desktop and mobile. The map and contact directory give residents a direct reason to visit. Keep the homepage, Resources and footer links. Mark Local government as current on the guide and omit the Resources breadcrumb. This replaces the earlier navigation decisions below.
