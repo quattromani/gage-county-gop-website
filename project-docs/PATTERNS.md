@@ -134,11 +134,11 @@ scripts/build-donation-qr.py prepares the selected verified artwork using its re
 
 ## Dated guest speakers
 
-Optional meeting.guestSpeakers records in src/content.json carry a nominal monthly date, display name, optional title, confirmedBy and updatedAt. Add one record per person in display order. Use a title only when a separate description is confirmed. The card and calendar download include those descriptions. The notice strip and agenda use names only. Match the scheduled occurrence date even when the meeting is rescheduled. Do not put a speaker on the recurring schedule itself. The shared meeting-card component renders the speaker in the upper right and a matching line in the sitewide notice strip; both are hidden without a speaker. The regular refresh updates and clears all speaker fields along with the next meeting. Canceled meetings suppress speaker promotion. User confirmation is the authority for an announced appearance; do not infer a topic, duration or RSVP requirement.
+Optional meeting.guestSpeakers records in src/content.json carry a nominal monthly date, display name, optional title, confirmedBy and updatedAt. Add one record per person in display order. Use a title only when a separate description is confirmed. The card and calendar download include those descriptions. The notice strip and agenda use names only. Match the scheduled occurrence date even when the meeting is rescheduled. Do not put a speaker on the recurring schedule itself. The shared meeting card lists speakers below the meeting details. The card and the sitewide notice strip both hide speaker information when no guest is scheduled. The regular refresh updates and clears all speaker fields along with the next meeting. Canceled meetings suppress speaker promotion. User confirmation is the authority for an announced appearance; do not infer a topic, duration or RSVP requirement.
 
 The single-event calendar includes all speakers in its description. The monthly calendar uses one dated recurrence exception, combined with any schedule override for that occurrence, so the speaker is never repeated as a guest at future meetings. Source wording and provenance stay in the record rather than being repeated in page templates.
 
-Meeting cards use matching 1px line-token dividers below the status/speaker heading and above the calendar actions, separating the header, meeting details, and actions into three sections.
+Place the meeting status just above the card. Lead with the date tile, meeting name, time and location. Keep schedule changes with those details. Left-align the optional guest list below them, followed by the calendar actions. Use a 1px divider above each of these last two sections.
 
 ## Vector link arrows
 

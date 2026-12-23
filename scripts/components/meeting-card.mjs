@@ -9,5 +9,15 @@ export function renderMeetingCard(meeting, { h, meetingLink, allMeetingsLink, sc
   const speakers = meeting.guestSpeakers.map(({name, title}) =>
     `<strong data-speaker-name>${h(name)}</strong>${title ? `<span data-speaker-title>${h(title)}</span>` : ""}`
   ).join("");
-  return `<article class="meeting-card" data-next-meeting><div class="meeting-card-heading"><p class="eyebrow" data-meeting-status>${meetingStatusLabel(meeting)}</p><div class="meeting-speaker" data-meeting-speaker${meeting.guestSpeakers.length ? "" : " hidden"}><span class="meeting-speaker-label" data-speaker-heading>${speakerHeading(meeting)}</span><div data-speaker-list>${speakers}</div></div></div><div class="meeting-date"><span data-meeting-month>${meeting.monthLabel}</span><strong data-meeting-day>${meeting.dayLabel}</strong></div><div><h3>County GOP meeting</h3><p><time data-meeting-time datetime="${meeting.dateTime}">${h(meeting.dateLabel)} at ${h(meeting.time)}</time><br><span data-meeting-location>${h(meeting.venue)}</span><br><span data-meeting-city>${h(meeting.city)}</span></p></div><p class="meeting-change" data-meeting-change${meeting.message ? "" : " hidden"}>${h(meeting.message)}</p><p class="meeting-change" data-meeting-retained${retainedNotice ? "" : " hidden"}>${h(retainedNotice)}</p><div class="meeting-actions"><p class="meeting-schedule">${h(schedule)}</p>${meetingLink("button", "Add this meeting", meeting.status === "canceled")}${allMeetingsLink("button button-outline")}<p class="calendar-note">Calendar imports are snapshots. <a href="./updates.html#add" ${contactTrigger("add", "", h)}>Sign up for important meeting updates.</a></p></div></article>`;
+  return `<article class="next-meeting" data-next-meeting>
+    <p class="eyebrow" data-meeting-status>${meetingStatusLabel(meeting)}</p>
+    <div class="meeting-card">
+      <div class="meeting-date"><span data-meeting-month>${meeting.monthLabel}</span><strong data-meeting-day>${meeting.dayLabel}</strong></div>
+      <div><h3>County GOP meeting</h3><p><time data-meeting-time datetime="${meeting.dateTime}">${h(meeting.dateLabel)} at ${h(meeting.time)}</time><br><span data-meeting-location>${h(meeting.venue)}</span><br><span data-meeting-city>${h(meeting.city)}</span></p></div>
+      <p class="meeting-change" data-meeting-change${meeting.message ? "" : " hidden"}>${h(meeting.message)}</p>
+      <p class="meeting-change" data-meeting-retained${retainedNotice ? "" : " hidden"}>${h(retainedNotice)}</p>
+      <div class="meeting-speaker" data-meeting-speaker${meeting.guestSpeakers.length ? "" : " hidden"}><span class="meeting-speaker-label" data-speaker-heading>${speakerHeading(meeting)}</span><div data-speaker-list>${speakers}</div></div>
+      <div class="meeting-actions"><p class="meeting-schedule">${h(schedule)}</p>${meetingLink("button", "Add this meeting", meeting.status === "canceled")}${allMeetingsLink("button button-outline")}<p class="calendar-note">Calendar imports are snapshots. <a href="./updates.html#add" ${contactTrigger("add", "", h)}>Sign up for important meeting updates.</a></p></div>
+    </div>
+  </article>`;
 }

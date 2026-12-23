@@ -5,7 +5,7 @@
 .event-meeting h3 { font-size: 20px }
 .event-meeting .calendar-note { margin-block: 14px }
 .event-meeting .meeting-card { row-gap: 14px; padding: 22px }
-.event-meeting .meeting-card-heading { margin: 0; padding-bottom: 12px }
+.event-meeting .meeting-speaker { padding-top: 12px }
 .event-meeting .meeting-card h3 { font-size: 26px; margin-bottom: 6px }
 .event-meeting .meeting-actions { padding-top: 12px; margin: 0; gap: 10px }
 .event-meeting .meeting-actions p { margin: 0 }
@@ -85,8 +85,7 @@
   .event-meeting { padding-block: 18px }
   .event-meeting > div > p { margin-bottom: 10px }
   .event-meeting .meeting-card { padding: 15px 20px; row-gap: 9px }
-  .event-meeting .meeting-card-heading { padding-bottom: 7px }
-  .event-meeting .meeting-speaker { max-width: 350px }
+  .event-meeting .meeting-speaker { padding-top: 8px }
   .event-meeting .meeting-actions { gap: 6px 10px; padding-top: 8px }
   .event-meeting .meeting-card h3 { margin-bottom: 1px }
   .civic-heading { padding-block: 12px }
