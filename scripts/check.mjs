@@ -890,6 +890,9 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
   assert.match(localMeetingCalendar(january.date, januaryParty).replaceAll("\r\n ", ""), calendarSpeakers);
   const noSpeaker = nextMeeting({ ...config, guestSpeakers: [] }, now);
   const options = { h, meetingLink: () => "", allMeetingsLink: () => "", schedule: "" };
+  const card = renderMeetingCard(january, options);
+  assert.match(card, /data-meeting-status>Next meeting<\/p>\s*<div class="meeting-card">\s*<div class="meeting-date">/);
+  assert.match(card, /<h3>County GOP meeting<\/h3>.*?data-meeting-city.*?data-meeting-speaker.*?Haile McAnally.*?Senator Myron Dorn.*?class="meeting-actions"/s);
   assert.match(renderMeetingCard(noSpeaker, options), /data-meeting-speaker hidden/);
   assert.match(renderMeetingStrip(noSpeaker, h), /data-meeting-strip-speaker hidden/);
   assert.doesNotMatch(renderMeetingCard(noSpeaker, options), /Mike Hilgers/);
