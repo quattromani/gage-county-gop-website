@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-22",
+  "reviewed": "2026-12-23",
   "timeZone": "America/Chicago",
   "venues": {
     "county": "Gage County Courthouse, 612 Grant St.",
@@ -159,6 +159,16 @@
         "2027-03-31"
       ],
       "source": "quarter"
+    },
+    {
+      "series": [
+        "gage-planning"
+      ],
+      "dates": [
+        "2027-01-21"
+      ],
+      "source": "countyPlanning",
+      "confirmedBy": "Site owner supplied the January 21 date and 7 p.m. Central start on December 23, 2026."
     },
     {
       "series": [

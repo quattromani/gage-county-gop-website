@@ -1066,6 +1066,17 @@ test("county board meetings follow their own anchors and quarterly exceptions", 
   assert.equal(revised.find(d=>d.date==="2027-01-20").meetings.length,1);
 });
 
+test("the January county planning notice is a single meeting at 7 p.m. Central", () => {
+  const dates = upcoming(schedule, "2027-01-01", "county").flatMap(day =>
+    day.meetings.filter(m => m.id === "gage-planning" && day.date.startsWith("2027-01")).map(m => [day.date, m])
+  );
+  assert.equal(dates.length, 1);
+  const [[date, meeting]] = dates;
+  assert.deepEqual([date, meeting.time, meeting.note], ["2027-01-21", "19:00", ""]);
+  assert.match(localMeetingCalendar(date, meeting), /DTSTART:20270122T010000Z/);
+  assert.doesNotMatch(renderAgenda(schedule, date, "city"), /data-series="gage-planning"/);
+});
+
 test("city and school schedules use Monday positions, party entries follow the existing card", () => {
   const city = upcoming(schedule, "2027-01-01", "city");
   assert.deepEqual(city.filter(day=>day.meetings.some(m=>m.id==="beatrice-council")).slice(0,3).map(day=>day.date), ["2027-01-04","2027-01-18","2027-02-01"]);
