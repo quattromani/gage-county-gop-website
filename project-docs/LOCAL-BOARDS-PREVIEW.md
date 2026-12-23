@@ -52,3 +52,7 @@ The 41 existing site checks and eight preview checks passed. Chromium checks cov
 The review branch includes the public release at `3b1e4b0`. Keep the party participation guide and the preview’s candidate link together on Get involved. The preview uses the board finder for county and Beatrice rosters. Its expandable district descriptions come from the same records as the public supervisor cards. The municipal, state and federal directories remain available below the finder.
 
 All 45 site checks and 9 preview checks passed. The ordinary build matched the release files byte for byte. Browser checks covered the participation and candidate links, board selection, district descriptions, the school board link from an address search, Patti Quattromani’s listing and both January guest speakers. Recheck the Wymore roster and the January state and federal transitions alongside the local office review.
+
+### December 23 sync with main
+
+The review includes the public sitemap, photo descriptions and Facebook and Instagram links from `e7e6329`. The preview checks every government destination listed in the sitemap, including the supervisor and ward links that open inside the board finder.

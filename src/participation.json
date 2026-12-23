@@ -44,6 +44,7 @@
     "intro": "As a delegate, you vote for party leaders. As a County Committee member, you represent your district and help decide how the party spends its money.",
     "topics": [
       {
+        "id": "delegate",
         "title": "Become a delegate",
         "points": [
           [
@@ -67,6 +68,7 @@
         "destination": "clerk"
       },
       {
+        "id": "county-convention",
         "title": "Attend the county convention",
         "points": [
           [
@@ -90,6 +92,7 @@
         "destination": "convention"
       },
       {
+        "id": "county-committee",
         "title": "Serve on the County Committee",
         "points": [
           [
@@ -117,6 +120,7 @@
         "destination": "district"
       },
       {
+        "id": "executive-committee",
         "title": "How the Executive Committee works",
         "points": [
           [

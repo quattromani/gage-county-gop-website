@@ -364,6 +364,25 @@ test("every website page has landmarks, one h1, language, and image alternatives
 
   }
 });
+test("gallery links have distinct descriptions and reused photos keep the same alt text", () => {
+  const gallery = read("events.html").split('id="gallery"')[1].split("</section>")[0];
+  const images = [...gallery.matchAll(/<img src="([^"]+)" alt="([^"]*)"[^>]*><\/a><figcaption>([^<]+)<\/figcaption>/g)];
+  assert.ok(images.length > 0);
+  assert.equal(images.length, gallery.split("<img ").length - 1);
+  const descriptions = new Map();
+  for (const [,src,alt,caption] of images) {
+    assert.ok(alt.trim() && alt !== caption, src);
+    descriptions.set(src,alt);
+  }
+  assert.equal(new Set(descriptions.values()).size, images.length);
+  for (const [,src,alt] of read("index.html").matchAll(/<img src="([^"]+)" alt="([^"]*)"/g)) {
+    if (descriptions.has(src)) assert.equal(alt, descriptions.get(src), src);
+  }
+  for (const leader of content.leaders.filter(person => person.image)) {
+    assert.ok(read("about.html").includes(`alt="Portrait of ${h(leader.name)}"`));
+  }
+});
+
 test("voter card renders exactly the imported inclusion set and keeps judicial retention separate", () => {
   const data = JSON.parse(
     fs.readFileSync(
@@ -906,6 +925,75 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
 });
 
 
+test("only enabled social profiles appear in the footer and on Contact", () => {
+  const active = content.socialLinks.filter(profile => profile.enabled);
+  assert.ok(active.some(profile => profile.icon === "facebook-f"));
+  for (const file of sitePages) {
+    const html = fs.readFileSync(file, "utf8");
+    const footer = html.split('<footer class="site-footer"')[1].split('</footer>')[0];
+    const contact = path.basename(file) === "contact.html";
+    assert.equal(footer.split('class="social-link"').length - 1, active.length, file);
+    for (const {label, icon, url, enabled} of content.socialLinks) {
+      assert.equal(html.split(`href="${h(url)}"`).length - 1, enabled ? (contact ? 2 : 1) : 0, file);
+      if (!enabled) continue;
+      assert.ok(footer.includes(`href="${h(url)}" aria-label="Gage County GOP ${h(label)}"`), file);
+      assert.ok(footer.includes(`class="social-mark social-${icon}" aria-hidden="true"`), file);
+      assert.ok(read("style.css").includes(`./assets/web/brand/${icon}.svg`), icon);
+      assert.ok(read("assets/web/brand/" + icon + ".svg").includes("Font Awesome Free"), icon);
+    }
+  }
+});
+
+test("the footer links to the HTML sitemap and the XML sitemap lists it", () => {
+  for (const file of sitePages) {
+    const html = fs.readFileSync(file,"utf8");
+    const name = path.basename(file);
+    const footer = html.split('<nav aria-label="Footer navigation">')[1].split("</nav>")[0];
+    const prefix = name === "404.html" ? notFoundBasePath : "./";
+    const active = name === "sitemap.html" ? ' aria-current="page"' : "";
+    assert.ok(footer.includes(`href="${prefix}sitemap.html"${active}>Sitemap</a>`), name);
+  }
+  assert.ok(read("sitemap.xml").includes(new URL("sitemap.html", content.publicBaseUrl).href));
+});
+
+test("the HTML sitemap covers the public pages and links to unique public destinations", () => {
+  const body = read("sitemap.html").split('<main id="main">')[1].split("</main>")[0];
+  const destinations = [...body.matchAll(/href="(?!#)([^"]+)"/g)].map(match => match[1]);
+  const links = new Set(destinations);
+  assert.equal(links.size, destinations.length);
+  const labels = [...body.matchAll(/<a href="\.\/[^"]+">([^<]+)/g)].map(match => match[1].trim());
+  assert.equal(new Set(labels).size, destinations.length);
+  const pages = sitePages.map(file => "./" + path.basename(file))
+    .filter(file => !["./404.html", "./sitemap.html"].includes(file));
+  assert.deepEqual(new Set(destinations.map(href => href.split("#")[0])), new Set([...pages, "./vote-2026/"]));
+  for (const page of pages) assert.ok(links.has(page), page);
+  for (const dest of ["events.html#local-meetings", "index.html#donate", "about.html#leadership",
+    "government.html#government-map", "government.html#directory", "updates.html#interest", "committees.html#party-organization"])
+    assert.ok(links.has("./" + dest), dest);
+  assert.doesNotMatch(body, /run-for-office|local-boards|county-map\/|data-meeting-config|reviewOnly/);
+});
+
+test("new document topics, teams, policies and government sections stay discoverable", () => {
+  const body = read("sitemap.html").split('<main id="main">')[1].split("</main>")[0];
+  const required = {
+    "committees.html": /<(?:article|div class="party-answer") id="([^"]+)"/g,
+    "constitution.html": /id="(article-[iv]+|source-pages)"/g,
+    "platform.html": /id="(topic-\d+)"/g,
+    "government.html": /id="((?:community-|supervisor-district-|beatrice-ward-)[a-z0-9-]+)"|class="(?:gov-office|gov-service|official-row)" id="([^"]+)"/g,
+    "privacy.html": /<section id="([^"]+)"/g,
+    "accessibility.html": /<section id="([^"]+)"/g,
+    "terms.html": /<section id="([^"]+)"/g,
+  };
+  for (const [file, pattern] of Object.entries(required)) {
+    const matches = [...read(file).split('<main id="main">')[1].split("</main>")[0].matchAll(pattern)];
+    assert.ok(matches.length, file);
+    for (const [, id, office] of matches) {
+      const href = "./" + file + "#" + (id || office);
+      assert.ok(body.includes(`href="${href}"`), href);
+    }
+  }
+});
+
 test("production discovery uses the official host and excludes historical/utility routes", () => {
   for (const file of sitePages.filter(file => !file.endsWith("404.html"))) {
     const html = fs.readFileSync(file, "utf8");
@@ -942,7 +1030,7 @@ test("local meetings appear only between the party meeting and the events galler
   assert.match(page, /data-series="party"/);
   assert.doesNotMatch(page.split('id="local-agenda"')[1].split('class="civic-footer"')[0], /<a |view agenda|check agenda/i);
   for (const file of sitePages) {
-    if (path.basename(file)!=="events.html") assert.doesNotMatch(fs.readFileSync(file,"utf8"), /local-meetings|local-agenda/);
+    if (path.basename(file)!=="events.html") assert.doesNotMatch(fs.readFileSync(file,"utf8"), /(?:id="(?:local-meetings|local-agenda)"|(?:src|href)="[.]\/local-meetings\.(?:css|mjs))/);
   }
 });
 

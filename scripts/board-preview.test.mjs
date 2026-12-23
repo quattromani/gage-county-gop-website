@@ -133,3 +133,11 @@ test("each projected seat shows a supported match or an explicit gap", () => {
   assert.ok(boards.find(b=>b.id==="school-freeman").seats.some(r=>r.name==="A.J. Wiese"));
   assert.deepEqual(boards.find(b=>b.id==="village-pickrell").seats.map(r=>r.name),["Kenneth R. Schuster",null]);
 });
+
+test("the public sitemap still leads to the right officials in the board preview", () => {
+  const links = [...read("sitemap.html").matchAll(/href="\.\/government\.html#([\w-]+)"/g)].map(match => match[1]);
+  for (const id of ["district-maps", "directory-sources", "supervisor-district-1", "beatrice-ward-1"]) {
+    assert.ok(links.includes(id), id);
+  }
+  for (const id of links) assert.equal(page.split(`id="${id}"`).length - 1, 1, id);
+});

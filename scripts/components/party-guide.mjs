@@ -20,7 +20,7 @@ export function renderPartyGuide(guide, constitution, government, email, h) {
       `<dt>${h(question)}</dt><dd>${h(answer)}</dd>`).join("");
     return `<details>
       <summary>${h(topic.title)}</summary>
-      <div class="party-answer">
+      <div class="party-answer" id="${h(topic.id)}">
         <dl>${paragraphs}</dl>
         <a class="text-link" href="${h(href)}">${h(topic.action)} ${arrowIcon(href.startsWith("./") ? "right" : "up-right")}</a>
         <p class="party-sources">Party constitution ${topic.articles.map(articleLink).join(" ")}</p>

@@ -21,6 +21,8 @@ Use `assets/web/<category>/<subject>[-<detail>].<format>`. Use WebP for photogra
 
 An ID identifies the content asset and normally matches its filename stem. Code refers to that ID; it does not search for filename fragments. A human title describes the asset. Alt text describes its meaning in context; a title attribute is supplemental and never its replacement. Office titles belong in metadata and visible captions, so filenames need not change when roles change.
 
+Store an event image’s description in its `alt` field in `src/assets.json`. Describe the visible action or setting that distinguishes it from nearby photos. The homepage and gallery share that description. Keep the event name and date in the visible caption. The leadership page takes each portrait name from the current officer record.
+
 ## Originals and compatibility
 
 Captured originals keep their existing names and bytes under `assets/originals/`; their historical inventory remains unchanged. New user-supplied originals receive descriptive names under `assets/originals/user-supplied/`, with the supplied filename and checksum recorded in the register. The new portrait is titled “Max Quattromani, Vice Chair, Gage County GOP.” Its previous website portrait remains archived.

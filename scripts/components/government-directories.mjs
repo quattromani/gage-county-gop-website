@@ -1,3 +1,5 @@
+import { communityId } from "../site-index.mjs";
+
 // District and county contacts stay in the map and county records. This
 // renderer adds the other offices without needing the held board preview.
 export function renderDirectories(data, { h, contacts, phone, sourceLink }) {
@@ -27,7 +29,7 @@ export function renderDirectories(data, { h, contacts, phone, sourceLink }) {
   const communityLink = entry => `<a href="${h(entry.link)}" aria-label="${h(entry.name)} · ${h(entry.label)}">${h(entry.label)}</a>`;
   const {Beatrice: beatrice, "Blue Springs": blueSprings, Wymore: wymore} =
     Object.fromEntries(cities.map(entry => [entry.name, entry]));
-  const city = (entry, text) => `<article class="community-city">
+  const city = (entry, text) => `<article class="community-city" id="${communityId(entry.name)}">
     <h3>${h(entry.name)}</h3>
     <div class="directory-links">${phone(entry)} ${communityLink(entry)}</div>
     ${text}
@@ -43,8 +45,8 @@ export function renderDirectories(data, { h, contacts, phone, sourceLink }) {
         <p class="gov-small">We’re confirming the mayor and one Ward 2 seat. Call City Hall for the latest roster.</p>
         <p class="gov-small">${resource("wyarchive")}</p>`)}
     </div>
-    <h3 class="village-heading">Village offices</h3>
-    <ul class="village-contacts">${villages.map(entry => `<li>
+    <h3 class="village-heading" id="village-offices">Village offices</h3>
+    <ul class="village-contacts">${villages.map(entry => `<li id="${communityId(entry.name)}">
       <strong>${h(entry.name)}</strong>
       ${entry.phone ? phone(entry) : ""}
       ${entry.link ? communityLink(entry) : `<span>${h(entry.address)}</span>`}
