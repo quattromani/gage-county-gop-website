@@ -3,8 +3,20 @@
   "publicBaseUrl": "https://www.gagecountygop.org/",
   "email": "GageCountyGOP.media@gmail.com",
   "partyReveal": "https://partyreveal.com/",
-  "facebook": "https://www.facebook.com/groups/625858163898556",
-  "instagram": "https://www.instagram.com/gagecountygopgroup/",
+  "socialLinks": [
+    {
+      "label": "Facebook group",
+      "icon": "facebook-f",
+      "url": "https://www.facebook.com/groups/625858163898556",
+      "enabled": true
+    },
+    {
+      "label": "Instagram",
+      "icon": "instagram",
+      "url": "https://www.instagram.com/gagecountygopgroup/",
+      "enabled": true
+    }
+  ],
   "meeting": {
     "firstDate": "2026-12-08",
     "recurrence": "second-tuesday-monthly",

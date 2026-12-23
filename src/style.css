@@ -657,12 +657,39 @@ a:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
   gap: 40px;
-  align-items: start;
+  align-items: center;
   padding-bottom: 45px;
 }
-.footer-top p,
-.footer-top > a:last-child {
-  font-size: 12px;
+.footer-top p { margin: 0; font-size: 12px; }
+.footer-contact, .footer-email, .footer-social {
+  display: flex;
+  align-items: center;
+}
+.footer-contact { flex-wrap: wrap; gap: 6px 18px; }
+.footer-email { min-height: 44px; font-size: .875rem; gap: 5px; }
+.footer-social::before {
+  content: "";
+  height: 22px;
+  margin-right: 5px;
+  border-left: 1px solid #bfc6bc;
+}
+.social-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.social-mark {
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+}
+.social-facebook-f { --mark: url("./assets/web/brand/facebook-f.svg"); }
+.social-instagram { --mark: url("./assets/web/brand/instagram.svg"); width: 25px; height: 25px; }
+.social-link:is(:hover, :focus-visible) { color: var(--red); }
+@media (forced-colors: active) {
+  .social-mark { forced-color-adjust: none; background: LinkText; }
 }
 .footer-bottom {
   border-top: 1px solid #bfc6bc;
@@ -1120,7 +1147,7 @@ a:focus-visible {
   .footer-top {
     grid-template-columns: 1fr 1fr;
   }
-  .footer-top > a:last-child {
+  .footer-contact {
     grid-column: 1/-1;
   }
   .resource-grid {
@@ -1286,9 +1313,7 @@ a:focus-visible {
     grid-template-columns: 1fr;
     gap: 25px;
   }
-  .footer-top p {
-    margin: 0;
-  }
+  .footer-contact { column-gap: 12px; }
   .footer-bottom {
     display: block;
   }

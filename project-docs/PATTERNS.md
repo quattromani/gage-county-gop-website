@@ -155,3 +155,11 @@ The footer links to `sitemap.html`. Use `scripts/site-index.mjs` to group the pu
 Use the content for each destination to generate repeated entries. For example, a new village in the government directory receives a matching contact anchor and sitemap link from the same name. Give a new standalone public page one direct entry and group it with related tasks. Keep links to a disclosure on a child inside it so browser fragment navigation reveals the answer. Use the public guide for map searches and keep subapps, private records, redirects, error pages and held previews out of this index. The completed 2026 voter card is a dated reference.
 
 Future header search can use the same groups, labels, hrefs and keywords. Keep the index limited to public fields. Do not export source files or internal notes. The current page adds no search script or data endpoint. The separate `sitemap.xml` continues to list canonical public pages for crawlers. Run `npm run check` after changes.
+
+## Footer social links
+
+Keep the email link and enabled social profiles together in the upper footer. The Facebook mark links to the county party group and the Instagram mark links to @gagecountygopgroup. Each has a 44px keyboard-accessible link. The Contact page uses the same destinations with visible text labels.
+
+Manage profiles in `src/content.json` under `socialLinks`. Only entries with `enabled` set to true reach the footer, Contact page and site index. Before enabling a profile, verify its destination, then rebuild and check the links at phone width.
+
+The SVG marks are unmodified Font Awesome Free 6.7.2 assets by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the attribution inside the files. The asset register records the original URLs and hashes. CSS uses the local SVGs as masks, so displaying the icons requires no third-party scripts or requests.

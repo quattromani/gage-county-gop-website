@@ -20,7 +20,7 @@ export function siteIndex({ content, participation, government, roster, constitu
         link("Our mission", "about.html#mission"),
         link("Party leadership", "about.html#leadership", membership),
         link("Party history", "about.html#history"),
-        link("Contact the county party", "contact.html", ["email", "Facebook", "Instagram"]),
+        link("Contact the county party", "contact.html", ["email", ...content.socialLinks.map(profile => profile.label)]),
         link("Donate", "index.html#donate", ["Givebutter"]),
       ]),
       section("Meetings & events", "events.html", [

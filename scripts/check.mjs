@@ -925,6 +925,25 @@ test("guest speakers belong to one meeting and follow reschedules without leakin
 });
 
 
+test("only enabled social profiles appear in the footer and on Contact", () => {
+  const active = content.socialLinks.filter(profile => profile.enabled);
+  assert.ok(active.some(profile => profile.icon === "facebook-f"));
+  for (const file of sitePages) {
+    const html = fs.readFileSync(file, "utf8");
+    const footer = html.split('<footer class="site-footer"')[1].split('</footer>')[0];
+    const contact = path.basename(file) === "contact.html";
+    assert.equal(footer.split('class="social-link"').length - 1, active.length, file);
+    for (const {label, icon, url, enabled} of content.socialLinks) {
+      assert.equal(html.split(`href="${h(url)}"`).length - 1, enabled ? (contact ? 2 : 1) : 0, file);
+      if (!enabled) continue;
+      assert.ok(footer.includes(`href="${h(url)}" aria-label="Gage County GOP ${h(label)}"`), file);
+      assert.ok(footer.includes(`class="social-mark social-${icon}" aria-hidden="true"`), file);
+      assert.ok(read("style.css").includes(`./assets/web/brand/${icon}.svg`), icon);
+      assert.ok(read("assets/web/brand/" + icon + ".svg").includes("Font Awesome Free"), icon);
+    }
+  }
+});
+
 test("the footer links to the HTML sitemap and the XML sitemap lists it", () => {
   for (const file of sitePages) {
     const html = fs.readFileSync(file,"utf8");

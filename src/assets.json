@@ -445,6 +445,28 @@
       "derivation": "Owner reattached the styled QR November 23, 2026. Built-in image editing replaced the distressed center artwork with a clean partial R badge, retaining the supplied code design and colored finders. Independent ZXing decoding verified the approved clean campaign URL at 1254, 1024, 600, 360, 240, 180, 148, 128 and 104 pixels. No payment submitted. Display derivative capped at 640px for the site; the 1254px edited master is preserved.",
       "generator": "scripts/build-donation-qr.py",
       "displayMaxWidth": 640
+    },
+    {
+      "id": "facebook-f",
+      "title": "Facebook social link icon",
+      "sourcePath": "assets/originals/external/facebook-f.svg",
+      "webPath": "assets/web/brand/facebook-f.svg",
+      "sourceSha256": "916cd0bd434ad188a40db799d4a4b58f7478df99fb67470bbe6720fabed17ce4",
+      "sourceUrl": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.7.2/svgs/brands/facebook-f.svg",
+      "creator": "Fonticons, Inc. (Font Awesome Free 6.7.2)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "instagram",
+      "title": "Instagram social link icon",
+      "sourcePath": "assets/originals/external/instagram.svg",
+      "webPath": "assets/web/brand/instagram.svg",
+      "sourceSha256": "ed4cc22a7d9483ea8a651b095644f4bbdd4851d832daaea516f752ab6835ad16",
+      "sourceUrl": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.7.2/svgs/brands/instagram.svg",
+      "creator": "Fonticons, Inc. (Font Awesome Free 6.7.2)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     }
   ]
 }
