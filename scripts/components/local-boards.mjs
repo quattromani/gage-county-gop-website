@@ -132,7 +132,7 @@ export function renderBoardPreview(root, h, government, partyEmail) {
         <p>Find board members, check their terms, and see when seats come up for election.</p>
         ${selector}
         <nav data-board-index aria-label="All local boards">${Object.entries(labels).map(([kind,label]) =>
-          `<h3>${label}${group(kind).length > 1 ? " boards" : ""}</h3>${group(kind).map(b => link(b)).join(" ")}`).join("")}</nav>
+          `<h3${kind === "school" ? ' id="school-boards"' : ""}>${label}${group(kind).length > 1 ? " boards" : ""}</h3>${group(kind).map(b => link(b)).join(" ")}`).join("")}</nav>
         <p class="board-date">Records checked ${checked}</p>
         <a class="text-link" href="./committees.html#run-for-office">See seats coming up in ${year} ${arrowIcon("right")}</a>
       </div>

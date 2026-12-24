@@ -31,3 +31,13 @@ The public capture cannot supply private Squarespace drafts, original layered ar
 ## Donation destination, November 20, 2026
 
 The user requested reuse of the Venmo QR published on the live homepage. A read-only inspection confirmed that its image URL matches the preserved venmogop.jpg. ZXing decoded the 94-byte destination; the original URL is retained exactly in src/content.json. The clean PNG re-renders the decoded module matrix. A desktop visit redirects to the generic Venmo homepage, so the mobile recipient and completed payment flow remain unverified. No payment was made. The unfinished donation-page template remains excluded.
+
+## December 2026 follow-up
+
+The About timeline gives each year a stable destination. The 2022–24 account comes from the captured [history](../source-snapshot/history.html). The [2024 page](../source-snapshot/2024.html) also identifies the dunk tank volunteers and explicitly dates the October meeting account to 2025. The [events page](../source-snapshot/events.html) supplies the 2026 sequence and fundraiser announcement. The advertised fundraiser and speakers are described as planned. The historical officer election belongs to 2025, separate from the current leadership roster.
+
+The gallery and homepage share captions in [content.json](../src/content.json). The two Homestead and fair display images with 2024 filenames and 2025 labels have no year in their captions. The undated parade pair stays undated. The 2024 gathering photos do not establish which gathering they show, and the dunk tank photos do not establish the volunteers’ identities.
+
+The [state party constitution page](https://ne.gop/resources/constitution/) links to the August 16, 2025 PDF and the amendment history. Recheck the PDF link and amendment date there when updating Resources. The county constitution remains the primary result for a general constitution search.
+
+The former year pages contain material from more than one year. Send readers to the corresponding year in the timeline, where they can read adjoining entries. The committee and convention addresses lead to their individual answers on Get involved. The former References page leads to State party on Resources.

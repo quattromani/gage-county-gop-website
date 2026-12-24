@@ -114,11 +114,7 @@ const governmentBanner = `<section class="government-banner" aria-labelledby="go
 const home = `<section class="hero"><div class="hero-copy"><p class="eyebrow"><span class="red-line"></span> Gage County Republican Party</p><h1>Your county.<br>Your party.<br><em>Your connection.</em></h1><p>Come to a meeting, share your ideas, and find a way to take part in the Gage County Republican Party.</p><div class="actions"><a class="button" href="./events.html#meeting">Come to the next meeting ${arrowIcon("right")}</a><a class="text-link" href="./committees.html">Explore ways to help ${arrow}</a></div><div class="hero-note">New here? You’re welcome. No RSVP required.</div></div><figure class="hero-image">${img("gage-county-courthouse-memorial-day-2012", { eager: true })}<figcaption><span>Gage County Courthouse, Beatrice</span><span class="photo-credit">Photo: <a href="${h(courthouse.sourceUrl)}">${h(courthouse.creator)}</a> / <a href="${h(courthouse.licenseUrl)}">${h(courthouse.license)}</a></span></figcaption></figure></section>
 <section class="wrap section home-meeting" aria-labelledby="home-meeting-title"><div><p class="eyebrow">Join us</p><h2 id="home-meeting-title">Come as you are.<br>Start with a meeting.</h2><p class="body-copy">Meet the people behind the county party, hear what’s happening, and bring your questions and ideas.</p><p>Newcomers are welcome. You can attend without an invitation, RSVP, or existing membership.</p><a class="text-link" href="./events.html#meeting">Meeting details & directions ${arrow}</a></div>${meeting}</section>
 <section class="quick-strip" aria-label="Quick access"><div class="quick-strip-inner">${content.homeQuickLinks.map((link, index) => `<a${index === 0 ? ' class="quick-featured"' : ""} href="./${h(link.href)}"><span class="quick-number">${String(index + 1).padStart(2, "0")}</span><span>${h(link.title)}<small>${h(link.description)}</small></span>${arrow}</a>`).join("")}</div></section>
-<section class="wrap section home-community"><div class="section-heading"><div><p class="eyebrow">People. Places. Participation.</p><h2>A local organization.<br>A shared place to start.</h2></div><a class="text-link" href="./about.html">Meet the county party ${arrow}</a></div><p class="body-copy">From meetings to the fair booth and local parades, there are different ways to take part.</p><div class="photo-grid">${[
-  ["2026-wilber-czech-festival-parade", "2026 Wilber Czech Festival"],
-  ["2026-county-convention-02", "2026 county convention"],
-  ["2026-county-fair-booth", "2026 county fair booth"],
-].map(([id,caption]) => `<figure class="community-photo">${img(id)}<figcaption>${caption}</figcaption></figure>`).join("")}</div><a class="text-link gallery-route" href="./events.html#gallery">See community photos ${arrow}</a></section>
+<section class="wrap section home-community"><div class="section-heading"><div><p class="eyebrow">People. Places. Participation.</p><h2>A local organization.<br>A shared place to start.</h2></div><a class="text-link" href="./about.html">Meet the county party ${arrow}</a></div><p class="body-copy">From meetings to the fair booth and local parades, there are different ways to take part.</p><div class="photo-grid">${["2026-wilber-czech-festival-parade", "2026-county-convention-02", "2026-county-fair-booth"].map(id => `<figure class="community-photo">${img(id)}<figcaption>${h(content.gallery[id])}</figcaption></figure>`).join("")}</div><a class="text-link gallery-route" href="./events.html#gallery">See community photos ${arrow}</a></section>
 ${renderStayInformed(intake, h)}${governmentBanner}${donationBand}${renderElectionReferences(content.homeElectionReferences, content.partyReveal, h, arrow)}<section class="contact-band wrap"><div><p class="eyebrow">Questions or ideas?</p><h2>Start a conversation.</h2></div><a class="text-link" href="./contact.html">Contact the county party ${arrow}</a></section>`;
 const portraitFallback = `<svg class="leader-silhouette" aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">
   <circle cx="100" cy="91" r="47"/>
@@ -133,60 +129,28 @@ const about =
     "Rooted in Gage County.",
     "The mission, people, and history of the county Republican organization.",
   ) +
-  `<section class="wrap section prose-grid" id="mission"><div><p class="eyebrow">Our mission</p><h2>What the party is here to do.</h2></div><blockquote class="mission-statement">${paragraphs("vision")}</blockquote></section><section class="wrap section" id="leadership"><div class="section-heading"><div><p class="eyebrow">Leadership</p><h2>Meet the executive officers.</h2></div></div><div class="leader-grid">${leaders}</div></section><section class="soft-section"><div class="wrap section prose-grid" id="history"><div><p class="eyebrow">Our history</p><h2>Re-established in 2022.</h2></div><div class="prose">${content.history.map((text) => `<p>${h(text)}</p>`).join("")}</div></div></section><section class="wrap section"><p><a class="button" href="./committees.html">Explore ways to get involved ${arrow}</a></p><p class="eyebrow">How the party works</p><h2>Organization & governing documents.</h2><div class="resource-grid"><a href="./resources.html#organization"><h3>Party organization</h3><p>Governing committees, representation, and convention.</p>${arrow}</a><a href="./constitution.html"><h3>County constitution</h3><p>Read the governing document as text, with original scans linked below.</p>${arrow}</a><a href="./platform.html"><h3>Party platform</h3><p>Read the complete platform by topic.</p>${arrow}</a></div></section>`;
-const galleryIds = [
-  "2026-wilber-czech-festival-parade",
-  "2026-county-convention-01",
-  "2026-county-convention-02",
-  "2026-county-fair-booth",
-  "parade-gathering-01",
-  "parade-float-01",
-  "community-display-01",
-  "homestead-parade-01",
-  "2025-10-county-gop-meeting",
-  "community-event-01",
-  "community-gathering-01",
-  "community-celebration-01",
-  "county-fair-dunk-tank-01",
-  "county-fair-dunk-tank-02",
-  "barbecue-fundraiser-artwork",
-  "2026-fundraiser-flyer",
-];
-const galleryNames = [
-  "2026 Wilber Czech Festival",
-  "2026 county convention",
-  "2026 county convention",
-  "2026 county fair booth",
-  "Parade gathering",
-  "Parade float",
-  "Community display",
-  "Homestead parade",
-  "October 2025 meeting",
-  "Community event",
-  "Community gathering",
-  "Community celebration",
-  "County fair dunk tank",
-  "County fair dunk tank",
-  "Fundraiser artwork",
-  "2026 fundraiser flyer",
-];
+  `<section class="wrap section prose-grid" id="mission"><div><p class="eyebrow">Our mission</p><h2>What the party is here to do.</h2></div><blockquote class="mission-statement">${paragraphs("vision")}</blockquote></section><section class="wrap section" id="leadership"><div class="section-heading"><div><p class="eyebrow">Leadership</p><h2>Meet the executive officers.</h2></div></div><div class="leader-grid">${leaders}</div></section><section class="soft-section"><div class="wrap section prose-grid" id="history"><div><p class="eyebrow">Our history</p><h2>The county party through the years.</h2><a class="text-link" href="./events.html#gallery">See community photos ${arrowIcon("right")}</a></div>
+    <div class="prose party-history">${content.history.map(({year, paragraphs}) => `<article id="history-${year}"><h3>${year}</h3>${paragraphs.map(text => `<p>${h(text)}</p>`).join("")}</article>`).join("")}</div></div></section><section class="wrap section"><p><a class="button" href="./committees.html">Explore ways to get involved ${arrow}</a></p><p class="eyebrow">How the party works</p><h2>Organization & governing documents.</h2><div class="resource-grid"><a href="./resources.html#organization"><h3>Party organization</h3><p>Governing committees, representation, and convention.</p>${arrow}</a><a href="./constitution.html"><h3>County constitution</h3><p>Read the governing document as text, with original scans linked below.</p>${arrow}</a><a href="./platform.html"><h3>Party platform</h3><p>Read the complete platform by topic.</p>${arrow}</a></div></section>`;
 const schedule = calendarConfig();
 const events =
   `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
   renderLocalMeetings(schedule, content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
-  `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id)}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
+  `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><a class="text-link" href="./about.html#history">Read the county party’s history ${arrowIcon("right")}</a><div class="gallery">${Object.entries(content.gallery).map(([id, caption]) => `<figure><a href="${asset(id)}">${img(id)}</a><figcaption>${h(caption)}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
   if (!source || !assetsBySource.has(sourcePath))
     throw Error(`Missing constitution source: ${sourcePath}`);
   return source;
 });
+const stateConstitution = content.stateParty.constitution;
 const resources = pageHero("Resources", "Find the reference you need.", "Party documents, organization information, and a guide to local, state, and federal government.") +
   `<section class="wrap section" id="documents"><p class="eyebrow">Party documents</p><div class="resource-grid"><a href="./platform.html"><h2>Platform</h2><p>Party positions, organized by topic.</p>${arrow}</a><a href="./constitution.html"><h2>Constitution</h2><p>The complete governing document, with original scans.</p>${arrow}</a><a href="./government.html"><h2>${h(governmentSource.title)}</h2><p>Find local offices and contact your state and federal representatives.</p>${arrow}</a></div></section><section class="soft-section" id="organization"><div class="wrap section"><p class="eyebrow">Party organization</p><h2>How the party is organized.</h2><p class="body-copy">The constitution sets out the party’s governing procedures, officer elections, and delegate requirements.</p><p>Looking for ways to help? <a href="./committees.html">Explore involvement opportunities.</a></p><div class="disclosures">${[
   ["County committee", "The county committee manages party affairs and represents the county’s supervisor districts."],
   ["Executive committee", "The executive committee consists of the chair, vice chair, secretary, and treasurer."],
   ["County convention", "Read the constitution for convention procedures, delegate requirements, and officer elections."],
-].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section" id="state-party"><p class="eyebrow">State party</p><a class="text-link" href="${h(content.stateParty.url)}">${h(content.stateParty.name)} ${arrowIcon("up-right")}</a></section>`;
+].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section" id="state-party"><p class="eyebrow">State party</p><h2><a href="${h(content.stateParty.url)}">${h(content.stateParty.name)} ${arrowIcon("up-right")}</a></h2>
+    <div id="state-constitution"><a class="text-link" href="${h(stateConstitution.pdf)}">${h(stateConstitution.title)} (PDF) ${arrowIcon("up-right")}</a>
+    <p>Amended ${h(stateConstitution.amended)}. <a href="${h(stateConstitution.page)}">View amendments on the state party website</a>.</p></div></section>`;
 const opportunities = participation;
 const participationShortcuts = `<nav class="participation-jumps" aria-label="Get involved sections">
   <a class="text-link" href="#volunteer-teams">Volunteer teams ${arrowIcon("down")}</a>
@@ -370,12 +334,13 @@ console.log(
 const legacyRoutes = JSON.parse(fs.readFileSync(path.join(root, "src/legacy-routes.json")));
 for (const [slug, route] of Object.entries(legacyRoutes)) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw Error(`Invalid legacy route: ${slug}`);
-  const target = new URL(route.target === "index.html" ? "" : route.target, content.publicBaseUrl).href;
-  const relative = `../${route.target}`;
+  const destination = boards && route.boardsTarget ? route.boardsTarget : route.target;
+  const target = new URL(destination === "index.html" ? "" : destination, content.publicBaseUrl).href;
+  const relative = `../${destination}`;
   const directory = path.join(out, slug);
   fs.mkdirSync(directory, { recursive: true });
-  const title = route.notice ? "Government references" : "Page moved";
-  fs.writeFileSync(path.join(directory, "index.html"), openExternalLinksInNewTabs(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${title} | Gage County GOP</title><link rel="canonical" href="${h(target)}">${route.notice ? "" : `<meta http-equiv="refresh" content="0;url=${h(relative)}">`}<link rel="stylesheet" href="../style.css?v=${assetVersion("style.css")}"></head><body><main id="main" class="wrap section prose"><h1>${title}</h1><p>${h(route.notice || "Continue to the current page on the Gage County Republican Party website.")}</p><a class="button" href="${h(relative)}">${route.notice ? "Open the government guide" : "Continue to the current page"}</a><p><a href="../index.html">Gage County GOP home</a></p></main></body></html>`, content.publicBaseUrl));
+  const title = "Page moved";
+  fs.writeFileSync(path.join(directory, "index.html"), openExternalLinksInNewTabs(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${title} | Gage County GOP</title><link rel="canonical" href="${h(target)}"><meta http-equiv="refresh" content="0;url=${h(relative)}"><link rel="stylesheet" href="../style.css?v=${assetVersion("style.css")}"></head><body><main id="main" class="wrap section prose"><h1>${title}</h1><p>Continue to the current page on the Gage County Republican Party website.</p><a class="button" href="${h(relative)}">Continue to the current page</a><p><a href="../index.html">Gage County GOP home</a></p></main></body></html>`, content.publicBaseUrl));
 }
 const primaryPages = fs.readdirSync(out).filter(file => file.endsWith(".html") && file !== "404.html");
 const sitemap = primaryPages.map(file => `<url><loc>${h(new URL(file === "index.html" ? "" : file, content.publicBaseUrl).href)}</loc></url>`).join("");

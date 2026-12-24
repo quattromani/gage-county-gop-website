@@ -1031,13 +1031,14 @@ test("production discovery uses the official host and excludes historical/utilit
   assert.doesNotMatch(sitemap, /404.html|vote-2026|archive|county-map/);
   assert.ok(read("robots.txt").includes(new URL("sitemap.xml", content.publicBaseUrl).href));
 });
-test("old public addresses retain explicit destinations or an honest reference landing", () => {
+test("old public addresses lead directly to existing destinations", () => {
   for (const [slug, route] of Object.entries(legacyRoutes)) {
     const html = read(`${slug}/index.html`);
     assert.ok(html.includes(`href="../${route.target}"`));
     assert.match(html, /name="robots" content="noindex, follow"/);
-    assert.equal(/http-equiv="refresh"/.test(html), !route.notice);
-    if (route.notice) assert.ok(html.includes(route.notice));
+    assert.ok(html.includes(`http-equiv="refresh" content="0;url=../${route.target}"`), slug);
+    const [file, anchor] = route.target.split("#");
+    if (anchor) assert.ok(read(file).includes(`id="${anchor}"`), slug);
   }
 });
 
@@ -1156,3 +1157,18 @@ test("calendar text escapes punctuation and folds long UTF-8 lines", () => {
 });
 
 checkSearch(read, false);
+
+test("history, photo captions and the state constitution are available from public pages", () => {
+  const about = read("about.html");
+  for (const entry of content.history) assert.ok(about.includes(`id="history-${entry.year}"`));
+  assert.match(about, /October 7 meeting[^]*Mary Jane Truemper/);
+  assert.ok(about.includes('href="./events.html#gallery"'));
+  const events = read("events.html");
+  assert.ok(events.includes('href="./about.html#history"'));
+  assert.equal(Object.keys(content.gallery).length, 16);
+  for (const caption of Object.values(content.gallery)) assert.ok(events.includes(`<figcaption>${h(caption)}</figcaption>`));
+  const resources = read("resources.html");
+  const {pdf, page, amended} = content.stateParty.constitution;
+  assert.ok(resources.includes(amended));
+  for (const url of [pdf, page]) assert.ok(resources.includes(`href="${url}" target="_blank"`));
+});

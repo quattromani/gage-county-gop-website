@@ -3,28 +3,28 @@
     "target": "index.html"
   },
   "vision": {
-    "target": "about.html"
+    "target": "about.html#mission"
   },
   "contact": {
     "target": "contact.html"
   },
   "county-offices": {
-    "target": "government.html"
+    "target": "government.html#county-offices"
   },
   "endorsements": {
     "target": "endorsements.html"
   },
   "leadership": {
-    "target": "about.html"
+    "target": "about.html#leadership"
   },
   "2025": {
-    "target": "events.html"
+    "target": "about.html#history-2025"
   },
   "2024": {
-    "target": "events.html"
+    "target": "about.html#history-2024"
   },
   "organization": {
-    "target": "resources.html#organization"
+    "target": "committees.html#executive-committee"
   },
   "articles": {
     "target": "constitution.html"
@@ -33,25 +33,25 @@
     "target": "index.html#donate"
   },
   "new-page-1": {
-    "target": "resources.html#organization"
+    "target": "committees.html#county-committee"
   },
   "nebraska-platform": {
     "target": "platform.html"
   },
   "history": {
-    "target": "about.html"
+    "target": "about.html#history"
   },
   "county-covention": {
-    "target": "resources.html#organization"
+    "target": "committees.html#county-convention"
   },
   "organization-2": {
-    "target": "resources.html"
+    "target": "resources.html#state-party"
   },
   "new-dropdown": {
-    "target": "about.html"
+    "target": "about.html#mission"
   },
   "organization-1": {
-    "target": "resources.html#organization"
+    "target": "committees.html#county-convention"
   },
   "events": {
     "target": "events.html"
@@ -63,7 +63,7 @@
     "target": "government.html#communities"
   },
   "school-boards": {
-    "target": "government.html",
-    "notice": "School board listings are under review. Use the government map to find your school district by address."
+    "target": "government.html#government-map",
+    "boardsTarget": "government.html#school-boards"
   }
 }

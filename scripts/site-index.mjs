@@ -2,7 +2,7 @@
 // Only include reviewed labels, destinations and terms. Never serialize whole source records.
 export function siteIndex({ boards, content, participation, government, roster, constitution, topics, policies }) {
   const link = (label, href, keywords = []) => ({ label, href: "./" + href, keywords });
-  const section = (label, href, links) => ({ ...link(label, href), links });
+  const section = (label, href, links, keywords) => ({ ...link(label, href, keywords), links });
   const gov = (label, id, terms) => link(label, "government.html#" + id, terms);
   const office = entry => gov(entry.title, entry.id, [
     ...(entry.id === "assessor" ? ["property taxes", "property assessment", "home value"] : []),
@@ -24,6 +24,7 @@ export function siteIndex({ boards, content, participation, government, roster, 
         link("Our mission", "about.html#mission"),
         link("Party leadership", "about.html#leadership", membership),
         link("Party history", "about.html#history"),
+        ...content.history.map(({year}) => link("County party in " + year, "about.html#history-" + year)),
         link("Contact the county party", "contact.html", ["email", ...content.socialLinks.map(profile => profile.label)]),
         link("Donate", "index.html#donate", ["Givebutter", "donation", "donations", "contribute", "give money"]),
       ]),
@@ -49,6 +50,7 @@ export function siteIndex({ boards, content, participation, government, roster, 
       ]),
       section("Resources & elections", "resources.html", [
         link(content.stateParty.name, "resources.html#state-party", ["Nebraska GOP", "NEGOP", "state party"]),
+        link(content.stateParty.constitution.title, "resources.html#state-constitution", ["state party constitution", "NEGOP constitution", "state constitution amendments"]),
         link("Party document overview", "resources.html#documents"),
         link("County party structure", "resources.html#organization"),
         link("Endorsement process", "endorsements.html"),
@@ -86,7 +88,7 @@ export function siteIndex({ boards, content, participation, government, roster, 
       section("County constitution", "constitution.html", [
         ...constitution.articles.map(article => link(article.heading.replace(/^ARTICLE /, "Article "), "constitution.html#" + article.id)),
         link("Original scanned pages", "constitution.html#source-pages"),
-      ]),
+      ], ["constitution", "county party constitution"]),
       section("Party platform", "platform.html", topics.map(({title}, i) =>
         link(title.charAt(0) + title.slice(1).toLowerCase().replace(/\bamericans\b/, "Americans"), "platform.html#topic-" + i))),
     ]},

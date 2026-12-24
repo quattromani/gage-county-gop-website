@@ -7,10 +7,13 @@
   const profiles = [...root.querySelectorAll(".board-profile")];
   const options = [...select.options];
   const byId = new Map(profiles.map(p => [p.id,p]));
-  const targetBoard = id => byId.get(id) || document.getElementById(id)?.closest(".board-profile");
   const selected = new Map();
   const byNumber = new Map(profiles.filter(p => p.dataset.school).map(p => [p.dataset.school,p]));
   const first = kind => profiles.find(p => p.dataset.kind === kind);
+  // The old school directory lands on the school picker; without scripts its
+  // fragment points to the school list in the complete board index.
+  const targetBoard = id => id === "school-boards" ? first("school")
+    : byId.get(id) || document.getElementById(id)?.closest(".board-profile");
   const label = {school:"School district", village:"Village", township:"Township"};
 
   function show(profile) {
@@ -42,7 +45,7 @@
     const profile = targetBoard(id);
     if (!profile) return;
     show(profile);
-    const row = profile.id !== id ? document.getElementById(id) : null;
+    const row = profile.id !== id && id !== "school-boards" ? document.getElementById(id) : null;
     (row || root.querySelector("#boards-heading")).focus({preventScroll:true});
     (row || root).scrollIntoView({block:row ? "center" : "start",behavior:"instant"});
   }

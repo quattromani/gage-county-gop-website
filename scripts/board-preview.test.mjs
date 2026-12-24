@@ -157,3 +157,10 @@ test("the public sitemap still leads to the right officials in the board preview
 });
 
 checkSearch(read, true);
+
+test("the former school directory opens the school board list in the preview", () => {
+  const legacy = read("school-boards/index.html");
+  assert.ok(legacy.includes('http-equiv="refresh" content="0;url=../government.html#school-boards"'));
+  assert.ok(legacy.includes('href="../government.html#school-boards"'));
+  assert.ok(page.includes('id="school-boards">School boards</h3>'));
+});

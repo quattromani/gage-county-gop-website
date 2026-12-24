@@ -30,6 +30,8 @@ export function checkSearch(read, preview) {
     assert.equal(first("Nebraska GOP"),"./resources.html#state-party");
     assert.equal(first("register to vote"),"./government.html#clerk");
     assert.equal(first("donation"),"./index.html#donate");
+    assert.equal(first("state party constitution"), "./resources.html#state-constitution");
+    assert.ok(search("Truemper").some(r => r.href === "./about.html#history-2025"));
     assert.equal(first("sitemap"),"./sitemap.html#explore");
     assert.equal(first("survey grid"),"./government.html#government-map");
     assert.equal(first("constitution"),"./constitution.html");

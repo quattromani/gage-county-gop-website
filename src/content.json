@@ -5,7 +5,13 @@
   "partyReveal": "https://partyreveal.com/",
   "stateParty": {
     "name": "Nebraska Republican Party",
-    "url": "https://ne.gop/"
+    "url": "https://ne.gop/",
+    "constitution": {
+      "title": "Nebraska Republican Party Constitution",
+      "pdf": "https://ne.gop/wp-content/uploads/sites/32/2025/10/NEGOP-Constitution-8-16-25-1.pdf",
+      "amended": "August 16, 2025",
+      "page": "https://ne.gop/resources/constitution/"
+    }
   },
   "socialLinks": [
     {
@@ -77,10 +83,58 @@
     }
   ],
   "history": [
-    "The Gage County Republican Party was re-established in 2022. Members attended the state convention, organized a fair booth, and took part in parades and other local activities.",
-    "A November 2023 fundraiser helped build connections and support the party\u2019s mission. The county party held a convention in March 2024 and elected its executive officers.",
-    "In 2024, the party participated in the Homestead Parade and Czech Days Parade, held a dunk booth at the Gage County Fair, and gathered for an election-night celebration."
+    {
+      "year": 2022,
+      "paragraphs": [
+        "Members re-established the Gage County Republican Party, attended the state convention, organized a fair booth, and took part in local parades."
+      ]
+    },
+    {
+      "year": 2023,
+      "paragraphs": [
+        "The county party held a fundraiser in November to bring supporters together."
+      ]
+    },
+    {
+      "year": 2024,
+      "paragraphs": [
+        "At the March county convention, delegates elected a chair, vice chair, secretary, and treasurer. Members joined the Homestead Days and Wilber Czech Days parades and gathered on election night.",
+        "At the Gage County Fair, State Sen. Myron Dorn and County Supervisor Emily Haxby volunteered for the party’s dunk tank."
+      ]
+    },
+    {
+      "year": 2025,
+      "paragraphs": [
+        "Members took part in the Homestead Parade and staffed a booth at the Gage County Fair.",
+        "At the October 7 meeting, Nebraska Republican Party Chair Mary Jane Truemper explained how the county party works with the state and national parties. The Social Media Committee showed members how to find elected officials on the website and shared updates to the Facebook group. Members elected Dennis Applegarth chair and Leland Baumfalk vice chair."
+      ]
+    },
+    {
+      "year": 2026,
+      "paragraphs": [
+        "The county party held its convention in April, joined the Homestead Parade in June, and staffed a booth at the Gage County Fair in July. On July 14, monthly meetings moved to the second Tuesday.",
+        "In August, the county party entered a float in the Wilber Czech Festival parade. The party advertised a barbecue fundraiser for August 29 at Biggs Bar and Grill in Beatrice."
+      ]
+    }
   ],
+  "gallery": {
+    "2026-wilber-czech-festival-parade": "The county party’s float at the Wilber Czech Festival, August 2026",
+    "2026-county-convention-01": "A speaker addresses the county convention, April 2026",
+    "2026-county-convention-02": "Attendees at the Gage County Republican Convention, April 2026",
+    "2026-county-fair-booth": "The party’s booth at the Gage County Fair, July 2026",
+    "parade-gathering-01": "The county party’s parade team gathers by the float",
+    "parade-float-01": "A parade float celebrates America’s 250th anniversary",
+    "community-display-01": "The Gage County GOP information table at the county fair",
+    "homestead-parade-01": "County party members at the Homestead Parade",
+    "2025-10-county-gop-meeting": "The October 7, 2025, meeting with state party chair Mary Jane Truemper",
+    "community-event-01": "A speaker takes the microphone at a 2024 party gathering",
+    "community-gathering-01": "A group portrait at a 2024 party gathering",
+    "community-celebration-01": "Guests at a 2024 party celebration",
+    "county-fair-dunk-tank-01": "A volunteer takes a turn in the dunk tank at the 2024 Gage County Fair",
+    "county-fair-dunk-tank-02": "A young visitor tries the dunk tank target at the 2024 fair",
+    "barbecue-fundraiser-artwork": "Artwork for the August 2026 barbecue fundraiser",
+    "2026-fundraiser-flyer": "The August 29, 2026, fundraiser flyer listed Sen. Pete Ricketts and Rod Edwards as guests."
+  },
   "homeQuickLinks": [
     {
       "href": "committees.html",
