@@ -77,7 +77,7 @@ if (!/^GTM-[A-Z0-9]+$/.test(analytics.containerId) || !/^G-[A-Z0-9]+$/.test(anal
   throw new Error("Analytics IDs and production host must match the configured website.");
 }
 const boards = boardPreview
-  ? (await import("./components/local-boards.mjs")).renderBoardPreview(root, h, governmentSource, content.email)
+  ? (await import("./components/local-boards.mjs")).renderBoardPreview(root, h, governmentSource, content.email, content.stateParty.training)
   : null;
 const meetingInfo = nextMeeting(content.meeting);
 const stripMeeting = meetingNotice(content.meeting);
@@ -135,6 +135,7 @@ const schedule = calendarConfig();
 const events =
   `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
   renderLocalMeetings(schedule, content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
+  `<div class="wrap" id="state-events"><p><a class="text-link" href="${h(content.stateParty.events)}">Nebraska GOP statewide events calendar ${arrowIcon("up-right")}</a></p></div>` +
   `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><a class="text-link" href="./about.html#history">Read the county party’s history ${arrowIcon("right")}</a><div class="gallery">${Object.entries(content.gallery).map(([id, caption]) => `<figure><a href="${asset(id)}">${img(id)}</a><figcaption>${h(caption)}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
@@ -142,15 +143,33 @@ const constitution = constitutionSource.sourcePages.map((sourcePath) => {
     throw Error(`Missing constitution source: ${sourcePath}`);
   return source;
 });
-const stateConstitution = content.stateParty.constitution;
-const resources = pageHero("Resources", "Find the reference you need.", "Party documents, organization information, and a guide to local, state, and federal government.") +
+const { stateParty, voting } = content;
+const stateConstitution = stateParty.constitution;
+const votingResources = `<section class="wrap section" id="voting">
+  <p class="eyebrow">Voting information</p><h2>Get ready to vote.</h2>
+  <div class="resource-grid">
+    <a href="${h(voting.register)}"><h3>Register to vote</h3><p>Register online in Nebraska or update your name, address or party affiliation.</p>${arrowIcon("up-right")}</a>
+    <a href="${h(voting.lookup)}"><h3>Find your polling place</h3><p>Check your voter registration and see where to vote on Election Day.</p>${arrowIcon("up-right")}</a>
+    <a href="${h(governmentSource.sources.elections.url)}"><h3>Gage County Election Office</h3><p>Ask about election dates, deadlines and early voting.</p>${arrowIcon("up-right")}</a>
+  </div>
+  <p>For help planning your vote, see the <a href="${h(stateParty.voting)}">Nebraska GOP voter guide</a>.</p>
+</section>`;
+const stateLinks = [
+  ["State party platform", stateParty.platform],
+  ["Republican elected officials", stateParty.officials],
+  ["Find a county Republican Party", stateParty.counties],
+  ["Statewide events calendar", stateParty.events],
+  ["Contact the state party", stateParty.contact],
+];
+const resources = pageHero("Resources", "Find the reference you need.", "Register to vote, find your polling place and explore county and state party documents.") +
   `<section class="wrap section" id="documents"><p class="eyebrow">Party documents</p><div class="resource-grid"><a href="./platform.html"><h2>Platform</h2><p>Party positions, organized by topic.</p>${arrow}</a><a href="./constitution.html"><h2>Constitution</h2><p>The complete governing document, with original scans.</p>${arrow}</a><a href="./government.html"><h2>${h(governmentSource.title)}</h2><p>Find local offices and contact your state and federal representatives.</p>${arrow}</a></div></section><section class="soft-section" id="organization"><div class="wrap section"><p class="eyebrow">Party organization</p><h2>How the party is organized.</h2><p class="body-copy">The constitution sets out the party’s governing procedures, officer elections, and delegate requirements.</p><p>Looking for ways to help? <a href="./committees.html">Explore involvement opportunities.</a></p><div class="disclosures">${[
   ["County committee", "The county committee manages party affairs and represents the county’s supervisor districts."],
   ["Executive committee", "The executive committee consists of the chair, vice chair, secretary, and treasurer."],
-  ["County convention", "Read the constitution for convention procedures, delegate requirements, and officer elections."],
-].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section" id="state-party"><p class="eyebrow">State party</p><h2><a href="${h(content.stateParty.url)}">${h(content.stateParty.name)} ${arrowIcon("up-right")}</a></h2>
+  ["County convention", "See how to register as a delegate and when the county convention meets.", "./committees.html#delegate", "How to become a delegate"],
+].map(([title,text,url = "./constitution.html",label = "Read the constitution"]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="${h(url)}">${h(label)}</a></div></details>`).join("")}</div></div></section>${votingResources}<section class="soft-section" id="election-references"><div class="wrap section"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></div></section><section class="wrap section" id="state-party"><p class="eyebrow">State party</p><h2><a href="${h(content.stateParty.url)}">${h(content.stateParty.name)} ${arrowIcon("up-right")}</a></h2>
+    <div class="prose-grid"><ul class="state-links">${stateLinks.map(([label,url]) => `<li><a href="${h(url)}">${h(label)} ${arrowIcon("up-right")}</a></li>`).join("")}</ul>
     <div id="state-constitution"><a class="text-link" href="${h(stateConstitution.pdf)}">${h(stateConstitution.title)} (PDF) ${arrowIcon("up-right")}</a>
-    <p>Amended ${h(stateConstitution.amended)}. <a href="${h(stateConstitution.page)}">View amendments on the state party website</a>.</p></div></section>`;
+    <p>Amended ${h(stateConstitution.amended)}. <a href="${h(stateConstitution.page)}">View amendments on the state party website</a>.</p></div></div></section>`;
 const opportunities = participation;
 const participationShortcuts = `<nav class="participation-jumps" aria-label="Get involved sections">
   <a class="text-link" href="#volunteer-teams">Volunteer teams ${arrowIcon("down")}</a>
@@ -160,7 +179,7 @@ const participationShortcuts = `<nav class="participation-jumps" aria-label="Get
 const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro), participationShortcuts) +
   `<section class="wrap section"><div class="section-heading" id="volunteer-teams"><div><p class="eyebrow">Committee opportunities</p><h2>Find a team. Bring what you do well.</h2></div><a class="text-link" href="./events.html#meeting">Start with a meeting ${arrow}</a></div><p class="calendar-note">The interest form opens right here with the team name filled in. You can ask about helping without signing up for ongoing notices. <a href="./updates.html#interest">More about the contact form</a>.</p><div class="involvement-grid">${opportunities.ways.map((way) => `<article id="${h(way.id)}"><h3>${h(way.title)}</h3><p>${h(way.description)}</p><button type="button" class="text-link" ${contactTrigger("interest", way.title, h)} aria-label="Express interest in the ${h(way.title)}">I’m interested ${arrowIcon("right")}</button></article>`).join("")}</div></section><section class="soft-section"><div class="wrap section prose-grid"><div><p class="eyebrow">Not sure where to start?</p><h2>A conversation is a good start.</h2></div><div class="prose"><p>You don’t need to choose a team before getting in touch. Tell us about your interests and experience, and a member of the county party team can discuss where you might fit.</p><a class="button" href="./updates.html#interest" ${contactTrigger("interest", "", h)}>Express an interest ${arrow}</a><p class="calendar-note">You can also <a href="./contact.html">contact the party directly</a>.</p></div></div></section>` +
   (boards?.running || "") +
-  renderPartyGuide(opportunities.organization, constitutionSource, governmentSource, content.email, h);
+  renderPartyGuide(opportunities.organization, constitutionSource, content.stateParty, content.email, h);
 const platformText = pages.get("nebraska-platform").text;
 const constitutionClause = (clause, index) =>
   `<li><div class="constitution-clause"><span class="clause-number" aria-hidden="true">${index + 1})</span><div><p>${clause.label ? `<strong>${h(clause.label)}</strong> ` : ""}${h(clause.text)}${clause.redacted ? ' <span class="redaction">[redacted in source]</span>.' : ""}</p>${clause.items ? `<ol class="subclauses${clause.itemStyle === "parenthesis" ? " parenthesis" : ""}" type="a">${clause.items.map((item) => `<li>${h(item)}</li>`).join("")}</ol>` : ""}${clause.after ? `<p>${h(clause.after)}</p>` : ""}</div></div></li>`;
@@ -170,7 +189,7 @@ const constitutionPage =
     constitutionSource.title,
     "Read the constitution as text. Links to the five original scanned pages follow the transcription.",
   ) +
-  `<section class="wrap section document-layout"><details class="topic-disclosure" open><summary>Jump to an article</summary><nav class="topic-nav" aria-label="Constitution articles">${constitutionSource.articles.map((article) => `<a href="#${article.id}">${h(article.heading)}</a>`).join("")}<a href="#source-pages">Original pages</a></nav></details><div class="constitution-text">${constitutionSource.articles.map((article) => `<section class="constitution-article" id="${article.id}"><h2>${h(article.heading)}</h2>${article.clauses ? `<ol class="constitution-clauses">${article.clauses.map(constitutionClause).join("")}</ol>` : article.paragraphs.map((paragraph) => `<p>${h(paragraph)}</p>`).join("")}</section>`).join("")}</div></section>` +
+  `<section class="wrap section document-layout"><details class="topic-disclosure" open><summary>Jump to an article</summary><nav class="topic-nav" aria-label="Constitution articles">${constitutionSource.articles.map((article) => `<a href="#${article.id}">${h(article.heading)}</a>`).join("")}<a href="#source-pages">Original pages</a></nav></details><div class="constitution-text">${constitutionSource.articles.map((article) => `<section class="constitution-article" id="${article.id}"><h2>${h(article.heading)}</h2>${article.id === "article-iii" ? `<aside class="convention-note"><strong>Current guidance</strong><p>The state party’s registration process and convention dates differ from the county text below. See <a href="./committees.html#delegate">how to register as a delegate</a> and <a href="./committees.html#county-convention">when the county convention meets</a>.</p></aside>` : ""}${article.clauses ? `<ol class="constitution-clauses">${article.clauses.map(constitutionClause).join("")}</ol>` : article.paragraphs.map((paragraph) => `<p>${h(paragraph)}</p>`).join("")}</section>`).join("")}</div></section>` +
   `<section class="soft-section" id="source-pages"><div class="wrap section"><p class="eyebrow">Source documents</p><h2>Original scanned pages.</h2><p class="body-copy">The text above follows these five page images. The registered address is redacted in the original.</p><div class="document-grid">${constitution.map((source, i) => `<a href="./${source.path}">${img(assetsBySource.get(source.path).id, { alt: `Constitution, original page ${i + 1}` })}<span>Open original page ${i + 1} ${arrow}</span></a>`).join("")}</div></div></section>`;
 let topics = [],
   intro = [],

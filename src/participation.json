@@ -53,19 +53,19 @@
           ],
           [
             "How do I register?",
-            "To serve as a delegate at the regular county convention, register with the Gage County Clerk between January 1 and March 1 of an even-numbered year. Ask the Clerk for the current form and filing instructions."
+            "Register with the Nebraska Republican Party between January 1 and March 1 of each even-numbered year. Use the state party’s delegate registration form for that year."
           ],
           [
             "What’s my role?",
             "Attend the convention, take part in the discussion and cast your own votes. You can’t send someone to vote or act on your behalf."
           ]
         ],
-        "action": "Contact the Gage County Clerk",
+        "action": "Ask the state party about delegate registration",
         "articles": [
           "article-i",
           "article-iii"
         ],
-        "destination": "clerk"
+        "destination": "stateParty"
       },
       {
         "id": "county-convention",
@@ -73,7 +73,7 @@
         "points": [
           [
             "When is it?",
-            "The county chair sets the date, time and place. The regular convention takes place between March 1 and April 10 in even-numbered years. The party must publish notice at least seven days in advance."
+            "The county chair sets the date, time and place. The regular convention takes place between March 15 and April 15 in even-numbered years. The party must publish notice at least seven days in advance."
           ],
           [
             "What happens there?",

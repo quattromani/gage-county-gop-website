@@ -1,8 +1,8 @@
 import { arrowIcon } from "./link-icons.mjs";
 
-export function renderPartyGuide(guide, constitution, government, email, h) {
+export function renderPartyGuide(guide, constitution, stateParty, email, h) {
   const destinations = {
-    clerk: government.sources.clerk.url,
+    stateParty: stateParty.contact,
     convention: "mailto:" + email + "?subject=County%20convention",
     district: "./government.html#government-map",
     leadership: "./about.html#leadership",
@@ -23,7 +23,8 @@ export function renderPartyGuide(guide, constitution, government, email, h) {
       <div class="party-answer" id="${h(topic.id)}">
         <dl>${paragraphs}</dl>
         <a class="text-link" href="${h(href)}">${h(topic.action)} ${arrowIcon(href.startsWith("./") ? "right" : "up-right")}</a>
-        <p class="party-sources">Party constitution ${topic.articles.map(articleLink).join(" ")}</p>
+        <p class="party-sources">County constitution ${topic.articles.map(articleLink).join(" ")}</p>
+        ${["delegate", "county-convention"].includes(topic.id) ? `<p class="party-sources"><a href="${h(stateParty.constitution.pdf)}#page=14">State party rules for delegates and conventions (PDF, p. 14)</a></p>` : ""}
       </div>
     </details>`;
   }

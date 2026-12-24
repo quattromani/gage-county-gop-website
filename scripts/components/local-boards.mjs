@@ -11,7 +11,7 @@ function allocation({wards, districts, at_large}) {
   return (wards ? "One each in Wards " : "One each in Districts ") + list.format(areas.map(String));
 }
 
-export function renderBoardPreview(root, h, government, partyEmail) {
+export function renderBoardPreview(root, h, government, partyEmail, training) {
   const { boards, checked, sources, year, other } = loadBoardPreview(root);
   const electionOffice = government.sources.elections.url;
   const group = kind => boards.filter(board => board.kind === kind);
@@ -193,6 +193,7 @@ export function renderBoardPreview(root, h, government, partyEmail) {
         <h3>Want to talk it over?</h3>
         <p>Our recruiting committee can help you figure out where to start. Several Gage County GOP members hold elected office and can share what they learned when they ran.</p>
         <a class="text-link" href="mailto:${h(partyEmail)}?subject=Running%20for%20local%20office">Email us about running for office ${arrowIcon()}</a>
+        <p><a href="${h(training)}">Ask the Nebraska GOP about candidate training ${arrowIcon()}</a></p>
       </div>
     </div>
     <div class="seat-guide"><h3>Seats up for election in ${year}</h3>

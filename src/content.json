@@ -3,7 +3,18 @@
   "publicBaseUrl": "https://www.gagecountygop.org/",
   "email": "GageCountyGOP.media@gmail.com",
   "partyReveal": "https://partyreveal.com/",
+  "voting": {
+    "register": "https://www.nebraska.gov/apps-sos-voter-registration/",
+    "lookup": "https://www.votercheck.necvr.ne.gov/"
+  },
   "stateParty": {
+    "platform": "https://ne.gop/about-your-party/our-platform/",
+    "counties": "https://ne.gop/about-your-party/in-your-county/",
+    "officials": "https://ne.gop/about-your-party/elected-officials/",
+    "events": "https://ne.gop/events/",
+    "contact": "https://ne.gop/about-your-party/contact-us/",
+    "training": "https://ne.gop/running-for-office/",
+    "voting": "https://vote.ne.gop/",
     "name": "Nebraska Republican Party",
     "url": "https://ne.gop/",
     "constitution": {

@@ -28,7 +28,11 @@ export function checkSearch(read, preview) {
     for (const query of ["legislature","legisltaure","unicameral","district 30"]) assert.equal(first(query),"./government.html#state-representation");
     assert.deepEqual(search("property taxes").slice(0,3).map(r=>r.href.split("#")[1]),["treasurer","assessor","directory"]);
     assert.equal(first("Nebraska GOP"),"./resources.html#state-party");
-    assert.equal(first("register to vote"),"./government.html#clerk");
+    for (const term of ["register to vote", "polling place", "voter registration"]) assert.equal(first(term),"./resources.html#voting");
+    assert.equal(first("delegate registration"), "./committees.html#delegate");
+    assert.equal(first("state party platform"), "./resources.html#state-party");
+    assert.equal(first("statewide events"), "./events.html#state-events");
+    if (preview) assert.equal(first("candidate training"), "./committees.html#run-for-office");
     assert.equal(first("donation"),"./index.html#donate");
     assert.equal(first("state party constitution"), "./resources.html#state-constitution");
     assert.ok(search("Truemper").some(r => r.href === "./about.html#history-2025"));
