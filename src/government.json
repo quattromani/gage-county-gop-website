@@ -247,6 +247,14 @@
   },
   "state": {
     "institution": "Nebraska Legislature",
+    "session": {
+      "start": "2027-01-06",
+      "end": "2027-06-04",
+      "days": 90,
+      "tentative": true,
+      "adjourned": null,
+      "pdf": "https://nebraskalegislature.gov/FloorDocs/UniwebDocs/pdf/session/2027tentative_calendar.pdf"
+    },
     "title": "State senator",
     "district": "30",
     "personId": "myron-dorn",
@@ -821,6 +829,10 @@
       }
     ],
     "resources": {
+      "legislativeCalendar": {
+        "title": "View legislative calendar",
+        "url": "https://nebraskalegislature.gov/calendar/calendar.php"
+      },
       "legislature": {
         "title": "Nebraska Legislature",
         "url": "https://nebraskalegislature.gov/"

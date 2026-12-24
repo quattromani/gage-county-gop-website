@@ -4,6 +4,8 @@ import { communityId } from "../site-index.mjs";
 // renderer adds the other offices without needing the held board preview.
 export function renderDirectories(data, { h, contacts, phone, sourceLink }) {
   const { state, directories: directory } = data;
+  const { session } = state;
+  const sessionDate = iso => `<time datetime="${h(iso)}">${new Date(iso).toLocaleDateString("en-US", {month:"long", day:"numeric", timeZone:"UTC"})}</time>`;
   const { cities, villages, federal, resources } = directory;
   const checked = new Date(directory.checkedAt + "T12:00:00Z").toLocaleDateString("en-US", {dateStyle:"long", timeZone:"UTC"});
   if (resources.districtBills.personId !== state.personId) {
@@ -64,6 +66,21 @@ export function renderDirectories(data, { h, contacts, phone, sourceLink }) {
           <h3 id="state-title">Sen. ${h(data.people[state.personId].name)}</h3>${contacts(state)}</div>
         <div><p>${h(state.summary)}</p>
           <div class="directory-links">${sourceLink("district-30", "Official senator page")} ${sourceLink(state.mapSourceId, "District 30 map (PDF)")} ${resource("districtBills")}</div>
+        </div>
+      </section>
+      <section id="legislative-session" aria-labelledby="session-title">
+        <div>
+          <p class="eyebrow" data-session-label data-start="${h(session.start)}" data-end="${h(session.end)}" data-adjourned="${h(session.adjourned || "")}">Regular session schedule</p>
+          <h3 id="session-title">${session.start.slice(0,4)} legislative session</h3>
+          <p class="gov-small">${session.adjourned ? "The regular session has adjourned." : session.tentative ? "Tentative schedule. Dates may change." : "Check the calendar for schedule changes."}</p>
+        </div>
+        <div>
+          <dl class="session-dates">
+            <div><dt>Opening day</dt><dd>${sessionDate(session.start)}</dd></div>
+            <div><dt>${session.adjourned ? "Adjourned" : "Planned adjournment"}</dt><dd>${sessionDate(session.adjourned || session.end)}</dd></div>
+            <div><dt>Scheduled legislative days</dt><dd>${session.days}</dd></div>
+          </dl>
+          <div class="directory-links">${resource("legislativeCalendar")}<a href="${h(session.pdf)}">${session.tentative ? "Tentative session" : "Session"} calendar (PDF)</a></div>
           ${links("legislature","bills","hearings","testify")}
         </div>
       </section>

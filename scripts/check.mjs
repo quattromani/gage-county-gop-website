@@ -1,3 +1,4 @@
+import { sessionLabel } from "../src/legislative-session.mjs";
 import { checkSearch } from "./search-checks.mjs";
 import { centralDay, upcoming, renderAgenda, localMeetingCalendar } from "../src/local-meetings.mjs";
 import { test } from "node:test";
@@ -675,6 +676,22 @@ test("government guide has sourced officeholders and contact routes with main me
   assert.ok(meetingPosition < bannerPosition && bannerPosition < donationPosition);
   assert.match(page, /Directory listings may lag appointments or term changes/);
   assert.doesNotMatch(JSON.stringify(data.people), /affiliation|Republican|Democrat/i);
+});
+
+test("legislative calendar uses Central dates and requires confirmation of adjournment", () => {
+  const session = { start: "2027-01-06", end: "2027-06-04" };
+  const label = time => sessionLabel(session, new Date(time));
+  assert.equal(label("2027-01-06T05:59Z"), "Upcoming session");
+  assert.equal(label("2027-01-06T06:00Z"), "Regular session schedule");
+  assert.equal(label("2027-06-05T04:59Z"), "Regular session schedule");
+  assert.equal(label("2027-06-05T05:00Z"), "Check the calendar for updates");
+  session.adjourned = "2027-06-03";
+  assert.equal(label("2027-06-04T12:00Z"), "Between regular sessions");
+  const page = read("government.html");
+  assert.match(page, /id="state-representation"[^]*id="legislative-session"[^]*class="office-group">Statewide offices/);
+  const current = JSON.parse(fs.readFileSync(path.join(root, "src/government.json"))).state.session;
+  assert.ok(page.includes(h(current.pdf)));
+  if (current.tentative) assert.match(page, /Tentative session calendar/);
 });
 
 test("state and congressional directories link each office and keep the local delegation first", () => {

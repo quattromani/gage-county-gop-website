@@ -251,7 +251,7 @@ for (const entry of assets) {
     path.join(out, entry.legacyWebPath),
   );
 }
-for (const name of [...(boards ? ["local-boards.js", "local-boards.css"] : []), "style.css", "site.js", "meeting.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
+for (const name of [...(boards ? ["local-boards.js", "local-boards.css"] : []), "style.css", "site.js", "legislative-session.mjs", "meeting.mjs", "local-meetings.css", "contact-form.js", "analytics.js"])
   fs.copyFileSync(path.join(root, "src", name), path.join(out, name));
 // Use the same version of the meeting rules in the agenda and the sitewide notice.
 const agenda = fs.readFileSync(path.join(root, "src/local-meetings.mjs"), "utf8");
@@ -265,7 +265,7 @@ const sitePages = [
   ["events.html", "Meetings & events", events],
   ["resources.html", "Resources", resources],
   ["committees.html", opportunities.title, committees],
-  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster, boards }), "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials."],
+  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster, boards }) + `<script type="module" src="./legislative-session.mjs?v=${assetVersion("legislative-session.mjs")}"></script>`, "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials."],
   ["sitemap.html", "Search and sitemap", renderSitemap(directory, h), "Search or browse Gage County GOP meetings, volunteer teams, government contacts, party documents and website policies."],
   ["constitution.html", "County constitution", constitutionPage],
   ["platform.html", "Party platform", platform],

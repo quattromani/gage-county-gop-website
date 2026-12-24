@@ -27,6 +27,8 @@ export function checkSearch(read, preview) {
     for (const query of ["Pillen","PILL","Pilen","Jim Pillen"]) assert.equal(first(query),"./government.html#governor");
     for (const query of ["legislature","legisltaure","unicameral","district 30"]) assert.equal(first(query),"./government.html#state-representation");
     assert.deepEqual(search("property taxes").slice(0,3).map(r=>r.href.split("#")[1]),["treasurer","assessor","directory"]);
+    for (const term of ["legislative calendar", "legislative schedule", "session", "recess", "adjournment", "unicameral calendar"])
+      assert.equal(first(term), "./government.html#legislative-session", term);
     assert.equal(first("Nebraska GOP"),"./resources.html#state-party");
     for (const term of ["register to vote", "polling place", "voter registration"]) assert.equal(first(term),"./resources.html#voting");
     assert.equal(first("delegate registration"), "./committees.html#delegate");
