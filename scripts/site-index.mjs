@@ -1,10 +1,14 @@
-// The public directory is the shared source for navigation and future search.
+// The public directory is the shared source for navigation and search.
 // Only include reviewed labels, destinations and terms. Never serialize whole source records.
-export function siteIndex({ content, participation, government, roster, constitution, topics, policies }) {
+export function siteIndex({ boards, content, participation, government, roster, constitution, topics, policies }) {
   const link = (label, href, keywords = []) => ({ label, href: "./" + href, keywords });
   const section = (label, href, links) => ({ ...link(label, href), links });
   const gov = (label, id, terms) => link(label, "government.html#" + id, terms);
   const office = entry => gov(entry.title, entry.id, [
+    ...(entry.id === "assessor" ? ["property taxes", "property assessment", "home value"] : []),
+    ...(entry.id === "treasurer" ? ["property taxes", "pay taxes", "property tax payment", "vehicle registration"] : []),
+    ...(entry.id === "clerk" ? ["register to vote", "voter registration", "polling place", "vote", "election office", "ballot"] : []),
+    ...(entry.id === "planning" ? ["building permit", "zoning permit"] : []),
     ...(entry.personId ? [government.people[entry.personId].name] : []),
     ...(entry.questions || []),
     ...government.quickRoutes.filter(route => route.target === entry.id).map(route => route.question),
@@ -21,11 +25,11 @@ export function siteIndex({ content, participation, government, roster, constitu
         link("Party leadership", "about.html#leadership", membership),
         link("Party history", "about.html#history"),
         link("Contact the county party", "contact.html", ["email", ...content.socialLinks.map(profile => profile.label)]),
-        link("Donate", "index.html#donate", ["Givebutter"]),
+        link("Donate", "index.html#donate", ["Givebutter", "donation", "donations", "contribute", "give money"]),
       ]),
       section("Meetings & events", "events.html", [
-        link("Next GOP meeting", "events.html#meeting", ["guest speakers", "venue", "directions", "add to calendar"]),
-        link("Local meetings calendar", "events.html#local-meetings", ["school board", "county board", "city council"]),
+        link("Next GOP meeting", "events.html#meeting", ["meeting", "meetings", "guest speakers", "venue", "directions", "add to calendar"]),
+        link("Local meetings calendar", "events.html#local-meetings", ["school board meetings", "county board meetings", "city council meetings", "agenda", "events"]),
         link("Community photos", "events.html#gallery"),
       ]),
       section("Meeting updates", "updates.html", [
@@ -37,12 +41,14 @@ export function siteIndex({ content, participation, government, roster, constitu
     ]},
     { id: "participation", label: "Get involved", sections: [
       section("Volunteer teams", "committees.html#volunteer-teams",
-        participation.ways.map(team => link(team.title, "committees.html#" + team.id))),
+        participation.ways.map(team => link(team.title, "committees.html#" + team.id, ["volunteer team"]))),
       section("Party organization", "committees.html#party-organization", [
         ...participation.organization.topics.map(topic => link(topic.title, "committees.html#" + topic.id)),
+        ...(boards ? [link("Run for local office", "committees.html#run-for-office", ["run for office", "candidate filing", "upcoming seats", "running for office"])] : []),
         link("All ways to get involved", "committees.html"),
       ]),
       section("Resources & elections", "resources.html", [
+        link(content.stateParty.name, "resources.html#state-party", ["Nebraska GOP", "NEGOP", "state party"]),
         link("Party document overview", "resources.html#documents"),
         link("County party structure", "resources.html#organization"),
         link("Endorsement process", "endorsements.html"),
@@ -51,9 +57,10 @@ export function siteIndex({ content, participation, government, roster, constitu
       ]),
     ]},
     { id: "government", label: "Government", sections: [
-      section("Local government", "government.html", [
-        gov("Find my representatives and school district", "government-map", ["map", "address lookup", "school districts", "parcels", "wards", "townships"]),
-        gov("Contact directory", "directory"),
+      section(government.title, "government.html", [
+        gov("Find my representatives and school district", "government-map", ["map", "address lookup", "who represents me", "find my district", "school districts", "parcels", "wards", "townships"]),
+        gov("Contact directory", "directory", government.quickRoutes.map(route => route.question)),
+        ...(boards ? [gov("Local boards", "local-boards", ["school", "village", "township"])] : []),
         gov("Official district maps", "district-maps", ["PDF"]),
         gov("Directory sources", "directory-sources"),
       ]),
@@ -64,13 +71,13 @@ export function siteIndex({ content, participation, government, roster, constitu
         Object.entries(roster.council).map(([ward, names]) =>
           gov("Beatrice Ward " + ward, "beatrice-ward-" + ward, names))),
       section("County offices", "government.html#county-offices", government.offices.map(office)),
-      section("County services", "government.html#county-services", government.services.map(office)),
+      section(government.servicesTitle, "government.html#county-services", government.services.map(office)),
       section("City offices", "government.html#communities", cities.map(community)),
       section("Village offices", "government.html#village-offices", villages.map(community)),
       section("Nebraska officials", "government.html#state-offices", [
         gov("State senator · District " + government.state.district, "state-representation",
-          [government.people[government.state.personId].name, "Legislature", "bills", "hearings"]),
-        ...state.offices.map(entry => gov(entry.title, entry.id, [entry.name, entry.summary])),
+          [government.people[government.state.personId].name, "Nebraska Legislature", "unicameral", "legislator", "legislative", "state senator", "bills", "hearings", "testimony"]),
+        ...state.offices.map(entry => gov(entry.title, entry.id, [entry.name])),
       ]),
       section("Nebraska in Congress", "government.html#federal-offices",
         federal.map(entry => gov(entry.title + " · " + entry.name, entry.id))),

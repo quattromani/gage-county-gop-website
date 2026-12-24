@@ -8,7 +8,7 @@ The county party website, published from this repository through GitHub Actions 
 
 ## Work locally
 
-Use Node 22 or later. The site has no runtime or build package dependencies.
+Use Node 22 or later and Python 3.9 or later. The [search index](project-docs/SITE-SEARCH.md) uses the Python standard library. No package installation is needed.
 
 ```sh
 SITE_BASE_PATH=/ npm run check
@@ -76,7 +76,7 @@ The source archive and archival-only media remain in Git, but archive.html and s
 
 ## Participation and important notices
 
-Navigation and homepage ordering prioritize attending, helping, and keeping contact details current. The Get involved page uses the seven teams supplied by the owner. Local government links directly to the map and directory from the main menu. Resources includes a shortcut alongside party documents and organization information. The custom on-site form handles add/update/stop requests and optional committee inquiries, using a full-screen phone layout and desktop dialog. Autofill is enabled for name, email, mobile and town. Requests go through an append-only Apps Script endpoint into the private Incoming requests tab for manual review; the website contains no private roster. Sending remains manual. See [contact and meeting operations](project-docs/CONTACT-AND-MEETING-OPERATIONS.md) for ownership, review, suppression, dated meeting changes, and calendar limits.
+Navigation and homepage ordering prioritize attending, helping, and keeping contact details current. The Get involved page uses the seven teams supplied by the owner. Government Guide links directly to the map and directory. Search opens the searchable sitemap. The footer includes Resources and Sitemap. Resources includes a shortcut alongside party documents and organization information. The custom on-site form handles add/update/stop requests and optional committee inquiries, using a full-screen phone layout and desktop dialog. Autofill is enabled for name, email, mobile and town. Requests go through an append-only Apps Script endpoint into the private Incoming requests tab for manual review; the website contains no private roster. Sending remains manual. See [contact and meeting operations](project-docs/CONTACT-AND-MEETING-OPERATIONS.md) for ownership, review, suppression, dated meeting changes, and calendar limits.
 
 ## Executive preview readiness
 

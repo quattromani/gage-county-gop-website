@@ -1,3 +1,4 @@
+import { checkSearch } from "./search-checks.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,6 +8,8 @@ import { loadBoardPreview } from "./components/board-preview-data.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const read = file => fs.readFileSync(path.join(root, ".local-boards", file), "utf8");
 const page = read("government.html");
+const involved = read("committees.html");
+const running = involved.split('id="run-for-office"')[1]?.split("</section>")[0];
 const {boards, year, other} = loadBoardPreview(root);
 const profiles = new Map([...page.matchAll(/<article class="board-profile" id="([^"]+)"([\s\S]*?)<\/article>/g)].map(([,id,text]) => [id,text]));
 
@@ -34,9 +37,11 @@ test("the board preview retains the public directories, district descriptions an
   for (const {district, coverage} of government.board.districts) {
     assert.ok(profiles.get("supervisors").includes(`href="#supervisor-district-${district}">District ${district}</a> · ${coverage.replaceAll("&","&amp;")}`));
   }
-  const involved = read("committees.html");
   for (const id of ["volunteer-teams", "party-organization"]) assert.ok(involved.includes(`id="${id}"`));
-  assert.ok(involved.includes('href="./government.html#run-for-office"'));
+  assert.equal(involved.split('id="run-for-office"').length - 1, 1);
+  assert.doesNotMatch(page, /id="run-for-office"/);
+  assert.ok(involved.includes('href="#run-for-office"'));
+  assert.ok(involved.includes('href="./local-boards.css'));
 });
 
 test("all 44 profiles link only to official roster, term and election evidence", () => {
@@ -74,7 +79,7 @@ test("regular election projections count seats, including the ward exceptions", 
   assert.deepEqual(["village","school","township"].map(total),[19,27,0]);
   assert.equal(boards.filter(b=>b.kind==="township" && b.upcoming.year===2030 && b.upcoming.seats===3).length,24);
   assert.equal(other.reduce((n,o)=>n+o.seats,0),11);
-  const guide = page.split('id="run-for-office"')[1].split('id="directory"')[0];
+  const guide = running;
   assert.match(guide,/Diller-Odell<\/a><small>Ward 2/);
   assert.match(guide,/Norris<\/a>[^]*?Burbach<small>Ward 1[^]*?Devine<small>Ward 3[^]*?Kubicek<small>Ward 5/);
   assert.match(guide,/Blue Springs City Council<small>At large/);
@@ -85,15 +90,21 @@ test("map, board guide, and Get involved have valid cross-links", () => {
   const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
   for (const [,hash] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(hash),hash);
-  assert.match(read("committees.html"),/href="\.\/government.html#run-for-office"/);
-  assert.ok(page.indexOf('id="government-map"') < page.indexOf('id="local-boards"'));
-  assert.ok(page.indexOf('id="local-boards"') < page.indexOf('id="directory"'));
+  for (const html of [page, read("sitemap.html")]) assert.ok(html.includes('href="./committees.html#run-for-office"'));
+  for (const [,hash] of involved.matchAll(/href="#([^"]+)"/g)) assert.ok(involved.includes(`id="${hash}"`), hash);
+  const targets = [...running.matchAll(/href="\.\/government\.html#([^"]+)"/g)].map(m => m[1]);
+  assert.ok(targets.includes("supervisors") && targets.includes("city-council"));
+  for (const hash of targets) assert.ok(ids.includes(hash), hash);
+  assert.match(page, /id="government-map"[^]*id="directory"[^]*id="local-boards"[^]*id="communities"/);
+  assert.match(page, /href="#directory">Contact directory[^]*href="#local-boards">Local boards/);
+  assert.ok(page.includes('href="#county-services">County services</a>'));
+  assert.ok(page.includes('id="services-title">County services</h2>'));
   assert.equal(read("county-map/map.js"),fs.readFileSync(path.join(root,"vendor/county-map/map.js"),"utf8"));
 });
 
 test("the party recruiting contact follows the official election office link", () => {
   const {email} = JSON.parse(fs.readFileSync(path.join(root,"src/content.json"),"utf8"));
-  const guide = page.split('id="run-for-office"')[1].split('class="seat-guide"')[0];
+  const guide = running.split('class="seat-guide"')[0];
   assert.match(guide, /href="https:[^"]+"[^>]*>Gage County Election Office[^]*class="candidate-help"[^]*recruiting committee/);
   assert.ok(guide.includes(`href="mailto:${email}?subject=Running%20for%20local%20office">Email us about running for office`));
 });
@@ -118,7 +129,7 @@ test("mapped boards preserve individual links and never transfer terms by list p
 });
 
 test("each projected seat shows a supported match or an explicit gap", () => {
-  const guide = page.split('id="run-for-office"')[1].split('id="directory"')[0];
+  const guide = running;
   const rows = [...guide.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].flatMap(m=>m[1].match(/<tr>/g));
   assert.equal(rows.length,57);
   assert.equal(guide.split('class="unconfirmed"').length-1,1);
@@ -135,9 +146,14 @@ test("each projected seat shows a supported match or an explicit gap", () => {
 });
 
 test("the public sitemap still leads to the right officials in the board preview", () => {
-  const links = [...read("sitemap.html").matchAll(/href="\.\/government\.html#([\w-]+)"/g)].map(match => match[1]);
+  const sitemap = read("sitemap.html");
+  assert.match(sitemap, /#directory">Contact directory[^]*#local-boards">Local boards/);
+  assert.ok(sitemap.includes('#county-services">County services'));
+  const links = [...sitemap.matchAll(/href="\.\/government\.html#([\w-]+)"/g)].map(match => match[1]);
   for (const id of ["district-maps", "directory-sources", "supervisor-district-1", "beatrice-ward-1"]) {
     assert.ok(links.includes(id), id);
   }
   for (const id of links) assert.equal(page.split(`id="${id}"`).length - 1, 1, id);
 });
+
+checkSearch(read, true);

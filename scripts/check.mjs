@@ -1,3 +1,4 @@
+import { checkSearch } from "./search-checks.mjs";
 import { centralDay, upcoming, renderAgenda, localMeetingCalendar } from "../src/local-meetings.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -137,6 +138,17 @@ test("Terms and the Analytics privacy choice are discoverable and share the poli
   assert.match(privacy, /data-analytics-toggle hidden/);
   assert.match(privacy, /https:\/\/policies.google.com\/technologies\/partner-sites/);
 });
+test("the state party appears in Resources and below the footer social links", () => {
+  const link = /href="https:\/\/ne\.gop\/"[^>]*>Nebraska Republican Party/;
+  const resources = read("resources.html").split("<footer")[0];
+  assert.ok(resources.includes(">State party</p>"));
+  assert.match(resources, link);
+  for (const file of sitePages) {
+    const footer = fs.readFileSync(file, "utf8").split('<footer class="site-footer"')[1];
+    assert.match(footer.split('class="footer-social"')[1].split('class="footer-bottom"')[0], link, file);
+  }
+});
+
 test("all generated outbound web links open safely in a new tab", () => {
   let outboundCount = 0;
   const hosts = new Set(["www.gagecountygop.org", "gagecountygop.org"]);
@@ -642,9 +654,16 @@ test("government guide has sourced officeholders and contact routes with main me
     const href = `href="${prefix}government.html"`;
     for (const label of ["Main navigation", "Mobile navigation"]) {
       const nav = header.split(`aria-label="${label}">`)[1].split("</nav>")[0];
-      assert.ok(nav.includes(`<a${current} ${href}>Local government</a>`), file);
+      assert.ok(nav.includes(`<a${current} ${href}>Government Guide</a>`), file);
     }
-    assert.ok(html.includes(`<a ${href}${current}>Local government</a>`), file);
+    const footer = html.split('<footer class="site-footer"')[1];
+    assert.ok(!footer.includes(">Government Guide</a>"), file);
+    assert.ok(footer.includes(`href="${prefix}resources.html"`) && footer.includes(">Resources</a>"), file);
+    for (const label of ["Main navigation", "Mobile navigation"]) {
+      const nav = header.split(`aria-label="${label}">`)[1].split("</nav>")[0];
+      assert.ok(nav.includes(`href="${prefix}sitemap.html"><svg`) && nav.includes("</svg>Search</a>"), file);
+      assert.doesNotMatch(nav, /resources\.html/);
+    }
     if (current) {
       assert.doesNotMatch(header, /class="nav-parent"/);
       assert.doesNotMatch(html, /aria-label="Breadcrumb"/);
@@ -841,7 +860,7 @@ test("participation routes stay consistent and private intake administration sta
   for (const file of sitePages) {
     const html = fs.readFileSync(file, "utf8");
     const nav = html.match(/<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/)[1];
-    assert.deepEqual([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Meetings &amp; events", "Get involved", "About", "Local government", "Resources", "Donate"]);
+    assert.deepEqual([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Meetings &amp; events", "Get involved", "About", "Government Guide", "Search", "Donate"]);
     assert.match(html, /data-meeting-strip/);
     const prefix = path.basename(file) === "404.html" ? notFoundBasePath : "./";
     assert.ok(html.includes(`href="${prefix}updates.html"`));
@@ -1135,3 +1154,5 @@ test("calendar text escapes punctuation and folds long UTF-8 lines", () => {
   assert.ok(unfolded.includes("\\\\agenda\\nSecond line"));
   assert.ok(file.endsWith("END:VCALENDAR\r\n"));
 });
+
+checkSearch(read, false);

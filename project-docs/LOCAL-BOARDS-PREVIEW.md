@@ -6,7 +6,7 @@ Local review only. The Gage County GOP site, December 22, 2026.
 
 Residents arrive with a community, district, or address. A prospective candidate needs the next regular seat cycle, ward, and election office. Keep the experience local, legible, neutral, specific, and quick on a phone. Follow the existing guide's paper, ink, and red accents. The map is geographic and interactive. Board records need a compact, dated list that keeps roles, terms, and sources together.
 
-Reviewed the current 14 main pages, county map, voter card, utility pages, and compatibility routes. Local government already owns the address lookup, district map, and directory. Put a board finder directly below the map with shortcuts at the top, an election guide beside the board information in the reading order, and a path from Get involved for people considering office. Resources and the homepage already lead to the guide. Keep party meetings, events, leadership, contact, signup, endorsements, policy and governing documents, and the completed 2026 voter card separate. Keep the published city and village route. Revisit the school-boards landing notice at release.
+Reviewed the current 14 main pages, county map, voter card, utility pages, and compatibility routes. Government Guide keeps the address lookup and map first, followed by the contact directory and then the board finder. Get involved places the election guide between volunteering and party organization. Link the board finder to upcoming seats and each seat back to its board where available. Resources and the homepage already lead to the guide. Keep party meetings, events, leadership, contact, signup, endorsements, policy and governing documents, and the completed 2026 voter card separate. Keep the published city and village route. Revisit the school-boards landing notice at release.
 
 ## Acceptance
 
@@ -23,7 +23,7 @@ After the January 7 transition, verify the state senator, assessor, treasurer, s
 
 ## Run and maintain locally
 
-Use Node 22+ and the adjacent Local Civic Reference checkout. Run `npm run preview:boards` and open [the board finder](http://127.0.0.1:4376/government.html#local-boards) or [the election guide](http://127.0.0.1:4376/government.html#run-for-office). With the server running, `npm run check:boards` rebuilds and tests the preview. Reload after changes. The preview binds to loopback, skips the analytics loader, and lives in ignored `.local-boards/`. Ordinary `npm run check` uses `dist/` and needs no research files.
+Use Node 22+ and the adjacent Local Civic Reference checkout. Run `npm run preview:boards` and open [the board finder](http://127.0.0.1:4376/government.html#local-boards) or [the election guide](http://127.0.0.1:4376/committees.html#run-for-office). With the server running, `npm run check:boards` rebuilds and tests the preview. Reload after changes. The preview binds to loopback, skips the analytics loader, and lives in ignored `.local-boards/`. Ordinary `npm run check` uses `dist/` and needs no research files.
 
 The preview reads the dated register and companion `local-seat-cycles-2026-12-22.json` from Local Civic Reference under `project-docs/review-materials/`. Keep evidence corrections there. The companion adds 2024 school contest sizes, ward groupings, county and city seats, term sources, and review decisions about incomplete rosters. The 2024 Blue Springs measure and 2026 at-large contest supersede the previous ward arrangement. Never use the number of known names as the number of seats. Keep the archived register, notes for internal review, and raw files out of public assets. The browser receives a limited HTML presentation. No approval to publish is implied.
 
@@ -49,7 +49,7 @@ The 41 existing site checks and eight preview checks passed. Chromium checks cov
 
 ### December 22 sync with main
 
-The review branch includes the public release at `3b1e4b0`. Keep the party participation guide and the preview’s candidate link together on Get involved. The preview uses the board finder for county and Beatrice rosters. Its expandable district descriptions come from the same records as the public supervisor cards. The municipal, state and federal directories remain available below the finder.
+The review branch includes the public release at `3b1e4b0`. Keep the party participation guide and the preview’s candidate guide together on Get involved. The preview uses the board finder for county and Beatrice rosters. Its expandable district descriptions come from the same records as the public supervisor cards. The municipal, state and federal directories remain available below the finder.
 
 All 45 site checks and 9 preview checks passed. The ordinary build matched the release files byte for byte. Browser checks covered the participation and candidate links, board selection, district descriptions, the school board link from an address search, Patti Quattromani’s listing and both January guest speakers. Recheck the Wymore roster and the January state and federal transitions alongside the local office review.
 

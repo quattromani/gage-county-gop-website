@@ -23,7 +23,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
       <div class="gov-heading">
         <h1 id="map-heading">Who represents you?</h1>
         <nav aria-label="Map shortcuts">
-          ${boards?.shortcuts || ""}<a href="#directory">Contact directory ${arrowIcon("down")}</a>
+          <a href="#directory">Contact directory ${arrowIcon("down")}</a>${boards?.shortcuts || ""}
         </nav>
       </div>
       <div id="guide-address"></div>
@@ -39,18 +39,19 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
         </details>
       </div>
     </section>
-    ${boards?.sections || ""}<section class="soft-section" id="directory" aria-labelledby="directory-title">
+    <section class="soft-section" id="directory" aria-labelledby="directory-title">
       <div class="wrap gov-directory">
         <h2 id="directory-title">Contact directory</h2>
         <nav aria-label="Directory sections">
           <a href="#supervisors">County supervisors</a><a href="#city-council">Beatrice City Council</a>${boards?.directory || ""}
-          <a href="#communities">Cities and villages</a><a href="#county-offices">County offices</a><a href="#county-services">Other services</a>
+          <a href="#communities">Cities and villages</a><a href="#county-offices">County offices</a><a href="#county-services">${h(data.servicesTitle)}</a>
           <a href="#state-offices">Nebraska officials</a><a href="#federal-offices">U.S. Congress</a>
         </nav>
         <h3>What do you need help with?</h3>
         <ul class="gov-question-links">${data.quickRoutes.map((route) => `<li><a href="#${h(route.target)}">${h(route.question)} ${arrowIcon("down")}</a></li>`).join("")}</ul>
       </div>
     </section>
+    ${boards?.sections || ""}
     <div class="wrap gov-reps">
       ${boards ? "" : `<section id="supervisors" aria-labelledby="supervisors-title">
         <h2 id="supervisors-title">County supervisors</h2>
@@ -71,7 +72,7 @@ export function renderGovernmentPage(data, { escapeHtml: h, roster, boards }) {
       <div class="gov-offices">${data.offices.map(officeCard).join("")}</div>
     </div></section>
     <section class="wrap section" id="county-services" aria-labelledby="services-title">
-      <h2 id="services-title">Other services</h2>
+      <h2 id="services-title">${h(data.servicesTitle)}</h2>
       <div class="gov-services">${data.services.map((entry) => `<article class="gov-service" id="${h(entry.id)}"><h3>${h(entry.title)}</h3><p>${h(entry.summary)}</p>${contacts(entry)}<p class="gov-source">${sourceLink(entry.sourceIds[0], "Official service page")}</p></article>`).join("")}</div>
     </section>
     ${directories.stateOffices}

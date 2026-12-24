@@ -15,7 +15,7 @@ export function renderBoardPreview(root, h, government, partyEmail) {
   const { boards, checked, sources, year, other } = loadBoardPreview(root);
   const electionOffice = government.sources.elections.url;
   const group = kind => boards.filter(board => board.kind === kind);
-  const link = (board, label = board.name) => `<a href="#${h(board.id)}">${h(label)}</a>`;
+  const link = (board, page = "") => `<a href="${page}#${h(board.id)}">${h(board.name)}</a>`;
   function source(id, page) {
     const entry = sources[id];
     if (entry?.authority !== "official" || new URL(entry.url).protocol !== "https:") throw Error("Check source " + id);
@@ -134,7 +134,7 @@ export function renderBoardPreview(root, h, government, partyEmail) {
         <nav data-board-index aria-label="All local boards">${Object.entries(labels).map(([kind,label]) =>
           `<h3>${label}${group(kind).length > 1 ? " boards" : ""}</h3>${group(kind).map(b => link(b)).join(" ")}`).join("")}</nav>
         <p class="board-date">Records checked ${checked}</p>
-        <a class="text-link" href="#run-for-office">See seats coming up in ${year} ${arrowIcon("down")}</a>
+        <a class="text-link" href="./committees.html#run-for-office">See seats coming up in ${year} ${arrowIcon("right")}</a>
       </div>
       <div class="board-profiles">${Object.keys(labels).flatMap(group).map(profile).join("")}</div>
     </div>
@@ -160,7 +160,7 @@ export function renderBoardPreview(root, h, government, partyEmail) {
     const count = entries.reduce((n,b) => n + b.seats.length, 0);
     const label = labels[kind] + " boards";
     const groups = entries.map(b => ({
-      seat:link(b) + (b.upcoming.wards?.length === 1 ? `<small>Ward ${b.upcoming.wards[0]}</small>` : ""),
+      seat:link(b, "./government.html") + (b.upcoming.wards?.length === 1 ? `<small>Ward ${b.upcoming.wards[0]}</small>` : ""),
       slots:b.seats.map(slot => ({...slot,ward:b.upcoming.wards?.length > 1 && slot.area}))
     }));
     return `<details class="seat-list"><summary><span>${label}</span><strong>${count} seats</strong></summary>
@@ -172,12 +172,12 @@ export function renderBoardPreview(root, h, government, partyEmail) {
     const rows = slots.map(slot => {
       const label = slot.area ? (districts ? "District " : "Ward ") + slot.area : "At large";
       const prefix = districts ? "supervisor-district-" : "beatrice-ward-";
-      return {slots:[slot],seat:anchor ? `<a href="#${prefix}${slot.area}">${label}</a>` : label};
+      return {slots:[slot],seat:anchor ? `<a href="./government.html#${prefix}${slot.area}">${label}</a>` : label};
     });
     return `<details class="seat-list">
       <summary><span>${h(name)}<small>${h(allocation(office))}</small></span><strong>${slots.length} seats</strong></summary>
       ${seatTable(office.at_large ? [{seat:"At large",slots}] : rows,name)}
-      ${anchor ? `<a class="text-link" href="#${anchor}">View all ${districts ? "supervisors" : "council members"} ${arrowIcon("up")}</a>` : ""}
+      ${anchor ? `<a class="text-link" href="./government.html#${anchor}">View all ${districts ? "supervisors" : "council members"} ${arrowIcon("right")}</a>` : ""}
     </details>`;
   }
 
@@ -203,9 +203,9 @@ export function renderBoardPreview(root, h, government, partyEmail) {
     </div>
   </section>`;
   return {
-    shortcuts:`<a href="#local-boards">Local boards ${arrowIcon("down")}</a><a href="#run-for-office">Run for office ${arrowIcon("down")}</a>`,
+    shortcuts:`<a href="#local-boards">Local boards ${arrowIcon("down")}</a>`,
     directory:'<a href="#local-boards">School, village, and township boards</a>',
-    involvement:` <a class="text-link" href="./government.html#run-for-office">Thinking about running for local office? ${arrowIcon("right")}</a>`,
-    sections:finder + running
+    running,
+    sections:finder
   };
 }

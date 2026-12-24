@@ -198,6 +198,7 @@ a:focus-visible {
   text-decoration: none;
   white-space: nowrap;
 }
+.site-header nav a svg { vertical-align: -.2em; margin-right: 5px }
 .desktop-nav a:hover,
 .desktop-nav a[aria-current] {
   text-decoration: underline;
@@ -644,12 +645,13 @@ a:focus-visible {
   padding-bottom: 45px;
 }
 .footer-top p { margin: 0; font-size: 12px; }
-.footer-contact, .footer-email, .footer-social {
+.footer-contact { display: grid; justify-items: start; }
+.footer-channels, .footer-email, .footer-state-party, .footer-social {
   display: flex;
   align-items: center;
 }
-.footer-contact { flex-wrap: wrap; gap: 6px 18px; }
-.footer-email { min-height: 44px; font-size: .875rem; gap: 5px; }
+.footer-channels { flex-wrap: wrap; gap: 6px 18px; }
+.footer-email, .footer-state-party { min-height: 44px; font-size: .875rem; gap: 5px; }
 .footer-social::before {
   content: "";
   height: 22px;
@@ -1296,7 +1298,7 @@ a:focus-visible {
     grid-template-columns: 1fr;
     gap: 25px;
   }
-  .footer-contact { column-gap: 12px; }
+  .footer-channels { column-gap: 12px; }
   .footer-bottom {
     display: block;
   }
@@ -1691,7 +1693,6 @@ a:focus-visible {
 
 /* Participation hierarchy: attendance, involvement, then useful references. */
 .desktop-nav { font-size: 14px; gap: 24px; }
-.desktop-nav .nav-parent { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 8px; }
 .location-bar .updates-utility { margin-left: auto; font-size: 12px; letter-spacing: 0; text-transform: none; opacity: 1; padding-block: 2px; }
 .location-bar .updates-utility span { margin: 0; opacity: 1; }
 .mobile-nav a { min-height: 44px; }
@@ -2002,7 +2003,7 @@ button.text-link { background: none; color: var(--ink); border: 0; border-bottom
   flex-wrap: wrap;
 }
 .sitemap-heading { justify-content: space-between; gap: 16px 32px; margin-bottom: 32px }
-.sitemap-heading h1 { font-size: clamp(44px, 4.5vw, 64px); margin: 0 }
+.sitemap-heading h2 { font-size: clamp(32px, 3vw, 44px); margin: 0 }
 .sitemap-heading nav { gap: 4px 24px }
 .sitemap-heading a, .sitemap-divider a {
   display: inline-flex;
@@ -2060,4 +2061,39 @@ button.text-link { background: none; color: var(--ink); border: 0; border-bottom
   .sitemap-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
   .sitemap-list { break-inside: avoid }
   .sitemap-list li a { font-size: 10pt; padding-block: 2px }
+}
+
+/* Inline site search shares the sitemap's reading order. */
+.site-search { max-width: 850px; margin-bottom: clamp(36px,5vw,68px) }
+.sitemap > h1 { font-size: clamp(36px,4.6vw,62px); margin-bottom: 24px; text-wrap: balance }
+.query-field {
+  display: flex; align-items: center; gap: 14px; padding: 5px 10px 5px 18px;
+  border: 1px solid var(--muted); background: var(--white); border-radius: 4px;
+}
+.query-field:focus-within { outline: 3px solid var(--ink); outline-offset: 3px }
+.query-field input {
+  min-width: 0; flex: 1; min-height: 48px; padding: 0; border: none; outline: none;
+  font: 1.15rem var(--sans); background: transparent; color: var(--ink)
+}
+.query-field input::placeholder { color: var(--muted) }
+.query-field input::-webkit-search-cancel-button { display: none }
+.query-field button { width: 44px; height: 44px; color: var(--ink); font: 1.65rem var(--sans); cursor: pointer; border: 0; background: none }
+#search-help { color: var(--muted); font-size: .94rem; margin: 12px 0 }
+#search-status { font-weight: 700; margin: 22px 0 8px }
+#search-status:empty { margin: 0 }
+#search-results ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line) }
+#search-results a {
+  display: grid; padding: 16px 12px; gap: 4px; text-decoration: none;
+  border-top: 1px solid var(--line); overflow-wrap: anywhere;
+}
+#search-results a:is(:hover,:focus-visible) { background: var(--soft) }
+#search-results strong { font: 1.42rem/1.25 var(--serif); text-decoration: underline; text-underline-offset: 4px }
+#search-results small { color: var(--red); font-weight: 700 }
+#search-results span { line-height: 1.5 }
+#search-results button { min-height: 44px; margin-top: 12px; cursor: pointer }
+.site-search:not([hidden]) + .sitemap-heading { padding-top: 32px; border-top: 1px solid var(--line) }
+@media (max-width: 540px) {
+  .query-field { padding-inline: 10px 4px; gap: 8px }
+  .query-field input { font-size: 1rem }
+  #search-results a { padding-inline: 2px }
 }

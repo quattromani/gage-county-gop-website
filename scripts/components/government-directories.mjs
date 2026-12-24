@@ -64,7 +64,7 @@ export function renderDirectories(data, { h, contacts, phone, sourceLink }) {
           <h3 id="state-title">Sen. ${h(data.people[state.personId].name)}</h3>${contacts(state)}</div>
         <div><p>${h(state.summary)}</p>
           <div class="directory-links">${sourceLink("district-30", "Official senator page")} ${sourceLink(state.mapSourceId, "District 30 map (PDF)")} ${resource("districtBills")}</div>
-          ${links("bills","hearings","testify")}
+          ${links("legislature","bills","hearings","testify")}
         </div>
       </section>
       <h3 class="office-group">Statewide offices</h3>

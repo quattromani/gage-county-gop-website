@@ -88,9 +88,10 @@ const allMeetingsLink = (className) => `<a class="${className}" href="./${allMee
 const paragraphs = (slug) =>
   (pages.get(slug)?.text || []).map((t) => `<p>${h(t)}</p>`).join("");
 function layout(file, title, body, description) {
-  let html = renderSiteShell({ file, title, body, description, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
-  if (boards && file === "government.html") {
-    html = html.replace("</head>", `<link rel="stylesheet" href="./local-boards.css?v=${assetVersion("local-boards.css")}"><script src="./local-boards.js?v=${assetVersion("local-boards.js")}" defer></script></head>`);
+  let html = renderSiteShell({ governmentTitle: governmentSource.title, file, title, body, description, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
+  if (boards && ["government.html", "committees.html"].includes(file)) {
+    const boardScript = file === "government.html" ? `<script src="./local-boards.js?v=${assetVersion("local-boards.js")}" defer></script>` : "";
+    html = html.replace("</head>", `<link rel="stylesheet" href="./local-boards.css?v=${assetVersion("local-boards.css")}">${boardScript}</head>`);
   }
   if (boards) html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">');
   if (!boards && file !== "404.html") {
@@ -169,9 +170,10 @@ const galleryNames = [
   "Fundraiser artwork",
   "2026 fundraiser flyer",
 ];
+const schedule = calendarConfig();
 const events =
   `<section class="wrap section event-meeting" id="meeting"><div><h1 class="eyebrow">Meetings &amp; events</h1><h2>You’re welcome.</h2><p class="body-copy">Regular meetings are open to newcomers. You can attend without an invitation, RSVP, or existing membership.</p><h3>Finding the meeting</h3><p><span data-meeting-venue-summary>We meet at ${h(meetingInfo.venue)} in ${h(meetingInfo.city)}.</span></p><a class="text-link" data-meeting-directions href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meetingInfo.location)}">Find the venue on a map ${arrow}</a><p class="calendar-note">Check this page for schedule changes, or <a href="./updates.html#add" ${contactTrigger("add", "", h)}>add your details for important notices</a>.</p><a class="text-link" href="./committees.html">Explore ways to take part ${arrow}</a></div>${meeting}</section>` +
-  renderLocalMeetings(calendarConfig(), content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
+  renderLocalMeetings(schedule, content.meeting, h, assetVersion("local-meetings.mjs") + assetVersion("meeting.mjs")) +
   `<section class="soft-section" id="gallery"><div class="wrap section"><p class="eyebrow">Community events</p><h2>From the fair booth to the convention.</h2><p class="body-copy">Parades, county fairs, conventions, and gatherings across the community.</p><div class="gallery">${galleryIds.map((id, i) => `<figure><a href="${asset(id)}">${img(id)}</a><figcaption>${galleryNames[i]}</figcaption></figure>`).join("")}</div></div></section>`;
 const constitution = constitutionSource.sourcePages.map((sourcePath) => {
   const source = data.assets.find((entry) => entry.path === sourcePath);
@@ -179,19 +181,21 @@ const constitution = constitutionSource.sourcePages.map((sourcePath) => {
     throw Error(`Missing constitution source: ${sourcePath}`);
   return source;
 });
-const resources = pageHero("Resources", "Find the reference you need.", "Party documents, organization information, and a guide to local government.") +
-  `<section class="wrap section" id="documents"><p class="eyebrow">Party documents</p><div class="resource-grid"><a href="./platform.html"><h2>Platform</h2><p>Party positions, organized by topic.</p>${arrow}</a><a href="./constitution.html"><h2>Constitution</h2><p>The complete governing document, with original scans.</p>${arrow}</a><a href="./government.html"><h2>Local government</h2><p>County offices, local representatives, and who to contact.</p>${arrow}</a></div></section><section class="soft-section" id="organization"><div class="wrap section"><p class="eyebrow">Party organization</p><h2>How the party is organized.</h2><p class="body-copy">The constitution sets out the party’s governing procedures, officer elections, and delegate requirements.</p><p>Looking for ways to help? <a href="./committees.html">Explore involvement opportunities.</a></p><div class="disclosures">${[
+const resources = pageHero("Resources", "Find the reference you need.", "Party documents, organization information, and a guide to local, state, and federal government.") +
+  `<section class="wrap section" id="documents"><p class="eyebrow">Party documents</p><div class="resource-grid"><a href="./platform.html"><h2>Platform</h2><p>Party positions, organized by topic.</p>${arrow}</a><a href="./constitution.html"><h2>Constitution</h2><p>The complete governing document, with original scans.</p>${arrow}</a><a href="./government.html"><h2>${h(governmentSource.title)}</h2><p>Find local offices and contact your state and federal representatives.</p>${arrow}</a></div></section><section class="soft-section" id="organization"><div class="wrap section"><p class="eyebrow">Party organization</p><h2>How the party is organized.</h2><p class="body-copy">The constitution sets out the party’s governing procedures, officer elections, and delegate requirements.</p><p>Looking for ways to help? <a href="./committees.html">Explore involvement opportunities.</a></p><div class="disclosures">${[
   ["County committee", "The county committee manages party affairs and represents the county’s supervisor districts."],
   ["Executive committee", "The executive committee consists of the chair, vice chair, secretary, and treasurer."],
   ["County convention", "Read the constitution for convention procedures, delegate requirements, and officer elections."],
-].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section"><p class="eyebrow">Further reference</p><a class="text-link" href="https://ne.gop/">Nebraska Republican Party ${arrow}</a></section>`;
+].map(([title,text]) => `<details><summary>${title}</summary><div class="prose"><p>${text}</p><a href="./constitution.html">Read the constitution</a></div></details>`).join("")}</div></div></section><section class="wrap section" id="election-references"><p class="eyebrow">Completed election cycle</p><h2>2026 election references.</h2><p class="body-copy">Reference materials from the completed 2026 election. Check official election sources for future election dates and requirements.</p><div class="resource-grid"><a href="./vote-2026/"><h3>2026 voter card</h3><p>Candidate references, print downloads, and offline saving.</p>${arrow}</a><a href="${content.partyReveal}"><h3>Party Reveal</h3><p>Explore candidate evidence and sources.</p>${arrow}</a><a href="./endorsements.html"><h3>Endorsement process</h3><p>How the county party’s endorsement process works.</p>${arrow}</a></div></section><section class="wrap section" id="state-party"><p class="eyebrow">State party</p><a class="text-link" href="${h(content.stateParty.url)}">${h(content.stateParty.name)} ${arrowIcon("up-right")}</a></section>`;
 const opportunities = participation;
 const participationShortcuts = `<nav class="participation-jumps" aria-label="Get involved sections">
   <a class="text-link" href="#volunteer-teams">Volunteer teams ${arrowIcon("down")}</a>
+  ${boards ? `<a class="text-link" href="#run-for-office">Run for office ${arrowIcon("down")}</a>` : ""}
   <a class="text-link" href="#party-organization">Party organization ${arrowIcon("down")}</a>
 </nav>`;
-const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro) + (boards?.involvement || ""), participationShortcuts) +
+const committees = pageHero("Get involved", "Find your way to take part.", h(opportunities.intro), participationShortcuts) +
   `<section class="wrap section"><div class="section-heading" id="volunteer-teams"><div><p class="eyebrow">Committee opportunities</p><h2>Find a team. Bring what you do well.</h2></div><a class="text-link" href="./events.html#meeting">Start with a meeting ${arrow}</a></div><p class="calendar-note">The interest form opens right here with the team name filled in. You can ask about helping without signing up for ongoing notices. <a href="./updates.html#interest">More about the contact form</a>.</p><div class="involvement-grid">${opportunities.ways.map((way) => `<article id="${h(way.id)}"><h3>${h(way.title)}</h3><p>${h(way.description)}</p><button type="button" class="text-link" ${contactTrigger("interest", way.title, h)} aria-label="Express interest in the ${h(way.title)}">I’m interested ${arrowIcon("right")}</button></article>`).join("")}</div></section><section class="soft-section"><div class="wrap section prose-grid"><div><p class="eyebrow">Not sure where to start?</p><h2>A conversation is a good start.</h2></div><div class="prose"><p>You don’t need to choose a team before getting in touch. Tell us about your interests and experience, and a member of the county party team can discuss where you might fit.</p><a class="button" href="./updates.html#interest" ${contactTrigger("interest", "", h)}>Express an interest ${arrow}</a><p class="calendar-note">You can also <a href="./contact.html">contact the party directly</a>.</p></div></div></section>` +
+  (boards?.running || "") +
   renderPartyGuide(opportunities.organization, constitutionSource, governmentSource, content.email, h);
 const platformText = pages.get("nebraska-platform").text;
 const constitutionClause = (clause, index) =>
@@ -271,7 +275,7 @@ const agenda = fs.readFileSync(path.join(root, "src/local-meetings.mjs"), "utf8"
 fs.writeFileSync(path.join(out, "local-meetings.mjs"), agenda.replace('"./meeting.mjs"', `"./meeting.mjs?v=${assetVersion("meeting.mjs")}"`));
 // The browser icon and masthead share the same registered mark.
 fs.copyFileSync(path.join(root, assetsById.get(content.brand.markAsset).webPath), path.join(out, "favicon.svg"));
-const directory = siteIndex({ content, participation, government: governmentSource, roster, constitution: constitutionSource, topics, policies });
+const directory = siteIndex({ boards, content, participation, government: governmentSource, roster, constitution: constitutionSource, topics, policies });
 const sitePages = [
   ["index.html", "Home", home],
   ["about.html", "About the party", about],
@@ -279,7 +283,7 @@ const sitePages = [
   ["resources.html", "Resources", resources],
   ["committees.html", opportunities.title, committees],
   ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster, boards }), "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials."],
-  ["sitemap.html", "Sitemap", renderSitemap(directory, h), "Browse Gage County GOP meetings, volunteer teams, government contacts, party documents and website policies."],
+  ["sitemap.html", "Search and sitemap", renderSitemap(directory, h), "Search or browse Gage County GOP meetings, volunteer teams, government contacts, party documents and website policies."],
   ["constitution.html", "County constitution", constitutionPage],
   ["platform.html", "Party platform", platform],
   ["contact.html", "Contact", contact],
@@ -289,8 +293,7 @@ const sitePages = [
   ["terms.html", policies.terms.title, renderPolicyPage(policies.terms, { policies, pageHero, email: content.email, h })],
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
 ];
-for (const [file, title, body, description] of sitePages)
-  fs.writeFileSync(path.join(out, file), layout(file, title, body, description ?? policies[file.replace(/\.html$/, "")]?.intro));
+
 fs.writeFileSync(
   path.join(out, "404.html"),
   layout(
@@ -330,6 +333,23 @@ card = card
   );
 card = openExternalLinksInNewTabs(card, content.publicBaseUrl);
 fs.writeFileSync(cardFile, card);
+
+// Generate one self-contained module. Only the search page downloads the index.
+const searchIndex = execFileSync("python3", [path.join(root, "scripts/search-index.py")], {
+  input: JSON.stringify({
+    groups: directory, pages: sitePages, card,
+    mapGuide: fs.readFileSync(path.join(out, "county-map/index.html"), "utf8"),
+    calendar: [...schedule.series.map(item => item.title), ...Object.values(schedule.venues)]
+  }),
+  encoding: "utf8", maxBuffer: 8 * 1024 * 1024
+});
+const searchModule = fs.readFileSync(path.join(root, "src/search.mjs"), "utf8") + "\nmountSearch(" + searchIndex + ");\n";
+const searchVersion = createHash("sha256").update(searchModule).digest("hex").slice(0, 12);
+fs.writeFileSync(path.join(out, "search.mjs"), searchModule);
+for (const [file, title, body, description] of sitePages) {
+  const script = file === "sitemap.html" ? `<script type="module" src="./search.mjs?v=${searchVersion}"></script>` : "";
+  fs.writeFileSync(path.join(out, file), layout(file, title, body + script, description ?? policies[file.replace(/\.html$/, "")]?.intro));
+}
 // Regenerate the card cache fingerprint after integration changes.
 const swFile = path.join(out, "vote-2026/sw.js");
 let sw = fs.readFileSync(swFile, "utf8");

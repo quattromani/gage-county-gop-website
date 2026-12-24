@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "checkedAt": "2026-11-20",
-  "title": "Government in Gage County",
+  "title": "Government Guide",
+  "servicesTitle": "County services",
   "scope": {
     "included": [
       "Legislative District 30",
@@ -820,6 +821,10 @@
       }
     ],
     "resources": {
+      "legislature": {
+        "title": "Nebraska Legislature",
+        "url": "https://nebraskalegislature.gov/"
+      },
       "bills": {
         "title": "Search bills",
         "url": "https://nebraskalegislature.gov/bills/"
