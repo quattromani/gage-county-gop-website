@@ -1,10 +1,14 @@
-// The public directory is the shared source for navigation and future search.
+// The public directory is the shared source for navigation and search.
 // Only include reviewed labels, destinations and terms. Never serialize whole source records.
 export function siteIndex({ content, participation, government, roster, constitution, topics, policies }) {
   const link = (label, href, keywords = []) => ({ label, href: "./" + href, keywords });
   const section = (label, href, links) => ({ ...link(label, href), links });
   const gov = (label, id, terms) => link(label, "government.html#" + id, terms);
   const office = entry => gov(entry.title, entry.id, [
+    ...(entry.id === "assessor" ? ["property taxes", "property assessment", "home value"] : []),
+    ...(entry.id === "treasurer" ? ["property taxes", "pay taxes", "property tax payment", "vehicle registration"] : []),
+    ...(entry.id === "clerk" ? ["vote", "election office", "ballot"] : []),
+    ...(entry.id === "planning" ? ["building permit", "zoning permit"] : []),
     ...(entry.personId ? [government.people[entry.personId].name] : []),
     ...(entry.questions || []),
     ...government.quickRoutes.filter(route => route.target === entry.id).map(route => route.question),
@@ -69,7 +73,7 @@ export function siteIndex({ content, participation, government, roster, constitu
       section("Village offices", "government.html#village-offices", villages.map(community)),
       section("Nebraska officials", "government.html#state-offices", [
         gov("State senator · District " + government.state.district, "state-representation",
-          [government.people[government.state.personId].name, "Legislature", "bills", "hearings"]),
+          [government.people[government.state.personId].name, "Nebraska Legislature", "unicameral", "legislator", "bills", "hearings"]),
         ...state.offices.map(entry => gov(entry.title, entry.id, [entry.name, entry.summary])),
       ]),
       section("Nebraska in Congress", "government.html#federal-offices",

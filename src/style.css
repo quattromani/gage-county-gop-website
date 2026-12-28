@@ -2002,7 +2002,7 @@ button.text-link { background: none; color: var(--ink); border: 0; border-bottom
   flex-wrap: wrap;
 }
 .sitemap-heading { justify-content: space-between; gap: 16px 32px; margin-bottom: 32px }
-.sitemap-heading h1 { font-size: clamp(44px, 4.5vw, 64px); margin: 0 }
+.sitemap-heading h2 { font-size: clamp(32px, 3vw, 44px); margin: 0 }
 .sitemap-heading nav { gap: 4px 24px }
 .sitemap-heading a, .sitemap-divider a {
   display: inline-flex;
@@ -2060,4 +2060,50 @@ button.text-link { background: none; color: var(--ink); border: 0; border-bottom
   .sitemap-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
   .sitemap-list { break-inside: avoid }
   .sitemap-list li a { font-size: 10pt; padding-block: 2px }
+}
+
+/* Inline site search shares the sitemap's reading order. */
+.site-search { max-width: 850px; margin-bottom: clamp(36px,5vw,68px) }
+.sitemap > h1 { font-size: clamp(36px,4.6vw,62px); margin-bottom: 24px; text-wrap: balance }
+.query-field {
+  display: flex; align-items: center; gap: 14px; padding: 5px 10px 5px 18px;
+  border: 1px solid var(--muted); background: var(--white); border-radius: 4px;
+}
+.query-field:focus-within { outline: 3px solid var(--ink); outline-offset: 3px }
+.query-field input {
+  min-width: 0; flex: 1; min-height: 48px; padding: 0; border: none; outline: none;
+  font: 1.15rem var(--sans); background: transparent; color: var(--ink)
+}
+.query-field input::placeholder { color: var(--muted) }
+.query-field input::-webkit-search-cancel-button { display: none }
+.query-field button { width: 44px; height: 44px; color: var(--ink); font: 1.65rem var(--sans); cursor: pointer; border: 0; background: none }
+#search-help { color: var(--muted); font-size: .94rem; margin: 12px 0 }
+#search-status { font-weight: 700; margin: 22px 0 8px }
+#search-status:empty { margin: 0 }
+#search-results ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line) }
+#search-results a {
+  display: grid; padding: 16px 12px; gap: 4px; text-decoration: none;
+  border-top: 1px solid var(--line); overflow-wrap: anywhere;
+}
+#search-results a:is(:hover,:focus-visible) { background: var(--soft) }
+#search-results strong { font: 1.42rem/1.25 var(--serif); text-decoration: underline; text-underline-offset: 4px }
+#search-results small { color: var(--red); font-weight: 700 }
+#search-results span { line-height: 1.5 }
+#search-results button { min-height: 44px; margin-top: 12px; cursor: pointer }
+.site-search:not([hidden]) + .sitemap-heading { padding-top: 32px; border-top: 1px solid var(--line) }
+@media (max-width: 540px) {
+  .query-field { padding-inline: 10px 4px; gap: 8px }
+  .query-field input { font-size: 1rem }
+  #search-results a { padding-inline: 2px }
+}
+
+/* Recovery links remain available without the search module. */
+.recovery > h1 { margin-bottom: 12px }
+.recovery .lead { margin: 0 0 28px }
+.recovery .site-search { margin-bottom: 28px }
+.recovery-links { display: flex; flex-wrap: wrap; gap: 4px 28px; border-top: 1px solid var(--line); padding-top: 16px }
+.recovery-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-underline-offset: 4px }
+@media (max-width: 540px) {
+  .recovery-links { display: grid; gap: 0 }
+  .recovery-links a { justify-content: space-between; border-bottom: 1px solid var(--line) }
 }

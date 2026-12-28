@@ -1,3 +1,5 @@
+import { checkDiscovery } from "./discovery-checks.mjs";
+import { createSearch } from "../src/search.mjs";
 import { centralDay, upcoming, renderAgenda, localMeetingCalendar } from "../src/local-meetings.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -225,7 +227,7 @@ test("404 assets, navigation, and fragments resolve from shallow and nested miss
       }
       return actual;
     });
-    for (const required of ["index.html", "style.css", "site.js", "contact-form.js", "favicon.svg"]) {
+    for (const required of ["index.html", "style.css", "site.js", "contact-form.js", "search.mjs", "favicon.svg"]) {
       assert.ok(resolved.some(url => url.pathname === notFoundBasePath + required), `${missing}: missing working ${required}`);
     }
   }
@@ -1134,4 +1136,19 @@ test("calendar text escapes punctuation and folds long UTF-8 lines", () => {
   assert.ok(unfolded.includes("SUMMARY:Town\\, meeting\\; "));
   assert.ok(unfolded.includes("\\\\agenda\\nSecond line"));
   assert.ok(file.endsWith("END:VCALENDAR\r\n"));
+});
+
+checkDiscovery(read, false);
+test("the recovery search includes only public destinations", () => {
+  const records = JSON.parse(read("search.mjs").split("\nmountSearch(").at(-1).trim().slice(0,-2));
+  const search = createSearch(records);
+  assert.equal(search("property taxes")[0].href, "./government.html#treasurer");
+  assert.equal(search("Pillen")[0].href, "./government.html#governor");
+  assert.equal(search("legislature")[0].href, "./government.html#state-representation");
+  for (const {href} of records) {
+    const [file, id] = href.slice(2).split("#");
+    const page = read(file.endsWith("/") ? file+"index.html" : file);
+    if (id) assert.ok(page.includes(`id="${id}"`), href);
+  }
+  assert.doesNotMatch(read("search.mjs"), /reviewOnly|confirmedBy|private contact register|data-meeting-config/);
 });
