@@ -1,3 +1,4 @@
+import { checkDiscovery } from "./discovery-checks.mjs";
 import { checkSearch } from "./search-checks.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -157,6 +158,7 @@ test("the public sitemap still leads to the right officials in the board preview
 });
 
 checkSearch(read, true);
+checkDiscovery(read, true);
 
 test("the former school directory opens the school board list in the preview", () => {
   const legacy = read("school-boards/index.html");

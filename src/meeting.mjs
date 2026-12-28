@@ -153,3 +153,21 @@ export function meetingSeriesCalendar(config) {
   lines.push("END:VCALENDAR");
   return lines.map(fold).join("\r\n") + "\r\n";
 }
+
+// The generated page and the rolling meeting card share this public projection.
+export function meetingEvent(meeting, pageUrl, organizerId) {
+  const status = { canceled: "EventCancelled", rescheduled: "EventRescheduled" };
+  return {
+    "@context": "https://schema.org", "@type": "Event",
+    "@id": pageUrl + "#meeting-" + meeting.nominalDate,
+    url: pageUrl + "#meeting", name: "Gage County GOP monthly meeting",
+    startDate: meeting.dateTime,
+    eventStatus: "https://schema.org/" + (status[meeting.status] || "EventScheduled"),
+    ...(meeting.status === "rescheduled" ? { previousStartDate: meeting.nominalDate } : {}),
+    organizer: { "@id": organizerId },
+    location: { "@type": "Place", name: meeting.venue, address: meeting.city },
+    ...(meeting.guestSpeakers.length ? {
+      performer: meeting.guestSpeakers.map(({name}) => ({ "@type": "Person", name }))
+    } : {})
+  };
+}

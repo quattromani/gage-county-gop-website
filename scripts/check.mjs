@@ -1,3 +1,4 @@
+import { checkDiscovery } from "./discovery-checks.mjs";
 import { sessionLabel } from "../src/legislative-session.mjs";
 import { checkSearch } from "./search-checks.mjs";
 import { centralDay, upcoming, renderAgenda, localMeetingCalendar } from "../src/local-meetings.mjs";
@@ -238,7 +239,7 @@ test("404 assets, navigation, and fragments resolve from shallow and nested miss
       }
       return actual;
     });
-    for (const required of ["index.html", "style.css", "site.js", "contact-form.js", "favicon.svg"]) {
+    for (const required of ["index.html", "style.css", "site.js", "contact-form.js", "search.mjs", "favicon.svg"]) {
       assert.ok(resolved.some(url => url.pathname === notFoundBasePath + required), `${missing}: missing working ${required}`);
     }
   }
@@ -1173,6 +1174,7 @@ test("calendar text escapes punctuation and folds long UTF-8 lines", () => {
 });
 
 checkSearch(read, false);
+checkDiscovery(read, false);
 
 test("history, photo captions and the state constitution are available from public pages", () => {
   const about = read("about.html");

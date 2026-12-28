@@ -1,0 +1,95 @@
+{
+  "index.html": {
+    "title": "Gage County Republican Party | Nebraska",
+    "description": "Meet Gage County Republicans in Beatrice, find your elected officials, explore volunteer opportunities and get updates about the next meeting.",
+    "modified": "2026-12-23",
+    "image": "gage-county-courthouse-memorial-day-2012"
+  },
+  "about.html": {
+    "title": "About the Gage County Republican Party",
+    "description": "Meet the county party officers, explore the history of the Gage County GOP and learn how the party is organized.",
+    "modified": "2026-12-23",
+    "image": "2026-wilber-czech-festival-parade",
+    "type": "AboutPage"
+  },
+  "events.html": {
+    "title": "Meetings and Events in Beatrice and Gage County | Gage County GOP",
+    "description": "Find the next Gage County GOP meeting in Beatrice, add it to your calendar and check local public meetings and Nebraska GOP events.",
+    "modified": "2026-12-23",
+    "image": "2025-10-county-gop-meeting",
+    "type": "CollectionPage"
+  },
+  "resources.html": {
+    "title": "Voting and Republican Party Resources | Gage County GOP",
+    "description": "Register to vote in Nebraska, find your polling place and explore county party documents, Nebraska GOP resources and the 2026 voter card.",
+    "modified": "2026-12-23",
+    "image": "gage-county-courthouse-memorial-day-2012",
+    "type": "CollectionPage"
+  },
+  "committees.html": {
+    "title": "Volunteer or Become a Delegate | Gage County GOP",
+    "description": "Choose a volunteer team, learn how to register as a county convention delegate or represent your district on the Gage County Republican Party committee.",
+    "modified": "2026-12-23",
+    "image": "2026-county-fair-booth"
+  },
+  "government.html": {
+    "title": "Gage County Government Guide | Nebraska",
+    "description": "Look up your Gage County supervisor, Beatrice ward and school district by address. Find county services, legislative dates and elected officials.",
+    "modified": "2026-12-24",
+    "image": "gage-county-courthouse-memorial-day-2012",
+    "type": "CollectionPage"
+  },
+  "sitemap.html": {
+    "title": "Search the Site and Browse the Sitemap | Gage County GOP",
+    "description": "Search by name, office or topic, or browse links to Gage County meetings, government contacts, voting information and party documents.",
+    "modified": "2026-12-24",
+    "image": "gage-county-courthouse-memorial-day-2012",
+    "type": "CollectionPage"
+  },
+  "constitution.html": {
+    "title": "Gage County Republican Party Constitution",
+    "description": "Read the county party constitution by article, compare the text with the original scans and find current guidance on county conventions.",
+    "modified": "2026-12-23",
+    "image": "2026-county-convention-01"
+  },
+  "platform.html": {
+    "title": "Republican Party Platform by Topic | Gage County GOP",
+    "description": "Read the Gage County Republican Party platform and jump directly to the issues and positions that interest you.",
+    "modified": "2026-10-26",
+    "image": "2026-county-convention-01"
+  },
+  "contact.html": {
+    "title": "Contact the Gage County Republican Party",
+    "description": "Email the Gage County GOP about meetings, volunteer teams and local activities, or connect with the party on Facebook and Instagram.",
+    "modified": "2026-12-22",
+    "image": "2026-county-fair-booth",
+    "type": "ContactPage"
+  },
+  "updates.html": {
+    "title": "Sign Up for Meeting Notices | Gage County GOP",
+    "description": "Request email or text notices from the Gage County GOP, update your contact details, change your preferences or stop meeting notices.",
+    "modified": "2026-11-21",
+    "image": "2025-10-county-gop-meeting"
+  },
+  "endorsements.html": {
+    "title": "Candidate Endorsements | Gage County GOP",
+    "description": "Learn how the Gage County Republican Party handles endorsements, what a voter card listing means and where to send questions.",
+    "modified": "2026-10-26",
+    "image": "2026-county-convention-01"
+  },
+  "privacy.html": {
+    "title": "Privacy and Your Personal Information | Gage County GOP",
+    "description": "Learn how the Gage County GOP handles contact details, meeting notice preferences and website analytics, and what choices you have.",
+    "image": "gage-county-courthouse-memorial-day-2012"
+  },
+  "terms.html": {
+    "title": "Website Terms of Use | Gage County GOP",
+    "description": "Review the terms for using the Gage County Republican Party website, its public resources and links to other websites.",
+    "image": "gage-county-courthouse-memorial-day-2012"
+  },
+  "accessibility.html": {
+    "title": "Website Accessibility and Assistance | Gage County GOP",
+    "description": "Get help using the Gage County GOP website, report an accessibility problem or ask for information in another format.",
+    "image": "gage-county-courthouse-memorial-day-2012"
+  }
+}

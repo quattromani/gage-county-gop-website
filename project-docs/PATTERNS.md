@@ -43,9 +43,17 @@ A browser may still display the download origin as GitHub while hosting remains 
 
 Homepage quick-access labels, descriptions, and destinations are maintained in src/content.json. Their current order is Get involved, Platform, and Constitution. The first card opens the separate committee opportunities page; the Resources organization disclosures remain the procedural overview.
 
+## Page discovery and sharing
+
+Each primary HTML page has a record in `src/page-metadata.json`. Keep navigation labels short. Write a distinct search title and description for the page and select a registered public photo with dimensions and alternative text in `src/assets.json`. The build shares this information across HTML, Open Graph, Twitter cards and Schema.org JSON-LD. Policy dates come from `src/policies.json`.
+
+Update the page’s `modified` date (YYYY-MM-DD) when its main content changes. Use the date of the substantive edit, including important link changes. Check the sitemap page when adding destinations. The homepage and events page also use dated meeting updates. A regular rebuild or a shared footer edit alone leaves the dates unchanged. The XML sitemap and structured page records use the same dates.
+
+The event record on Meetings & events follows the featured meeting. Both the static build and the browser use the public fields from `meetingEvent` in `src/meeting.mjs`. Rebuild after schedule changes so crawlers that skip scripts receive the latest details. Run `npm run check` and `npm run check:boards` to verify both builds.
+
 ## Missing-page recovery
 
-404.html uses the ordinary site template, typography, navigation, and accessible structure, with a short explanation and a homepage link. For this page only, the generator resolves `href` and `src` values beginning with `./` against the deployment pathname from `publicBaseUrl` in src/content.json, or the command-local `SITE_BASE_PATH` override. Same-document fragments such as `#main` and `#top` remain on the current document. Ordinary pages keep relative URLs; no HTML `base` element changes their behavior.
+404.html uses the ordinary site template, typography, navigation, and accessible structure, with inline search and direct recovery links that work without JavaScript. Search and the missing page share one search module. Its result URLs resolve against the module URL so nested missing paths work. For this page only, the generator resolves `href` and `src` values beginning with `./` against the deployment pathname from `publicBaseUrl` in src/content.json, or the command-local `SITE_BASE_PATH` override. Same-document fragments such as `#main` and `#top` remain on the current document. Ordinary pages keep relative URLs; no HTML `base` element changes their behavior.
 
 This exception keeps assets and recovery links usable when Pages serves the template at an unknown nested URL. Verify the real HTTP 404 response, stylesheet and brand assets, and navigation at both root and nested missing paths. The root override supports direct local template inspection; use the commands and server limitation in [Work locally](../README.md#work-locally). Default and CI builds retain the configured Pages pathname.
 

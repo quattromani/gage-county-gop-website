@@ -24,7 +24,7 @@ document.querySelectorAll(".mobile-nav nav a").forEach((link) => {
 
 const meetingConfig = JSON.parse(document.body.dataset.meetingConfig);
 if (document.querySelector("[data-meeting-strip]")) {
-  import(`./meeting.mjs?v=${document.body.dataset.meetingScriptVersion}`).then(({ nextMeeting, meetingNotice, meetingCalendar, meetingStatusLabel, retainedMeetingText, guestSpeakerLabel, speakerHeading }) => {
+  import(`./meeting.mjs?v=${document.body.dataset.meetingScriptVersion}`).then(({ meetingEvent, nextMeeting, meetingNotice, meetingCalendar, meetingStatusLabel, retainedMeetingText, guestSpeakerLabel, speakerHeading }) => {
     let activeState;
     let calendarUrl;
     function refreshMeeting() {
@@ -33,6 +33,12 @@ if (document.querySelector("[data-meeting-strip]")) {
       const state = JSON.stringify([meeting, notice]);
       if (state === activeState) return;
       activeState = state;
+      const eventData = document.getElementById("meeting-event");
+      if (eventData) {
+        const url = document.querySelector('link[rel="canonical"]').href;
+        const party = new URL("./#organization", url).href;
+        eventData.textContent = JSON.stringify(meetingEvent(meeting, url, party));
+      }
       const nextUrl = URL.createObjectURL(new Blob([meetingCalendar(meeting, meetingConfig.calendarUpdatedAt)], { type: "text/calendar;charset=utf-8" }));
       document.querySelectorAll("[data-next-meeting]").forEach((card) => {
         card.querySelector("[data-meeting-month]").textContent = meeting.monthLabel;

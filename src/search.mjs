@@ -124,7 +124,8 @@ function mountSearch(records) {
     for (const record of matches.slice(start, start + 5)) {
       const item = document.createElement("li");
       const link = document.createElement("a");
-      link.href = record.href;
+      // A missing page may be several directories below the site root.
+      link.href = new URL(record.href, import.meta.url).href;
       const context = record.historical ? "Historical · 2026 voter card" : record.context;
       link.append(element("strong", record.title), element("small", context));
       const summary = excerpt(record, words(input.value).filter(word => !ignored.has(word)));
@@ -136,7 +137,7 @@ function mountSearch(records) {
     status.textContent = matches.length ? (more.hidden
       ? matches.length + (matches.length === 1 ? " result" : " results")
       : "Showing " + list.children.length + " of " + matches.length + " results")
-      : "No matches. Try another name or topic, or browse the directory below.";
+      : "No matches. Try another name or topic, or use the links below.";
     if (focus) list.children[start].firstChild.focus();
   }
   function update() {

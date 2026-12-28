@@ -2113,3 +2113,14 @@ button.text-link { background: none; color: var(--ink); border: 0; border-bottom
   .query-field input { font-size: 1rem }
   #search-results a { padding-inline: 2px }
 }
+
+/* Recovery links remain available without the search module. */
+.recovery > h1 { margin-bottom: 12px }
+.recovery .lead { margin: 0 0 28px }
+.recovery .site-search { margin-bottom: 28px }
+.recovery-links { display: flex; flex-wrap: wrap; gap: 4px 28px; border-top: 1px solid var(--line); padding-top: 16px }
+.recovery-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-underline-offset: 4px }
+@media (max-width: 540px) {
+  .recovery-links { display: grid; gap: 0 }
+  .recovery-links a { justify-content: space-between; border-bottom: 1px solid var(--line) }
+}

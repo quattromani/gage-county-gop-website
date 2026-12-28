@@ -1,5 +1,6 @@
 import { siteIndex } from "./site-index.mjs";
-import { renderSitemap } from "./components/sitemap.mjs";
+import { discoveryTags, preparePages } from "./components/discovery.mjs";
+import { renderSitemap, renderMissingPage } from "./components/sitemap.mjs";
 import { renderPartyGuide } from "./components/party-guide.mjs";
 import { arrowIcon } from "./components/link-icons.mjs";
 import { renderElectionReferences } from "./components/election-references.mjs";
@@ -87,13 +88,13 @@ const meetingLink = (className, label, canceled = meetingInfo.status === "cancel
 const allMeetingsLink = (className) => `<a class="${className}" href="./${allMeetingsPath}" type="text/calendar" download="gage-county-gop-meetings.ics">Add monthly meetings ${arrowIcon("right")}</a>`;
 const paragraphs = (slug) =>
   (pages.get(slug)?.text || []).map((t) => `<p>${h(t)}</p>`).join("");
-function layout(file, title, body, description) {
-  let html = renderSiteShell({ governmentTitle: governmentSource.title, file, title, body, description, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
+function layout(file, title, body) {
+  const discovery = discoveryTags(pageInfo.get(file), content, asset(content.brand.markAsset), meetingInfo, h, boardPreview);
+  let html = renderSiteShell({ governmentTitle: governmentSource.title, file, title, body, discovery, content, asset, assetVersion, brandVersion: assetsById.get(content.brand.markAsset).sourceSha256.slice(0, 12), h, meetingStrip: renderMeetingStrip(stripMeeting, h), contactForm: renderContactForm(intake, participation, content.email, h) });
   if (boards && ["government.html", "committees.html"].includes(file)) {
     const boardScript = file === "government.html" ? `<script src="./local-boards.js?v=${assetVersion("local-boards.js")}" defer></script>` : "";
     html = html.replace("</head>", `<link rel="stylesheet" href="./local-boards.css?v=${assetVersion("local-boards.css")}">${boardScript}</head>`);
   }
-  if (boards) html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">');
   if (!boards && file !== "404.html") {
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><script src="./analytics.js?v=${assetVersion("analytics.js")}" data-container-id="${h(analytics.containerId)}" data-measurement-id="${h(analytics.measurementId)}" data-production-host="${h(analytics.productionHost)}" defer></script>`);
   }
@@ -265,8 +266,8 @@ const sitePages = [
   ["events.html", "Meetings & events", events],
   ["resources.html", "Resources", resources],
   ["committees.html", opportunities.title, committees],
-  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster, boards }) + `<script type="module" src="./legislative-session.mjs?v=${assetVersion("legislative-session.mjs")}"></script>`, "Find your Gage County supervisor, Beatrice ward and school district by address. Contact city, village, county, Nebraska and federal officials."],
-  ["sitemap.html", "Search and sitemap", renderSitemap(directory, h), "Search or browse Gage County GOP meetings, volunteer teams, government contacts, party documents and website policies."],
+  ["government.html", governmentSource.title, renderGovernmentPage(governmentSource, { escapeHtml: h, roster, boards }) + `<script type="module" src="./legislative-session.mjs?v=${assetVersion("legislative-session.mjs")}"></script>`],
+  ["sitemap.html", "Search and sitemap", renderSitemap(directory, h)],
   ["constitution.html", "County constitution", constitutionPage],
   ["platform.html", "Party platform", platform],
   ["contact.html", "Contact", contact],
@@ -277,19 +278,8 @@ const sitePages = [
   ["accessibility.html", policies.accessibility.title, renderPolicyPage(policies.accessibility, { policies, pageHero, email: content.email, h })],
 ];
 
-fs.writeFileSync(
-  path.join(out, "404.html"),
-  layout(
-    "404.html",
-    "Page not found",
-    pageHero(
-      "404",
-      "That page isn’t here.",
-      "Find your way back to the county party website.",
-    ) +
-      `<section class="wrap section"><a class="button" href="./index.html">Go to the homepage ${arrowIcon("right")}</a></section>`,
-  ),
-);
+const metadata = JSON.parse(fs.readFileSync(path.join(root, "src/page-metadata.json")));
+const pageInfo = preparePages(sitePages, metadata, policies, content, assetsById);
 fs.writeFileSync(path.join(out, ".nojekyll"), "");
 execFileSync(
   process.execPath,
@@ -317,7 +307,7 @@ card = card
 card = openExternalLinksInNewTabs(card, content.publicBaseUrl);
 fs.writeFileSync(cardFile, card);
 
-// Generate one self-contained module. Only the search page downloads the index.
+// Generate one self-contained module. Only Search and the 404 page download the index.
 const searchIndex = execFileSync("python3", [path.join(root, "scripts/search-index.py")], {
   input: JSON.stringify({
     groups: directory, pages: sitePages, card,
@@ -329,9 +319,11 @@ const searchIndex = execFileSync("python3", [path.join(root, "scripts/search-ind
 const searchModule = fs.readFileSync(path.join(root, "src/search.mjs"), "utf8") + "\nmountSearch(" + searchIndex + ");\n";
 const searchVersion = createHash("sha256").update(searchModule).digest("hex").slice(0, 12);
 fs.writeFileSync(path.join(out, "search.mjs"), searchModule);
-for (const [file, title, body, description] of sitePages) {
-  const script = file === "sitemap.html" ? `<script type="module" src="./search.mjs?v=${searchVersion}"></script>` : "";
-  fs.writeFileSync(path.join(out, file), layout(file, title, body + script, description ?? policies[file.replace(/\.html$/, "")]?.intro));
+const searchScript = `<script type="module" src="./search.mjs?v=${searchVersion}"></script>`;
+fs.writeFileSync(path.join(out, "404.html"), layout("404.html", "Page not found",
+  renderMissingPage(h, governmentSource.title) + searchScript));
+for (const [file, title, body] of sitePages) {
+  fs.writeFileSync(path.join(out, file), layout(file, title, body + (file === "sitemap.html" ? searchScript : "")));
 }
 // Regenerate the card cache fingerprint after integration changes.
 const swFile = path.join(out, "vote-2026/sw.js");
@@ -361,7 +353,7 @@ for (const [slug, route] of Object.entries(legacyRoutes)) {
   const title = "Page moved";
   fs.writeFileSync(path.join(directory, "index.html"), openExternalLinksInNewTabs(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${title} | Gage County GOP</title><link rel="canonical" href="${h(target)}"><meta http-equiv="refresh" content="0;url=${h(relative)}"><link rel="stylesheet" href="../style.css?v=${assetVersion("style.css")}"></head><body><main id="main" class="wrap section prose"><h1>${title}</h1><p>Continue to the current page on the Gage County Republican Party website.</p><a class="button" href="${h(relative)}">Continue to the current page</a><p><a href="../index.html">Gage County GOP home</a></p></main></body></html>`, content.publicBaseUrl));
 }
-const primaryPages = fs.readdirSync(out).filter(file => file.endsWith(".html") && file !== "404.html");
-const sitemap = primaryPages.map(file => `<url><loc>${h(new URL(file === "index.html" ? "" : file, content.publicBaseUrl).href)}</loc></url>`).join("");
+const sitemap = [...pageInfo.values()].map(({url, date}) =>
+  `<url><loc>${h(url)}</loc><lastmod>${date}</lastmod></url>`).join("\n");
 fs.writeFileSync(path.join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap}</urlset>\n`);
 fs.writeFileSync(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${new URL("sitemap.xml", content.publicBaseUrl).href}\n`);
