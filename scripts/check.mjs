@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 import vm from "node:vm";
 import { renderMeetingCard, renderMeetingStrip } from "./components/meeting-card.mjs";
 import { openExternalLinksInNewTabs } from "./components/external-links.mjs";
-import { guestSpeakerLabel, nextMeeting, meetingNotice, retainedMeetingText, meetingCalendar, meetingSeriesCalendar, validateMeetingConfig } from "../src/meeting.mjs";
+import { guestSpeakerLabel, meetingsThrough, nextMeeting, meetingNotice, retainedMeetingText, meetingCalendar, meetingSeriesCalendar, validateMeetingConfig } from "../src/meeting.mjs";
 const root = path.resolve(import.meta.dirname, ".."),
   dist = path.join(root, "dist");
 const read = (file) => fs.readFileSync(path.join(dist, file), "utf8");
@@ -183,7 +183,7 @@ test("all local page links, assets, and fragment destinations resolve under a re
       if (url.startsWith("/")) {
         assert.equal(path.relative(dist, file), "404.html", "ordinary pages must retain relative paths: " + url);
         assert.ok(relative.startsWith(notFoundBasePath), "404 URL escapes the deployment base: " + url);
-        relative = relative.slice(notFoundBasePath.length);
+        relative = relative.slice(notFoundBasePath.length) || "./";
       }
       let dest = path.resolve(
         path.dirname(file),
@@ -219,7 +219,7 @@ test("404 assets, navigation, and fragments resolve from shallow and nested miss
       } else {
         assert.ok(actual.pathname.startsWith(notFoundBasePath));
         const relative = decodeURIComponent(actual.pathname.slice(notFoundBasePath.length));
-        const destination = path.resolve(dist, relative);
+        const destination = path.resolve(dist, relative || "index.html");
         assert.ok(fs.existsSync(destination), `${missing}: ${url} resolves to missing ${relative}`);
         if (actual.hash && destination.endsWith(".html")) {
           assert.ok(fs.readFileSync(destination, "utf8").includes(`id="${actual.hash.slice(1)}"`));
@@ -227,7 +227,7 @@ test("404 assets, navigation, and fragments resolve from shallow and nested miss
       }
       return actual;
     });
-    for (const required of ["index.html", "style.css", "site.js", "contact-form.js", "search.mjs", "favicon.svg"]) {
+    for (const required of ["", "style.css", "site.js", "contact-form.js", "search.mjs", "favicon.svg"]) {
       assert.ok(resolved.some(url => url.pathname === notFoundBasePath + required), `${missing}: missing working ${required}`);
     }
   }
@@ -412,7 +412,7 @@ test("voter card renders exactly the imported inclusion set and keeps judicial r
   assert.match(html, /id="judicial-retention"/);
   assert.match(html, /not an official ballot/);
   assert.ok(!html.includes('type="checkbox"'));
-  assert.match(html, /href="\.\.\/index.html"/);
+  assert.match(html, /href="\.\.\/"/);
   assert.ok(html.includes(new URL("vote-2026/calendar/", content.publicBaseUrl).href.replace("https:", "webcal:")));
 });
 test("card downloads and calendars retain upstream bytes and all five milestones", () => {
@@ -612,7 +612,7 @@ test("donation and completed-election references preserve the intended destinati
     const html = fs.readFileSync(file, "utf8");
     const headerNav = html.match(/<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/)[1];
     const prefix = path.basename(file) === "404.html" ? notFoundBasePath : "./";
-    assert.ok(headerNav.endsWith(`href="${prefix}index.html#donate">Donate</a>`));
+    assert.ok(headerNav.endsWith(`href="${prefix}#donate">Donate</a>`));
   }
   const { renderElectionBand } = await import("./components/election-band.mjs");
   assert.match(renderElectionBand(content, ""), /Keep your voter card close/);
@@ -966,13 +966,13 @@ test("the HTML sitemap covers the public pages and links to unique public destin
   const destinations = [...body.matchAll(/href="(?!#)([^"]+)"/g)].map(match => match[1]);
   const links = new Set(destinations);
   assert.equal(links.size, destinations.length);
-  const labels = [...body.matchAll(/<a href="\.\/[^"]+">([^<]+)/g)].map(match => match[1].trim());
+  const labels = [...body.matchAll(/<a href="\.\/[^"]*">([^<]+)/g)].map(match => match[1].trim());
   assert.equal(new Set(labels).size, destinations.length);
-  const pages = sitePages.map(file => "./" + path.basename(file))
+  const pages = sitePages.map(file => path.basename(file) === "index.html" ? "./" : "./" + path.basename(file))
     .filter(file => !["./404.html", "./sitemap.html"].includes(file));
   assert.deepEqual(new Set(destinations.map(href => href.split("#")[0])), new Set([...pages, "./vote-2026/"]));
   for (const page of pages) assert.ok(links.has(page), page);
-  for (const dest of ["events.html#local-meetings", "index.html#donate", "about.html#leadership",
+  for (const dest of ["events.html#local-meetings", "#donate", "about.html#leadership",
     "government.html#government-map", "government.html#directory", "updates.html#interest", "committees.html#party-organization"])
     assert.ok(links.has("./" + dest), dest);
   assert.doesNotMatch(body, /run-for-office|local-boards|county-map\/|data-meeting-config|reviewOnly/);
@@ -1014,6 +1014,18 @@ test("production discovery uses the official host and excludes historical/utilit
   assert.doesNotMatch(sitemap, /404.html|vote-2026|archive|county-map/);
   assert.ok(read("robots.txt").includes(new URL("sitemap.xml", content.publicBaseUrl).href));
 });
+test("preserve meeting downloads and the former voter card URL", () => {
+  const dates = Array.from(meetingsThrough(content.meeting, "2027-02-09"), meeting => meeting.date);
+  assert.deepEqual(dates.slice(0, 3), ["2026-12-08", "2027-01-12", "2027-02-09"]);
+  const december = read("calendar/gage-county-gop-meeting-2026-12-08.ics").replaceAll("\r\n ", "");
+  assert.match(december, /DTSTART:20261209T010000Z/);
+  assert.match(december, /Nebraska Attorney General Mike Hilgers/);
+  assert.match(read("voter-card/index.html"), /content="0;url=\.\.\/vote-2026\/"/);
+  for (const file of [...sitePages, ...legacyFiles]) {
+    assert.doesNotMatch(fs.readFileSync(file, "utf8"), /href="(?:\.\.?\/|\/)index\.html[#"]/);
+  }
+});
+
 test("old public addresses retain explicit destinations or an honest reference landing", () => {
   for (const [slug, route] of Object.entries(legacyRoutes)) {
     const html = read(`${slug}/index.html`);
@@ -1147,7 +1159,7 @@ test("the recovery search includes only public destinations", () => {
   assert.equal(search("legislature")[0].href, "./government.html#state-representation");
   for (const {href} of records) {
     const [file, id] = href.slice(2).split("#");
-    const page = read(file.endsWith("/") ? file+"index.html" : file);
+    const page = read(!file || file.endsWith("/") ? file+"index.html" : file);
     if (id) assert.ok(page.includes(`id="${id}"`), href);
   }
   assert.doesNotMatch(read("search.mjs"), /reviewOnly|confirmedBy|private contact register|data-meeting-config/);

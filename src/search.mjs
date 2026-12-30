@@ -95,7 +95,7 @@ export function createSearch(records) {
       if (title === phrase) score += 150;
       else if (title.startsWith(phrase)) score += 32;
       if (phrases.includes(phrase)) score += 45;
-      if (record.href === "./index.html") score *= .8;
+      if (record.href === "./") score *= .8;
       if (lines.some(line => line.includes(phrase))) score += 10;
       if (record.historical && !terms.includes("2026")) score *= .55;
       results.push({record, score});

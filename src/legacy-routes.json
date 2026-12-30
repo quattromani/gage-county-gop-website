@@ -1,6 +1,9 @@
 {
+  "voter-card": {
+    "target": "vote-2026/"
+  },
   "home": {
-    "target": "index.html"
+    "target": ""
   },
   "vision": {
     "target": "about.html"
@@ -30,7 +33,7 @@
     "target": "constitution.html"
   },
   "giving-page-1-1": {
-    "target": "index.html#donate"
+    "target": "#donate"
   },
   "new-page-1": {
     "target": "resources.html#organization"

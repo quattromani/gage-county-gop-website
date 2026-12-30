@@ -44,7 +44,7 @@ export function renderSearch() {
 export function renderMissingPage(h, governmentTitle) {
   const links = [
     ["government.html", governmentTitle], ["events.html", "Meetings & events"],
-    ["committees.html", "Get involved"], ["sitemap.html#explore", "Sitemap"], ["index.html", "Homepage"]
+    ["committees.html", "Get involved"], ["sitemap.html#explore", "Sitemap"], ["", "Homepage"]
   ];
   return `<div class="wrap sitemap recovery">
     <p class="eyebrow"><span class="red-line"></span>404 · Page not found</p>

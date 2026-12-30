@@ -1,3 +1,4 @@
 *.pdf binary
+src/calendar-history/*.ics -text
 source-snapshot/*.html -text -diff
 source-snapshot/sitemap.xml -text -diff
