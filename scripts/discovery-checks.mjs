@@ -92,7 +92,7 @@ export function checkDiscovery(read, preview) {
     assert.equal(search(html), search(read("sitemap.html")));
     assert.match(html, /id="site-query"/);
     const links = html.split('class="recovery-links"')[1].split("</nav>")[0];
-    for (const target of ["government.html","events.html","committees.html","sitemap.html#explore","index.html"])
+    for (const target of ["government.html","events.html","committees.html","sitemap.html#explore",""])
       assert.ok(links.includes("/"+target+'"'),target);
   });
 }

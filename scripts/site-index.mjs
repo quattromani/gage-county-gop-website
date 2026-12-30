@@ -20,13 +20,13 @@ export function siteIndex({ boards, content, participation, government, roster, 
   return [
     { id: "county-party", label: "County party", sections: [
       section("About the party", "about.html", [
-        link("Home", "index.html"),
+        link("Home", ""),
         link("Our mission", "about.html#mission"),
         link("Party leadership", "about.html#leadership", membership),
         link("Party history", "about.html#history"),
         ...content.history.map(({year}) => link("County party in " + year, "about.html#history-" + year)),
         link("Contact the county party", "contact.html", ["email", ...content.socialLinks.map(profile => profile.label)]),
-        link("Donate", "index.html#donate", ["Givebutter", "donation", "donations", "contribute", "give money"]),
+        link("Donate", "#donate", ["Givebutter", "donation", "donations", "contribute", "give money"]),
       ]),
       section("Meetings & events", "events.html", [
         link("Next GOP meeting", "events.html#meeting", ["meeting", "meetings", "guest speakers", "venue", "directions", "add to calendar"]),

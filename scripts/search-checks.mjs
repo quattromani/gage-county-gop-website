@@ -13,7 +13,7 @@ export function checkSearch(read, preview) {
     for (const [,url] of body.matchAll(/href="(\.\/[^"]+)"/g)) assert.ok(links.has(url), url);
     for (const href of links) {
       const [page, id] = href.slice(2).split("#");
-      const html = read(page.endsWith("/") ? page+"index.html" : page);
+      const html = read(!page || page.endsWith("/") ? page+"index.html" : page);
       if (id) assert.ok(html.includes(`id="${id}"`), href);
       assert.ok(!href.includes("archive"));
     }
@@ -35,7 +35,7 @@ export function checkSearch(read, preview) {
     assert.equal(first("state party platform"), "./resources.html#state-party");
     assert.equal(first("statewide events"), "./events.html#state-events");
     if (preview) assert.equal(first("candidate training"), "./committees.html#run-for-office");
-    assert.equal(first("donation"),"./index.html#donate");
+    assert.equal(first("donation"),"./#donate");
     assert.equal(first("state party constitution"), "./resources.html#state-constitution");
     assert.ok(search("Truemper").some(r => r.href === "./about.html#history-2025"));
     assert.equal(first("sitemap"),"./sitemap.html#explore");

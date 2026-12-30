@@ -83,6 +83,22 @@ export const meetingStatusLabel = (meeting) => ({ scheduled: "Next meeting", can
 export function retainedMeetingText(meeting, notice) {
   return notice.nominalDate !== meeting.nominalDate ? `The ${notice.originalDateLabel} meeting has been rescheduled to ${notice.dateLabel}. ${notice.message}` : "";
 }
+export function* meetingsThrough(config, through) {
+  validateMeetingConfig(config);
+  if (!validDate(through)) throw Error("Expected a real meeting cutoff date");
+  const overrides = new Map((config.overrides || []).map(entry => [entry.date, entry]));
+  let [year, month] = config.firstDate.split("-").map(Number);
+  while (true) {
+    const date = `${year}-${String(month).padStart(2, "0")}-${String(secondTuesday(year, month)).padStart(2, "0")}`;
+    if (date > through) break;
+    yield occurrence(config, date, overrides.get(date));
+    if (++month > 12) { month = 1; year++; }
+  }
+  for (const entry of overrides.values()) {
+    if (entry.date > through && entry.newDate <= through) yield occurrence(config, entry.date, entry);
+  }
+}
+
 export function nextMeeting(config, now = new Date()) {
   validateMeetingConfig(config);
   const today = localDate(now, config.timeZone);

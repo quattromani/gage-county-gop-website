@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gage County GOP//County Meetings//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Gage County GOP Meetings
+X-WR-CALDESC:Meeting events from the Gage County Republican Party
+BEGIN:VEVENT
+UID:gage-county-gop-meeting-2026-12-08@quattromani.github.io
+DTSTAMP:20261124T030456Z
+DTSTART:20261209T010000Z
+STATUS:CONFIRMED
+SUMMARY:Gage County GOP meeting
+LOCATION:402 Sports Bar & Grill\, Beatrice\, Nebraska
+DESCRIPTION:Guest speaker: Nebraska Attorney General Mike Hilgers. Gage Cou
+ nty GOP meeting at 402 Sports Bar & Grill\, Beatrice\, Nebraska. Starts at
+  7 p.m. Central Time. Check the party website for changes\; calendar impor
+ ts do not subscribe you to alerts.
+URL:https://www.gagecountygop.org/
+END:VEVENT
+END:VCALENDAR

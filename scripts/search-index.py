@@ -112,7 +112,7 @@ def build(groups, pages, card, calendar, mapGuide):
                                   keywords=["search", "sitemap", "site map", "browse"],
                                   lines=["Explore the site"], historical=False)
         else:
-            records.update(Page("./" + file, title, directory).extract(body))
+            records.update(Page("./" if file == "index.html" else "./" + file, title, directory).extract(body))
     # The map has its own document, but visitors should arrive at the guide's lookup.
     map_text = Page("map", "Map", {}).extract(mapGuide)["map"]["lines"]
     records["./government.html#government-map"]["lines"].extend(map_text)
